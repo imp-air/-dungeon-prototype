@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#11131b">
+<title>Dungeon Prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11131b;color:#eee;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#hud{position:fixed;inset:0;pointer-events:none}
+#title{position:absolute;top:12px;left:14px;font-size:13px;letter-spacing:.12em;color:#c5c9d8;text-shadow:0 2px 4px #000}
+#hint{position:absolute;top:34px;left:14px;font-size:11px;color:#81899d}
+#new{position:absolute;top:12px;right:12px;pointer-events:auto;border:1px solid #596078;background:#242a3b;color:#fff;border-radius:8px;padding:9px 12px;font-size:12px}
+#stick{position:absolute;left:22px;bottom:24px;width:116px;height:116px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff35;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#cbd2e7aa;border:2px solid #fff8}
+#status{position:absolute;right:14px;bottom:18px;font-size:11px;color:#aab1c5;text-align:right}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div id="title">DUNGEON PROTOTYPE</div><div id="hint">ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ</div>
+ <button id="new">Новое подземелье ↻</button>
+ <div id="stick"><div id="knob"></div></div>
+ <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');
+const roomsLabel=document.getElementById('rooms');
+let W=0,H=0,dpr=1,world=[],rooms=[],player={x:0,y:0},cam={x:0,y:0},joy={x:0,y:0},activePointer=null,last=0;
+const TILE=24, COLS=48, ROWS=48;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function carve(x,y){if(x>=0&&y>=0&&x<COLS&&y<ROWS)world[y][x]=1}
+function generate(){
+ world=Array.from({length:ROWS},()=>Array(COLS).fill(0));rooms=[];
+ let attempts=0;
+ while(rooms.length<14&&attempts++<500){
+  const w=rand(5,10),h=rand(5,9),x=rand(1,COLS-w-2),y=rand(1,ROWS-h-2);
+  if(rooms.some(r=>x<r.x+r.w+2&&x+w+2>r.x&&y<r.y+r.h+2&&y+h+2>r.y))continue;
+  const r={x,y,w,h,cx:Math.floor(x+w/2),cy:Math.floor(y+h/2)};rooms.push(r);
+  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)carve(xx,yy);
+ }
+ rooms.sort((a,b)=>a.cx-b.cx);
+ for(let i=1;i<rooms.length;i++){
+  const a=rooms[i-1],b=rooms[i];
+  if(Math.random()<.5){for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,a.cy);for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(b.cx,y)}
+  else{for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(a.cx,y);for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,b.cy)}
+ }
+ const first=rooms[0]||{cx:4,cy:4};player={x:first.cx+.5,y:first.cy+.5};roomsLabel.textContent=rooms.length;
+}
+function iso(x,y){return {x:(x-y)*TILE,y:(x+y)*TILE*.5}}
+function solid(x,y){const ix=Math.floor(x),iy=Math.floor(y);return !world[iy]||!world[iy][ix]}
+function move(dx,dy){
+ const speed=3.1, nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;
+ if(!solid(nx,player.y))player.x=nx;
+ if(!solid(player.x,ny))player.y=ny;
+}
+let dt=0;
+function drawTile(x,y){
+ const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
+ if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
+ ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
+ ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();
+ ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
+ // low wall faces on exposed edges
+ if(solid(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill()}
+ if(solid(x-1,y)){ctx.beginPath();ctx.moveTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx+TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#282e40';ctx.fill()}
+}
+function drawPlayer(){
+ const p=iso(player.x,player.y),x=p.x-cam.x+W/2,y=p.y-cam.y+H/2;
+ ctx.fillStyle='#11131b88';ctx.beginPath();ctx.ellipse(x,y+7,9,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d5b17b';ctx.fillRect(x-5,y-15,10,12);
+ ctx.fillStyle='#547dbd';ctx.fillRect(x-6,y-5,12,11);
+ ctx.fillStyle='#20283a';ctx.fillRect(x-5,y+5,4,5);ctx.fillRect(x+2,y+5,4,5);
+ ctx.fillStyle='#f0d7b4';ctx.fillRect(x-3,y-13,2,2);ctx.fillRect(x+2,y-13,2,2);
+}
+function frame(t){
+ dt=Math.min((t-last)/1000||0,.04);last=t;
+ move(joy.x,joy.y);
+ const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
+ // draw in diagonal order so walls overlap naturally
+ for(let s=0;s<COLS+ROWS;s++)for(let x=Math.max(0,s-ROWS+1);x<=Math.min(COLS-1,s);x++){const y=s-x;if(world[y]&&world[y][x])drawTile(x,y)}
+ drawPlayer();
+ // subtle vignette
+ const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'#00000000');g.addColorStop(1,'#05070dbb');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ requestAnimationFrame(frame);
+}
+function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=36,len=Math.hypot(dx,dy),k=len>max?max/len:1;joy.x=dx*k/max;joy.y=dy*k/max;knob.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
+stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setJoy(e)});
+function release(e){if(e.pointerId!==activePointer)return;activePointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
+document.getElementById('new').addEventListener('click',generate);
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1});
+addEventListener('keyup',e=>{if(['ArrowUp','ArrowDown','w','s'].includes(e.key))joy.y=0;if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))joy.x=0});
+generate();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
