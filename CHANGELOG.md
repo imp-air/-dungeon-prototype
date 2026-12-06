@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Longer active swing and edge collision
+
+- Separated attack hit-window timing from the visual slash animation: the hit window now lasts 0.42 seconds while the animation remains 0.28 seconds.
+- Expanded angular hit detection by the enemy's apparent body radius, so targets overlapping the drawn cone near either edge can register.
+- Kept one-hit-per-enemy protection for each swing.
+
+
 ## 2026-12-07 — Sustained melee attack window
 
 - Changed melee attacks from a single instant hit check to a 0.28-second active window that checks for targets throughout the animation.
