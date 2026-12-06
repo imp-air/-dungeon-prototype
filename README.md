@@ -19,6 +19,12 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - Slightly closer camera framing.
 - New-dungeon button.
 
+## Navigation
+
+- Compact full-dungeon minimap in the upper-right HUD.
+- Shows all carved rooms and corridors, plus the player's position and facing direction.
+- The entire layout is visible; no fog of war.
+
 ## Project structure
 
 - `index.html` — complete game: HTML, CSS, generation, movement, rendering, lighting and input.
