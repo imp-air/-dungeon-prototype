@@ -296,6 +296,7 @@ function frame(t){
  for(let s=0;s<COLS+ROWS;s++)for(let x=Math.max(0,s-ROWS+1);x<=Math.min(COLS-1,s);x++){const y=s-x;if(world[y]&&world[y][x])drawTile(x,y)}
  drawPlayer();
  drawLighting();
+ drawMinimap();
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
