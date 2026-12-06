@@ -2,6 +2,11 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — Minimap markup and script parsing fix
+
+- Corrected escaped newline characters that had been inserted into the HTML and JavaScript while adding the minimap. The invalid JavaScript prevented the game script from running, so the minimap could not appear.
+- Verified that the minimap markup, renderer, and animation-frame call are present in the latest `index.html`.
+
 ## 2026-12-07 — Full-dungeon minimap
 
 - Added a compact minimap in the upper-right HUD.
