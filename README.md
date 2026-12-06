@@ -47,5 +47,5 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 - Wall shadows use a cached ray-cast visibility polygon; performance and edge cases still need testing on mobile.
 - First enemy prototype: patrol, player detection, chase, melee attack and health.
-- Basic directional melee combat uses a 60-degree attack cone with an isometric visual that matches the hit area (including enemy body radius), plus a short collision-aware enemy knockback; player health and enemy health bars are implemented. More enemy types, ranged combat and loot remain planned.
+- Basic directional melee combat uses a 60-degree cone and a 0.28-second active swing window. Hit checks run throughout the animation, with at most one hit per enemy per swing. The visual sector shows the 1.18-cell attack reach; target body radius is handled separately by collision detection. Successful hits cause a short collision-aware knockback. Player health and enemy health bars are implemented. More enemy types, ranged combat and loot remain planned.
 - Android APK packaging is a later milestone, after the browser version is stable.
