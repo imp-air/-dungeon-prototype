@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 — Melee hitbox and visual alignment
+
+- Rebuilt the slash sector in world coordinates using the dungeon's isometric transform, so the visual cone follows the same geometry as hit detection.
+- Included the target's body radius in melee collision, allowing hits when the visible attack edge reaches the enemy.
+
 ## 2026-12-07 — Melee arc and knockback tuning
 
 - Set the melee hit cone and visible slash arc to 60 degrees total, centred on the player's facing direction.
