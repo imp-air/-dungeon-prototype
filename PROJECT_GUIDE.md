@@ -24,7 +24,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - `entities.js` contains reusable entity health/damage/lifecycle primitives and the entity collection.
 - `enemy-ai.js` contains the first enemy brain, isolated from rendering and health logic.
 - Dungeon generation: 48 x 48 logical grid, 14 randomly placed rooms, two-cell-wide corridors.
-- Rendering: isometric tiles drawn in diagonal order; low wall faces are drawn on exposed edges. `TILE=28` sets the closer camera framing.
+- Rendering: isometric tiles drawn in diagonal order; low wall faces are drawn on exposed edges. `TILE=32` sets the closer camera framing. The player's screen-space light radius is 263px to preserve approximately the same world-space coverage after zooming in. Camera zoom should eventually become a player-facing setting; see `SETTINGS_ROADMAP.md`.
 - Player: simple pixel-art character; camera follows the player. The player is an `Entity` with 100 health.
 - Entity system: shared `Entity` class supports health, damage, healing, death state and hit flash. `EntityManager` stores enemies and removes defeated entities.
 - First enemy: up to seven dungeon stalkers spawn in later rooms. Each has 45 health and patrols its room, detects the player within 5.2 cells, chases, and attacks within 0.88 cells. Enemy decisions live in `enemy-ai.js`; entity health is in `entities.js`.
@@ -32,7 +32,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - Collision: circular player-vs-tile collision with sub-stepped movement to reduce corner snagging.
 - Controls: virtual joystick; keyboard arrows/WASD for desktop testing.
 - Lighting: dark overlay and warm glow use separate offscreen canvases. The player's light is clipped to a ray-cast visibility polygon. Rays traverse grid cells with DDA-style stepping and inspect both side cells when crossing an exact grid corner (supercover) to prevent diagonal leaks. The visibility polygon is recalculated whenever the player moves, rather than on a fixed timer, to reduce contour jitter. The hero's amber glow is clipped to the same visibility polygon as the darkness opening. The darkness-mask and colored-glow composites both use a 7px blur to soften the penumbra around corners. Verify on device that the softer edge does not create noticeable light bleed.
-- Current player light radius: 230 screen pixels. Glow tint is stronger amber/orange.
+- Current player light radius: 263 screen pixels (scaled with the current 32px tile size to preserve world-space coverage). Glow tint is stronger amber/orange.
 - `LIGHT_SOURCES` remains reserved for future torches or other scenery lights; environmental lights do not yet have wall occlusion.
 
 ## Code map
@@ -73,6 +73,8 @@ Search for these functions/constants in `index.html`:
 - If the original assistant/chat is unavailable, this guide plus `README.md`, `CHANGELOG.md`, and the Git history should provide the project context needed to continue.
 
 ## Current known limitations / next milestones
+
+- Player-facing settings are not implemented yet. Track planned options in `SETTINGS_ROADMAP.md`; camera zoom is the first confirmed item.
 
 - Wall-aware player lighting has been added, but its performance and shadow edges still require testing on the target phone.
 - Environmental light sources are not placed in the generated dungeon yet.
