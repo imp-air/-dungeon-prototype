@@ -2,6 +2,18 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — Entity foundation and first enemy combat prototype
+
+- Extracted shared entity health, damage, healing, hit feedback, death state and entity collection into `entities.js`.
+- Extracted enemy decision-making into `enemy-ai.js`: room patrol, player detection, pursuit and melee attack.
+- Converted the page to native JavaScript ES modules; no bundler or build step is required.
+- Added up to seven test enemies across later rooms, enemy health bars, player health UI, directional melee attack button and Space-key attack.
+- Added basic enemy retaliation, player invulnerability frames and collision-aware enemy movement.
+- Updated the project guide and README to document the modular structure and current prototype.
+
+
+Meaningful project changes are recorded here. Newest entries go first.
+
 ## 2026-12-07 — Map overlay stacking fix
 
 - Moved the map overlay outside the HUD container and raised its stacking order so it reliably covers the game canvas and controls.
