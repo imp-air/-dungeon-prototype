@@ -2,6 +2,12 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — On-demand map overlay
+
+- Removed the always-visible minimap from the HUD.
+- Added a `Карта` button that opens the full dungeon map in a centered overlay.
+- Added close button, backdrop click and Escape-key dismissal. The overlay blocks gameplay input while open.
+
 ## 2026-12-07 — Minimap markup and script parsing fix
 
 - Corrected escaped newline characters that had been inserted into the HTML and JavaScript while adding the minimap. The invalid JavaScript prevented the game script from running, so the minimap could not appear.
