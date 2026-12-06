@@ -13,6 +13,12 @@ This file is the project's operational notebook. It is intended to make the proj
 - Target: mobile browser first, Android APK later.
 - Visual direction: pixel-art, isometric dungeon.
 
+## Project planning
+
+- `DEVELOPMENT_ROADMAP.md` is the high-level development plan: completed prototype systems, recommended next stages and later milestones.
+- `SETTINGS_ROADMAP.md` is only for player-facing options; it is not a substitute for the overall development plan.
+- Keep both roadmaps aligned when scope or priorities change.
+
 ## How to run
 
 Open the GitHub Pages link on a phone and rotate it to landscape. The page displays a rotation prompt in portrait mode. The browser version cannot reliably force orientation lock; an Android wrapper may request landscape later.
