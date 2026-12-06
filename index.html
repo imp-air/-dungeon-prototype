@@ -129,18 +129,27 @@ function raycastVisibility(angle,radius){
  let distance=0;
  while(distance<radius){
   if(wallCell(gx,gy))return Math.max(0,distance-.012);
-  if(maxX<maxY){distance=maxX;maxX+=deltaX;gx+=stepX;}
-  else{distance=maxY;maxY+=deltaY;gy+=stepY;}
+  // Supercover corner handling: when a ray crosses a grid corner,
+  // inspect BOTH side-adjacent cells before entering the diagonal cell.
+  if(Math.abs(maxX-maxY)<1e-8){
+   const hitX=wallCell(gx+stepX,gy),hitY=wallCell(gx,gy+stepY);
+   if(hitX||hitY)return Math.max(0,maxX-.012);
+   distance=maxX;gx+=stepX;gy+=stepY;maxX+=deltaX;maxY+=deltaY;
+  }else if(maxX<maxY){
+   distance=maxX;maxX+=deltaX;gx+=stepX;
+  }else{
+   distance=maxY;maxY+=deltaY;gy+=stepY;
+  }
  }
  return radius;
 }
 function getVisibilityPolygon(){
  const now=performance.now();
- if(Math.hypot(player.x-visibilityCache.x,player.y-visibilityCache.y)<.045&&now-visibilityCache.time<90&&visibilityCache.points.length)return visibilityCache.points;
+ if(Math.hypot(player.x-visibilityCache.x,player.y-visibilityCache.y)<.001&&visibilityCache.points.length)return visibilityCache.points;
  const radius=8.5,angles=new Set();
  const addAngle=a=>{angles.add(a.toFixed(6));};
  // Dense base sampling plus paired rays around every nearby wall corner.
- for(let i=0;i<360;i++)addAngle(i*Math.PI*2/360);
+ for(let i=0;i<480;i++)addAngle(i*Math.PI*2/480);
  const minX=Math.floor(player.x-radius-1),maxX=Math.ceil(player.x+radius+1);
  const minY=Math.floor(player.y-radius-1),maxY=Math.ceil(player.y+radius+1);
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
@@ -149,7 +158,7 @@ function getVisibilityPolygon(){
    const dx=cx-player.x,dy=cy-player.y;
    if(dx*dx+dy*dy>(radius+1)*(radius+1))continue;
    const a=Math.atan2(dy,dx);
-   addAngle(a-.0007);addAngle(a);addAngle(a+.0007);
+   addAngle(a-.00025);addAngle(a);addAngle(a+.00025);
   }
  }
  const sorted=[...angles].map(Number).sort((a,b)=>a-b);
@@ -207,7 +216,7 @@ function drawLighting(){
  }
  mctx.globalCompositeOperation='source-over';
  ctx.save();
- ctx.filter='blur(3px)';
+ ctx.filter='blur(2px)';
  ctx.drawImage(mask,0,0,W,H);
  ctx.restore();
 
@@ -224,13 +233,27 @@ function drawLighting(){
  gctx.setTransform(dpr,0,0,dpr,0,0);
  gctx.clearRect(0,0,W,H);
  gctx.globalCompositeOperation='source-over';
- for(const light of lights){
+ for(let i=0;i<lights.length;i++){
+  const light=lights[i];
+  gctx.save();
+  // The hero's colored glow must obey exactly the same wall boundary as
+  // the transparent opening in the darkness mask.
+  if(i===0){
+   const polygon=getVisibilityPolygon();
+   gctx.beginPath();
+   polygon.forEach((point,index)=>{
+    const p=screenPoint(point.x,point.y);
+    if(index===0)gctx.moveTo(p.x,p.y);else gctx.lineTo(p.x,p.y);
+   });
+   gctx.closePath();gctx.clip();
+  }
   const grad=gctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius*.8);
   grad.addColorStop(0,'rgba(255,164,72,'+light.warmth+')');
   grad.addColorStop(.55,'rgba(255,125,42,'+(light.warmth*.32)+')');
   grad.addColorStop(1,'rgba(255,105,24,0)');
   gctx.fillStyle=grad;
   gctx.fillRect(light.x-light.radius,light.y-light.radius,light.radius*2,light.radius*2);
+  gctx.restore();
  }
  ctx.save();
  ctx.globalCompositeOperation='screen';
