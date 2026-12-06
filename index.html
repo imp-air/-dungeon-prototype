@@ -21,6 +21,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #healthFill{height:100%;width:100%;background:#c65c5c;transition:width .12s}
 #attackButton{position:absolute;right:clamp(28px,6vw,72px);bottom:clamp(28px,7vh,58px);width:clamp(72px,17vw,104px);height:clamp(72px,17vw,104px);border:2px solid #d5d9e788;border-radius:50%;background:#333b50c9;color:#f0f1f5;font-weight:700;font-size:13px;letter-spacing:.08em;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
 #attackButton:active{background:#69748fcc;transform:scale(.96)}
+#weaponButton{position:absolute;right:calc(clamp(28px,6vw,72px) + clamp(72px,17vw,104px) + 12px);bottom:clamp(35px,8vh,64px);width:58px;height:58px;border:2px solid #d5c49a;border-radius:50%;background:#292d25ef;color:#fff4d8;font-weight:700;font-size:10px;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
+#weaponButton:active{background:#69745fcc;transform:scale(.96)}
 #interactButton{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:auto;border:1px solid #d5c49a;background:#292d25eF;color:#fff4d8;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;box-shadow:0 3px 14px #0008;white-space:nowrap}
 #interactButton.visible{display:block}
 #mapToggle{position:absolute;top:58px;right:16px;pointer-events:auto;border:1px solid #596078;background:#171c2bd9;color:#e8ebf5;border-radius:8px;padding:7px 12px;font-size:12px}
@@ -47,6 +49,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
  <button id="mapToggle" aria-label="Открыть карту">Карта</button>
 
  <div id="stick"><div id="knob"></div></div>
+ <button id="weaponButton" aria-label="Сменить оружие">МЕЧ</button>
  <button id="attackButton" aria-label="Атаковать">АТАКА</button>
  <button id="interactButton" aria-label="Взаимодействовать">ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ</button>
  <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
@@ -74,6 +77,8 @@ let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,rad
 let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},campGate={x:9.5,y:7.5};
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackHitTargets=new Set();
+let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
+const BOW={cooldown:.52,damage:16,speed:12.5,life:1.1};
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
 const TILE=32, COLS=48, ROWS=48; // Closer camera framing; user setting will be configurable later.
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
@@ -100,7 +105,7 @@ function generate(){
   if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
   else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
  }
- const first=rooms[0]||{cx:4,cy:4,x:3,y:3};player.x=first.cx+.5;player.y=first.cy+.5;dungeonGate={x:first.x+1.5,y:first.y+1.5};player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();facing={x:0,y:1};
+ const first=rooms[0]||{cx:4,cy:4,x:3,y:3};player.x=first.cx+.5;player.y=first.cy+.5;dungeonGate={x:first.x+1.5,y:first.y+1.5};player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;bowCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();arrows=[];weaponMode="sword";facing={x:0,y:1};
  let minX=COLS,minY=ROWS,maxX=0,maxY=0;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
  mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;
@@ -137,15 +142,25 @@ function updateInteractionUI(){
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("attackButton").style.display=sceneMode==="dungeon"?"":"none";
+ document.getElementById("weaponButton").style.display=sceneMode==="dungeon"?"":"none";
+ document.getElementById("weaponButton").textContent=weaponMode==="sword"?"МЕЧ":"ЛУК";
+ document.getElementById("attackButton").textContent=weaponMode==="sword"?"АТАКА":"ВЫСТРЕЛ";
 }
+function campHash(x,y,n=0){let v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v);}
 function drawCampTile(x,y){
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
  if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
- const shade=(x*7+y*13)%4;
- ctx.fillStyle=["#79a95f","#80b366","#75a45a","#84b86a"][shade];ctx.fill();
- ctx.strokeStyle="#638c50";ctx.lineWidth=.55;ctx.stroke();
+ const path=(x===9||x===10)&&y>=7&&y<=14,clearing=Math.hypot(x-9.5,y-12.5)<2.4,shade=(x*7+y*13)%4;
+ ctx.fillStyle=path||clearing?["#9a8059","#a58a61","#927752"][shade%3]:["#79a95f","#80b366","#75a45a","#84b86a"][shade];ctx.fill();
+ ctx.strokeStyle=path||clearing?"#806b4e":"#638c50";ctx.lineWidth=.55;ctx.stroke();
+ if(!path&&!clearing){for(let i=0;i<3;i++){const r=campHash(x,y,i),a=campHash(y,x,i+9);ctx.strokeStyle=r>.5?"#527f43":"#9ac878";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(sx+(r-.5)*18,sy+TILE*.5+a*5);ctx.lineTo(sx+(r-.5)*18+(a-.5)*5,sy+TILE*.5-3-r*4);ctx.stroke();}if(campHash(x,y,20)>.91){ctx.fillStyle="#e5d28a";ctx.fillRect(sx+(campHash(x,y,21)-.5)*22,sy+TILE*.5+campHash(y,x,22)*5,2,2);}}
+ else if(path&&campHash(x,y,33)>.65){ctx.fillStyle="#b49b74";ctx.fillRect(sx-5+campHash(x,y,34)*10,sy+TILE*.5,2,1.5);}
 }
+function drawCampTree(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle="#263b2580";ctx.beginPath();ctx.ellipse(sx,sy+3,17,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#65472f";ctx.fillRect(sx-3,sy-19,6,22);const colors=["#315c38","#3d7040","#4a7c43","#588b4b"];for(const [ox,oy,r,c] of [[-8,-25,11,0],[4,-30,12,1],[0,-39,10,2],[10,-22,8,3],[-11,-18,8,1]]){ctx.fillStyle=colors[c];ctx.beginPath();ctx.arc(sx+ox,sy+oy,r,0,Math.PI*2);ctx.fill();}}
+function drawCampTent(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle="#0007";ctx.beginPath();ctx.ellipse(sx,sy+3,19,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#6b4935";ctx.beginPath();ctx.moveTo(sx-18,sy);ctx.lineTo(sx,sy-26);ctx.lineTo(sx+18,sy);ctx.closePath();ctx.fill();ctx.fillStyle="#9a7650";ctx.beginPath();ctx.moveTo(sx-13,sy-2);ctx.lineTo(sx,sy-23);ctx.lineTo(sx+2,sy-2);ctx.closePath();ctx.fill();ctx.fillStyle="#30251f";ctx.beginPath();ctx.moveTo(sx-3,sy);ctx.lineTo(sx,sy-13);ctx.lineTo(sx+8,sy);ctx.closePath();ctx.fill();}
+function drawCampfire(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y,flick=Math.sin(performance.now()*.012)*2;ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(sx,sy+3,15,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#62432d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx-10,sy-3);ctx.lineTo(sx+10,sy+2);ctx.moveTo(sx-9,sy+3);ctx.lineTo(sx+8,sy-4);ctx.stroke();ctx.fillStyle="#e85d24";ctx.beginPath();ctx.moveTo(sx-6,sy-3);ctx.quadraticCurveTo(sx-10,sy-17-flick,sx,sy-20-flick);ctx.quadraticCurveTo(sx+11,sy-11,sx+5,sy-3);ctx.closePath();ctx.fill();ctx.fillStyle="#ffc15b";ctx.beginPath();ctx.moveTo(sx-3,sy-3);ctx.quadraticCurveTo(sx-3,sy-13-flick,sx+2,sy-15-flick);ctx.quadraticCurveTo(sx+8,sy-7,sx+3,sy-3);ctx.closePath();ctx.fill();}
+function drawCampDecor(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++){const edge=Math.min(x,y,17-x,17-y),scatter=campHash(x,y,7)>.91;if((edge<=1||(edge===2&&campHash(x,y,8)>.48)||scatter)&&!(x>=7&&x<=12&&y>=6&&y<=14))trees.push({x,y});}trees.sort((a,b)=>(a.x+a.y)-(b.x+b.y));for(const t of trees)drawCampTree(t.x+.5,t.y+.5);drawCampTent(4.5,11.5);drawCampTent(14.5,11.5);drawCampfire(9.5,10.2);for(const [x,y] of [[3.5,12.5],[15.5,12.5]]){const p=screenPoint(x,y);ctx.fillStyle="#5a4833";ctx.fillRect(p.x-2,p.y-13,4,14);ctx.fillStyle="#f5c46e";ctx.fillRect(p.x-3,p.y-14,6,5);ctx.fillStyle="#ffdf91";ctx.fillRect(p.x-1,p.y-13,2,3);}}
 function drawGate(x,y){
  const p=screenPoint(x,y),gx=p.x,gy=p.y;
  ctx.fillStyle="#26302088";ctx.beginPath();ctx.ellipse(gx,gy+4,17,7,0,0,Math.PI*2);ctx.fill();
@@ -206,10 +221,38 @@ function spawnEnemies(){
   }));
  }
 }
+function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
 function performAttack(){
- if(attackCooldown>0||!player.alive)return;
+ if(!player.alive)return;
+ if(weaponMode==="bow"){
+  if(bowCooldown>0)return;
+  bowCooldown=BOW.cooldown;
+  const length=Math.hypot(facing.x,facing.y)||1,fx=facing.x/length,fy=facing.y/length;
+  arrows.push({x:player.x+fx*.34,y:player.y+fy*.34,vx:fx*BOW.speed,vy:fy*BOW.speed,damage:BOW.damage,life:BOW.life});
+  return;
+ }
+ if(attackCooldown>0)return;
  attackCooldown=.42;attackAnimation=ATTACK_DURATION;attackWindow=ATTACK_WINDOW_DURATION;attackHitTargets.clear();
 }
+function updateArrows(){
+ for(const a of arrows){
+  const steps=Math.max(1,Math.ceil(Math.hypot(a.vx,a.vy)*dt/.12));
+  for(let i=0;i<steps&&!a.dead;i++){
+   a.x+=a.vx*dt/steps;a.y+=a.vy*dt/steps;
+   if(solid(a.x,a.y,.035)){a.dead=true;continue;}
+   entityManager.forEach(enemy=>{if(a.dead||!enemy.alive)return;if(Math.hypot(enemy.x-a.x,enemy.y-a.y)<enemy.radius+.13){enemy.takeDamage(a.damage);a.dead=true;}});
+  }
+  a.life-=dt;if(a.life<=0)a.dead=true;
+ }
+ arrows=arrows.filter(a=>!a.dead);entityManager.removeDead();
+}
+function drawArrows(){
+ for(const a of arrows){const p=screenPoint(a.x,a.y),q=screenPoint(a.x+a.vx*.08,a.y+a.vy*.08),angle=Math.atan2(q.y-p.y,q.x-p.x);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.strokeStyle="#d8c49b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(7,0);ctx.stroke();
+  ctx.fillStyle="#dce1e8";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.strokeStyle="#a94d43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-5,0);ctx.lineTo(-8,2);ctx.stroke();ctx.restore();
+ }
+}
+function drawBowAim(){if(weaponMode!=="bow"||!aimPointer)return;const p=screenPoint(player.x,player.y),q=screenPoint(player.x+facing.x*4,player.y+facing.y*4);ctx.save();ctx.strokeStyle="rgba(255,220,165,.65)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
  const fx=facing.x,fy=facing.y;
@@ -292,8 +335,8 @@ function drawTile(x,y){
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
  if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
- ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();
- ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
+ const h=campHash(x,y,51);ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
+ if(h>.72){ctx.strokeStyle='#252b3a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(sx-7+h*5,sy+TILE*.5-3);ctx.lineTo(sx-2,sy+TILE*.5+1);ctx.lineTo(sx+1,sy+TILE*.5-1);ctx.stroke();}else if(h<.13){ctx.fillStyle='#555b6b';ctx.fillRect(sx-10,sy+TILE*.5-2,2,2);ctx.fillRect(sx+6,sy+TILE*.5+3,1.5,1.5);}
  // low wall faces on exposed edges
  if(wallCell(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill()}
  if(wallCell(x-1,y)){ctx.beginPath();ctx.moveTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx+TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#282e40';ctx.fill()}
@@ -463,8 +506,9 @@ function drawLighting(){
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
  move(joy.x,joy.y);
- playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);
+ playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);bowCooldown=Math.max(0,bowCooldown-dt);
  if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-dt);}
+ if(sceneMode==="dungeon")updateArrows();
  attackAnimation=Math.max(0,attackAnimation-dt);
  player.updateTimers(dt);entityManager.updateTimers(dt);
  if(sceneMode==="dungeon"){enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();}updateCombatUI();updateInteractionUI();
@@ -473,6 +517,7 @@ function frame(t){
  if(sceneMode==="camp"){
   ctx.fillStyle="#7da965";ctx.fillRect(0,0,W,H);
   for(let sum=0;sum<36;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawCampTile(x,y)}
+  drawCampDecor();
   drawGate(campGate.x,campGate.y);
  }else{
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
@@ -481,7 +526,7 @@ function frame(t){
   drawGate(dungeonGate.x,dungeonGate.y);
   entityManager.forEach(enemy=>drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy)));
  }
- drawPlayer();if(sceneMode==="dungeon"){drawAttackEffect();drawLighting();drawMinimap();}
+ drawPlayer();if(sceneMode==="dungeon"){drawArrows();drawAttackEffect();drawBowAim();drawLighting();drawMinimap();}
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
@@ -495,15 +540,21 @@ function setJoy(e){
  joy.x=wx/wl*(Math.min(len,max)/max);joy.y=wy/wl*(Math.min(len,max)/max);
  knob.style.transform='translate('+vx+'px,'+vy+'px)';
 }
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||sceneMode!=='dungeon'||aimPointer!==null||e.clientX<W/2)return;aimPointer=e.pointerId;aimOrigin={x:e.clientX,y:e.clientY};aimVector=null;try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==aimPointer||!aimOrigin)return;const dx=e.clientX-aimOrigin.x,dy=e.clientY-aimOrigin.y,len=Math.hypot(dx,dy);if(len>10){aimVector={x:dx/len,y:dy/len};const fx=aimVector.x/(2*TILE)+aimVector.y/TILE,fy=-aimVector.x/(2*TILE)+aimVector.y/TILE,fl=Math.hypot(fx,fy)||1;facing={x:fx/fl,y:fy/fl};}});
+function endAim(e){if(e.pointerId!==aimPointer)return;if(aimVector)performAttack();aimPointer=null;aimOrigin=null;aimVector=null;}
+canvas.addEventListener('pointerup',endAim);canvas.addEventListener('pointercancel',endAim);
 stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.classList.add('active');stick.setPointerCapture(e.pointerId);setJoy(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setJoy(e)});
 function release(e){if(e.pointerId!==activePointer)return;activePointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)';stick.classList.remove('active')}
 stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.getElementById('new').addEventListener('click',generate);
 document.getElementById("attackButton").addEventListener("pointerdown",e=>{e.preventDefault();performAttack()});
+document.getElementById("weaponButton").addEventListener("pointerdown",e=>{e.preventDefault();switchWeapon()});
 interactButton.addEventListener("click",interact);
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
+addEventListener("keydown",e=>{if(e.key.toLowerCase()==="q"&&!e.repeat)switchWeapon();if(e.key==="1")weaponMode="sword";if(e.key==="2")weaponMode="bow";});
 const mapOverlay=document.getElementById('mapOverlay');
 const mapToggle=document.getElementById('mapToggle');
 function setMapOpen(open){
