@@ -78,7 +78,7 @@ let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},campGate={x:9.5,
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackHitTargets=new Set();
 let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
-const BOW={cooldown:.52,damage:16,speed:12.5,life:1.1};
+const BOW={cooldown:.52,damage:16,speed:16.875,life:1.1};
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
 const TILE=32, COLS=48, ROWS=48; // Closer camera framing; user setting will be configurable later.
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
@@ -338,8 +338,8 @@ function drawTile(x,y){
  const h=campHash(x,y,51);ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
  if(h>.72){ctx.strokeStyle='#252b3a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(sx-7+h*5,sy+TILE*.5-3);ctx.lineTo(sx-2,sy+TILE*.5+1);ctx.lineTo(sx+1,sy+TILE*.5-1);ctx.stroke();}else if(h<.13){ctx.fillStyle='#555b6b';ctx.fillRect(sx-10,sy+TILE*.5-2,2,2);ctx.fillRect(sx+6,sy+TILE*.5+3,1.5,1.5);}
  // low wall faces on exposed edges
- if(wallCell(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill()}
- if(wallCell(x-1,y)){ctx.beginPath();ctx.moveTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx+TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#282e40';ctx.fill()}
+ if(wallCell(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill();ctx.strokeStyle='#343d52';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx-TILE+5,sy+TILE*.5+4);ctx.lineTo(sx-3,sy+TILE+4);ctx.stroke();if(campHash(x,y,61)>.62){ctx.fillStyle='#42495a';ctx.fillRect(sx-TILE+8,sy+TILE*.5+3,4,2);}}
+ if(wallCell(x-1,y)){ctx.beginPath();ctx.moveTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx+TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#282e40';ctx.fill();ctx.strokeStyle='#41495b';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx+TILE-5,sy+TILE*.5+4);ctx.lineTo(sx+3,sy+TILE+4);ctx.stroke();if(campHash(x,y,62)>.65){ctx.fillStyle='#4b5262';ctx.fillRect(sx+TILE-12,sy+TILE*.5+4,4,2);}}
 }
 function screenPoint(x,y){
  const p=iso(x,y);return {x:p.x-cam.x+W/2,y:p.y-cam.y+H/2};
