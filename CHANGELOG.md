@@ -2,6 +2,13 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — More reliable wall shadows and softer edges
+
+- Replaced fixed-distance ray sampling with grid traversal so rays cannot skip narrow wall cells at corners.
+- Increased angular sampling around wall corners to reduce shadow gaps.
+- Applied a subtle blur when compositing the darkness mask to soften the transition into shadow.
+- Mobile performance and visual quality still require real-device testing.
+
 ## 2026-12-07 — Wall-aware amber lighting and camera framing
 
 - Increased tile scale from 24 to 28 for a closer camera view.
