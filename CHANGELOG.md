@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 — Melee arc and knockback tuning
+
+- Set the melee hit cone and visible slash arc to 60 degrees total, centred on the player's facing direction.
+- Added a short, collision-aware pushback to enemies hit by the player's attack, reducing the need to retreat several cells before attacking again.
+
 Meaningful project changes are recorded here. Newest entries go first.
 
 ## 2026-12-07 — Entity foundation and first enemy combat prototype
