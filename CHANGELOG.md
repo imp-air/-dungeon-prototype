@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Sustained melee attack window
+
+- Changed melee attacks from a single instant hit check to a 0.28-second active window that checks for targets throughout the animation.
+- Prevented repeated damage to the same enemy during one swing.
+- Reduced the visible sector radius to the actual 1.18-cell attack reach; enemy body radius remains part of collision detection only.
+
+
 ## 2026-12-07 — Melee hitbox and visual alignment
 
 - Rebuilt the slash sector in world coordinates using the dungeon's isometric transform, so the visual cone follows the same geometry as hit detection.
