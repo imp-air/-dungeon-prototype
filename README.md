@@ -1,6 +1,6 @@
 # Dungeon Prototype
 
-A small browser-playable isometric dungeon prototype. The game is currently implemented in one file: `index.html`.
+A small browser-playable isometric dungeon prototype. The game uses native JavaScript modules and runs directly in the browser without a build step.
 
 ## Play
 
@@ -27,7 +27,9 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 ## Project structure
 
-- `index.html` — complete game: HTML, CSS, generation, movement, rendering, lighting and input.
+- `index.html` — page shell, world generation, movement, rendering, lighting, input and combat integration.
+- `entities.js` — shared entity health, damage, healing, life cycle and collection.
+- `enemy-ai.js` — first enemy decision logic: patrol, detection, pursuit and attack.
 - `README.md` — project overview and how to run it.
 - `PROJECT_GUIDE.md` — recovery notes, architecture and safe editing workflow.
 - `CHANGELOG.md` — chronological list of changes.
@@ -44,5 +46,6 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 ## Important limitations
 
 - Wall shadows use a cached ray-cast visibility polygon; performance and edge cases still need testing on mobile.
-- Enemies, weapons and combat are planned, not implemented yet.
+- First enemy prototype: patrol, player detection, chase, melee attack and health.
+- Basic directional melee combat, player health and enemy health bars are implemented. More enemy types, ranged combat and loot remain planned.
 - Android APK packaging is a later milestone, after the browser version is stable.
