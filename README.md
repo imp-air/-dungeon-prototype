@@ -15,7 +15,7 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - Player movement, camera follow, rounded collision against walls.
 - Mobile virtual joystick and keyboard controls.
 - Player-centred amber light with darkness outside the illuminated area.
-- Wall-aware visibility: exact grid raycasting makes nearby walls block the player's light and corners cast shadows; shadow edges are softly feathered.
+- Wall-aware visibility: grid raycasting blocks both the player's light opening and its amber glow at walls; diagonal corner crossings use supercover checks to prevent light leaks.
 - Slightly closer camera framing.
 - New-dungeon button.
 
