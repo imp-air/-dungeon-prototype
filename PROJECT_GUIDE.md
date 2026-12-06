@@ -21,12 +21,13 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 
 - Single-file application. The whole game is inside `index.html`.
 - Dungeon generation: 48 x 48 logical grid, 14 randomly placed rooms, two-cell-wide corridors.
-- Rendering: isometric tiles drawn in diagonal order; low wall faces are drawn on exposed edges.
+- Rendering: isometric tiles drawn in diagonal order; low wall faces are drawn on exposed edges. `TILE=28` sets the closer camera framing.
 - Player: simple pixel-art character; camera follows the player.
 - Collision: circular player-vs-tile collision with sub-stepped movement to reduce corner snagging.
 - Controls: virtual joystick; keyboard arrows/WASD for desktop testing.
-- Lighting: dark overlay on a dedicated offscreen canvas, transparent radial openings around light sources, and a separate warm-glow canvas. `LIGHT_SOURCES` is reserved for future torches or other scenery lights.
-- Current light radius: 190 screen pixels around the player.
+- Lighting: dark overlay and warm glow use separate offscreen canvases. The player's light is clipped to a ray-cast visibility polygon, so wall cells block light and corners create shadows. The polygon is cached briefly and recalculated after movement.
+- Current player light radius: 230 screen pixels. Glow tint is stronger amber/orange.
+- `LIGHT_SOURCES` remains reserved for future torches or other scenery lights; environmental lights do not yet have wall occlusion.
 
 ## Code map
 
@@ -36,7 +37,7 @@ Search for these functions/constants in `index.html`:
 - `solid()` and `move()` — collision and movement.
 - `iso()` and `screenPoint()` — world-to-isometric and screen coordinate conversion.
 - `drawTile()` and `drawPlayer()` — scene rendering.
-- `LIGHT_SOURCES` and `drawLighting()` — lighting.
+- `LIGHT_SOURCES`, `getVisibilityPolygon()` and `drawLighting()` — light sources, wall occlusion and lighting.
 - `frame()` — main animation loop and draw order.
 - `setJoy()` — mobile joystick conversion.
 
@@ -61,7 +62,7 @@ Search for these functions/constants in `index.html`:
 
 ## Current known limitations / next milestones
 
-- Lighting is radial and currently passes through walls; no line-of-sight occlusion or cast shadows yet.
+- Wall-aware player lighting has been added, but its performance and shadow edges still require testing on the target phone.
 - Environmental light sources are not placed in the generated dungeon yet.
 - Enemies, melee combat, bow/projectiles and inventory are not implemented.
 - Browser gameplay should be stabilized before APK packaging.
