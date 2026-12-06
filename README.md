@@ -21,7 +21,7 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 ## Navigation
 
-- Compact full-dungeon minimap in the upper-right HUD.
+- Full-dungeon map opens on demand in a centered overlay; it does not stay visible during play.
 - Shows all carved rooms and corridors, plus the player's position and facing direction.
 - The entire layout is visible; no fog of war.
 
