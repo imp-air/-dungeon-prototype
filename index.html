@@ -21,6 +21,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #healthFill{height:100%;width:100%;background:#c65c5c;transition:width .12s}
 #attackButton{position:absolute;right:clamp(28px,6vw,72px);bottom:clamp(28px,7vh,58px);width:clamp(72px,17vw,104px);height:clamp(72px,17vw,104px);border:2px solid #d5d9e788;border-radius:50%;background:#333b50c9;color:#f0f1f5;font-weight:700;font-size:13px;letter-spacing:.08em;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
 #attackButton:active{background:#69748fcc;transform:scale(.96)}
+#interactButton{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:auto;border:1px solid #d5c49a;background:#292d25eF;color:#fff4d8;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;box-shadow:0 3px 14px #0008;white-space:nowrap}
+#interactButton.visible{display:block}
 #mapToggle{position:absolute;top:58px;right:16px;pointer-events:auto;border:1px solid #596078;background:#171c2bd9;color:#e8ebf5;border-radius:8px;padding:7px 12px;font-size:12px}
 #mapOverlay{display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;padding:18px;background:#05070dcc;backdrop-filter:blur(5px);pointer-events:auto}
 #mapOverlay.open{display:flex}
@@ -46,6 +48,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 
  <div id="stick"><div id="knob"></div></div>
  <button id="attackButton" aria-label="Атаковать">АТАКА</button>
+ <button id="interactButton" aria-label="Взаимодействовать">ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ</button>
  <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
 </div>
  <div id="mapOverlay">
@@ -66,7 +69,9 @@ const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 const roomsLabel=document.getElementById('rooms');
 const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
+const interactButton=document.getElementById("interactButton");
 let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
+let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},campGate={x:9.5,y:7.5};
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackHitTargets=new Set();
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
@@ -78,6 +83,7 @@ function carve(x,y){if(x>=0&&y>=0&&x<COLS&&y<ROWS)world[y][x]=1}
 // DUNGEON GENERATION: creates rooms, connects them with two-cell corridors,
 // then places the player in the first room.
 function generate(){
+ sceneMode="dungeon";dungeonState=null;interactButton.classList.remove("visible");
  world=Array.from({length:ROWS},()=>Array(COLS).fill(0));rooms=[];
  let attempts=0;
  while(rooms.length<14&&attempts++<500){
@@ -94,11 +100,60 @@ function generate(){
   if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
   else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
  }
- const first=rooms[0]||{cx:4,cy:4};player.x=first.cx+.5;player.y=first.cy+.5;player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();facing={x:0,y:1};
+ const first=rooms[0]||{cx:4,cy:4,x:3,y:3};player.x=first.cx+.5;player.y=first.cy+.5;dungeonGate={x:first.x+1.5,y:first.y+1.5};player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();facing={x:0,y:1};
  let minX=COLS,minY=ROWS,maxX=0,maxY=0;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
  mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;
  spawnEnemies();
+}
+function enterCamp(){
+ if(sceneMode!=="dungeon")return;
+ dungeonState={world,rooms,mapBounds,playerX:player.x,playerY:player.y};
+ sceneMode="camp";
+ world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
+ player.x=9.5;player.y=12.5;joy={x:0,y:0};activePointer=null;
+ cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
+ visibilityCache={x:NaN,y:NaN,time:0,points:[]};
+ setMapOpen(false);
+}
+function returnToDungeon(){
+ if(sceneMode!=="camp"||!dungeonState)return;
+ world=dungeonState.world;rooms=dungeonState.rooms;mapBounds=dungeonState.mapBounds;
+ player.x=dungeonState.playerX;player.y=dungeonState.playerY;dungeonState=null;sceneMode="dungeon";
+ joy={x:0,y:0};activePointer=null;
+ cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
+ visibilityCache={x:NaN,y:NaN,time:0,points:[]};
+}
+function interact(){
+ const gate=sceneMode==="dungeon"?dungeonGate:campGate;
+ if(Math.hypot(player.x-gate.x,player.y-gate.y)>1.35)return;
+ if(sceneMode==="dungeon")enterCamp();else returnToDungeon();
+}
+function updateInteractionUI(){
+ const gate=sceneMode==="dungeon"?dungeonGate:campGate;
+ const nearby=Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;
+ interactButton.classList.toggle("visible",nearby);
+ interactButton.textContent=sceneMode==="dungeon"?"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
+ document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
+ document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";
+ document.getElementById("attackButton").style.display=sceneMode==="dungeon"?"":"none";
+}
+function drawCampTile(x,y){
+ const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
+ if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
+ ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
+ const shade=(x*7+y*13)%4;
+ ctx.fillStyle=["#79a95f","#80b366","#75a45a","#84b86a"][shade];ctx.fill();
+ ctx.strokeStyle="#638c50";ctx.lineWidth=.55;ctx.stroke();
+}
+function drawGate(x,y){
+ const p=screenPoint(x,y),gx=p.x,gy=p.y;
+ ctx.fillStyle="#26302088";ctx.beginPath();ctx.ellipse(gx,gy+4,17,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#343b43";ctx.fillRect(gx-13,gy-28,6,30);ctx.fillRect(gx+7,gy-28,6,30);
+ ctx.fillStyle="#626b70";ctx.fillRect(gx-15,gy-34,30,8);
+ ctx.fillStyle="#1a2024";ctx.fillRect(gx-7,gy-26,14,27);
+ ctx.fillStyle="#87908d";ctx.fillRect(gx-13,gy-30,6,3);ctx.fillRect(gx+7,gy-30,6,3);
+ ctx.fillStyle="#a4aaa0";ctx.fillRect(gx-15,gy-35,30,3);
 }
 function iso(x,y){return {x:(x-y)*TILE,y:(x+y)*TILE*.5}}
 function wallCell(x,y){return !world[y]||!world[y][x]}
@@ -412,15 +467,21 @@ function frame(t){
  if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-dt);}
  attackAnimation=Math.max(0,attackAnimation-dt);
  player.updateTimers(dt);entityManager.updateTimers(dt);
- enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();updateCombatUI();
+ if(sceneMode==="dungeon"){enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();}updateCombatUI();updateInteractionUI();
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
- ctx.clearRect(0,0,W,H);ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
- // draw in diagonal order so walls overlap naturally
- for(let s=0;s<COLS+ROWS;s++)for(let x=Math.max(0,s-ROWS+1);x<=Math.min(COLS-1,s);x++){const y=s-x;if(world[y]&&world[y][x])drawTile(x,y)}
- entityManager.forEach(enemy=>drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy)));
- drawPlayer();drawAttackEffect();
- drawLighting();
- drawMinimap();
+ ctx.clearRect(0,0,W,H);
+ if(sceneMode==="camp"){
+  ctx.fillStyle="#7da965";ctx.fillRect(0,0,W,H);
+  for(let sum=0;sum<36;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawCampTile(x,y)}
+  drawGate(campGate.x,campGate.y);
+ }else{
+  ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
+  // Draw dungeon tiles in diagonal order so walls overlap naturally.
+  for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawTile(x,y)}
+  drawGate(dungeonGate.x,dungeonGate.y);
+  entityManager.forEach(enemy=>drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy)));
+ }
+ drawPlayer();if(sceneMode==="dungeon"){drawAttackEffect();drawLighting();drawMinimap();}
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
@@ -440,6 +501,8 @@ function release(e){if(e.pointerId!==activePointer)return;activePointer=null;joy
 stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.getElementById('new').addEventListener('click',generate);
 document.getElementById("attackButton").addEventListener("pointerdown",e=>{e.preventDefault();performAttack()});
+interactButton.addEventListener("click",interact);
+addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
 const mapOverlay=document.getElementById('mapOverlay');
 const mapToggle=document.getElementById('mapToggle');
