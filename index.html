@@ -39,7 +39,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 const roomsLabel=document.getElementById('rooms');
 let W=0,H=0,dpr=1,world=[],rooms=[],player={x:0,y:0},cam={x:0,y:0},joy={x:0,y:0},activePointer=null,last=0;
-const TILE=24, COLS=48, ROWS=48;
+const TILE=28, COLS=48, ROWS=48; // Slightly closer camera framing (about 17% zoom).
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
@@ -114,12 +114,47 @@ function drawPlayer(){
 }
 // Light sources use world coordinates so scenery lights can be added later.
 const LIGHT_SOURCES=[];
+
+// VISIBILITY: cast rays from the player toward nearby wall corners.
+// The resulting polygon clips the hero's light, so walls block illumination
+// and corners produce shadows. Recalculate only after movement or a short interval.
+let visibilityCache={x:NaN,y:NaN,time:0,points:[]};
+function getVisibilityPolygon(){
+ const now=performance.now();
+ if(Math.hypot(player.x-visibilityCache.x,player.y-visibilityCache.y)<.045&&now-visibilityCache.time<110&&visibilityCache.points.length)return visibilityCache.points;
+ const radius=8.5,angles=new Set();
+ const addAngle=a=>{angles.add(a.toFixed(5));};
+ for(let i=0;i<240;i++)addAngle(i*Math.PI*2/240);
+ const minX=Math.floor(player.x-radius-1),maxX=Math.ceil(player.x+radius+1);
+ const minY=Math.floor(player.y-radius-1),maxY=Math.ceil(player.y+radius+1);
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+  if(!wallCell(x,y))continue;
+  const corners=[[x,y],[x+1,y],[x,y+1],[x+1,y+1]];
+  for(const [cx,cy] of corners){
+   const dx=cx-player.x,dy=cy-player.y;
+   if(dx*dx+dy*dy>(radius+1)*(radius+1))continue;
+   const a=Math.atan2(dy,dx);
+   addAngle(a-.0015);addAngle(a);addAngle(a+.0015);
+  }
+ }
+ const sorted=[...angles].map(Number).sort((a,b)=>a-b),points=[];
+ for(const a of sorted){
+  const dx=Math.cos(a),dy=Math.sin(a);
+  let distance=radius;
+  for(let d=.08;d<=radius;d+=.08){
+   if(wallCell(Math.floor(player.x+dx*d),Math.floor(player.y+dy*d))){distance=Math.max(0,d-.09);break;}
+  }
+  points.push({x:player.x+dx*distance,y:player.y+dy*distance});
+ }
+ visibilityCache={x:player.x,y:player.y,time:now,points};
+ return points;
+}
 function drawLighting(){
  // The darkness mask and warm glow are deliberately separate layers.
  // destination-out is used ONLY on the mask canvas; it must never erase
  // the dungeon or the player drawn on the main canvas.
  const hero=screenPoint(player.x,player.y);
- const lights=[{x:hero.x,y:hero.y,radius:190,warmth:.22},...LIGHT_SOURCES.map(l=>{
+ const lights=[{x:hero.x,y:hero.y,radius:230,warmth:.48},...LIGHT_SOURCES.map(l=>{
   const p=screenPoint(l.x,l.y);return {x:p.x,y:p.y,radius:l.radius||150,warmth:l.warmth??.35};
  })];
 
@@ -138,16 +173,26 @@ function drawLighting(){
  mctx.fillStyle='rgba(2,3,8,.995)';
  mctx.fillRect(0,0,W,H);
  mctx.globalCompositeOperation='destination-out';
- for(const light of lights){
+ for(let i=0;i<lights.length;i++){
+  const light=lights[i];
+  mctx.save();
+  if(i===0){
+   const polygon=getVisibilityPolygon();
+   mctx.beginPath();
+   polygon.forEach((point,index)=>{
+    const p=screenPoint(point.x,point.y);
+    if(index===0)mctx.moveTo(p.x,p.y);else mctx.lineTo(p.x,p.y);
+   });
+   mctx.closePath();mctx.clip();
+  }
   const grad=mctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius);
   grad.addColorStop(0,'rgba(255,255,255,1)');
   grad.addColorStop(.58,'rgba(255,255,255,.96)');
   grad.addColorStop(.82,'rgba(255,255,255,.58)');
   grad.addColorStop(1,'rgba(255,255,255,0)');
   mctx.fillStyle=grad;
-  mctx.beginPath();
-  mctx.arc(light.x,light.y,light.radius,0,Math.PI*2);
-  mctx.fill();
+  mctx.beginPath();mctx.arc(light.x,light.y,light.radius,0,Math.PI*2);mctx.fill();
+  mctx.restore();
  }
  mctx.globalCompositeOperation='source-over';
  ctx.drawImage(mask,0,0,W,H);
@@ -167,9 +212,9 @@ function drawLighting(){
  gctx.globalCompositeOperation='source-over';
  for(const light of lights){
   const grad=gctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius*.8);
-  grad.addColorStop(0,'rgba(255,190,112,'+light.warmth+')');
-  grad.addColorStop(.55,'rgba(255,160,82,'+(light.warmth*.22)+')');
-  grad.addColorStop(1,'rgba(255,140,70,0)');
+  grad.addColorStop(0,'rgba(255,164,72,'+light.warmth+')');
+  grad.addColorStop(.55,'rgba(255,125,42,'+(light.warmth*.32)+')');
+  grad.addColorStop(1,'rgba(255,105,24,0)');
   gctx.fillStyle=grad;
   gctx.fillRect(light.x-light.radius,light.y-light.radius,light.radius*2,light.radius*2);
  }
