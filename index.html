@@ -70,7 +70,7 @@ let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,rad
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackHitTargets=new Set();
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
-const TILE=28, COLS=48, ROWS=48; // Slightly closer camera framing (about 17% zoom).
+const TILE=32, COLS=48, ROWS=48; // Closer camera framing; user setting will be configurable later.
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
@@ -316,7 +316,7 @@ function drawLighting(){
  // destination-out is used ONLY on the mask canvas; it must never erase
  // the dungeon or the player drawn on the main canvas.
  const hero=screenPoint(player.x,player.y);
- const lights=[{x:hero.x,y:hero.y,radius:230,warmth:.48},...LIGHT_SOURCES.map(l=>{
+ const lights=[{x:hero.x,y:hero.y,radius:263,warmth:.48},...LIGHT_SOURCES.map(l=>{
   const p=screenPoint(l.x,l.y);return {x:p.x,y:p.y,radius:l.radius||150,warmth:l.warmth??.35};
  })];
 
