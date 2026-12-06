@@ -18,12 +18,14 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - Wall-aware visibility: grid raycasting blocks both the player's light opening and its amber glow at walls; diagonal corner crossings use supercover checks to prevent light leaks. Shadow boundaries use a wider soft penumbra.
 - Closer camera framing (32px tile scale; player light radius scaled to match).
 - New-dungeon button.
+- A stone gate in the first dungeon room leads to a separate, simple green camp clearing; a matching gate returns to the same dungeon instance.
 
 ## Navigation
 
 - Full-dungeon map opens on demand in a centered overlay; it does not stay visible during play.
 - Shows all carved rooms and corridors, plus the player's position and facing direction.
 - The entire layout is visible; no fog of war.
+- The map is available only while inside the dungeon. Near either gate, an interaction button appears; the `E` key also works on keyboards.
 
 ## Project structure
 
