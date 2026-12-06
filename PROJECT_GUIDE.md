@@ -19,10 +19,16 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 
 ## Current implementation
 
-- Single-file application. The whole game is inside `index.html`.
+- Modular browser application using native JavaScript ES modules; no bundler or build step.
+- `index.html` owns the world, rendering, controls, combat integration and main loop.
+- `entities.js` contains reusable entity health/damage/lifecycle primitives and the entity collection.
+- `enemy-ai.js` contains the first enemy brain, isolated from rendering and health logic.
 - Dungeon generation: 48 x 48 logical grid, 14 randomly placed rooms, two-cell-wide corridors.
 - Rendering: isometric tiles drawn in diagonal order; low wall faces are drawn on exposed edges. `TILE=28` sets the closer camera framing.
-- Player: simple pixel-art character; camera follows the player.
+- Player: simple pixel-art character; camera follows the player. The player is an `Entity` with 100 health.
+- Entity system: shared `Entity` class supports health, damage, healing, death state and hit flash. `EntityManager` stores enemies and removes defeated entities.
+- First enemy: up to seven dungeon stalkers spawn in later rooms. Each has 45 health and patrols its room, detects the player within 5.2 cells, chases, and attacks within 0.88 cells. Enemy decisions live in `enemy-ai.js`; entity health is in `entities.js`.
+- Combat: on-screen attack button and Space key trigger a directional melee sweep (24 damage, 1.18-cell reach, 0.42-second cooldown). Enemies retaliate for 9 damage; player has 100 health and a brief 0.72-second invulnerability window. Player and enemies have health bars.
 - Collision: circular player-vs-tile collision with sub-stepped movement to reduce corner snagging.
 - Controls: virtual joystick; keyboard arrows/WASD for desktop testing.
 - Lighting: dark overlay and warm glow use separate offscreen canvases. The player's light is clipped to a ray-cast visibility polygon. Rays traverse grid cells with DDA-style stepping and inspect both side cells when crossing an exact grid corner (supercover) to prevent diagonal leaks. The visibility polygon is recalculated whenever the player moves, rather than on a fixed timer, to reduce contour jitter. The hero's amber glow is clipped to the same visibility polygon as the darkness opening. The darkness-mask and colored-glow composites both use a 7px blur to soften the penumbra around corners. Verify on device that the softer edge does not create noticeable light bleed.
@@ -35,11 +41,15 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 
 Search for these functions/constants in `index.html`:
 
-- `generate()` — creates rooms and corridors and places the player.
+- `generate()` — creates rooms and corridors, resets player health and spawns enemies.
+- `spawnEnemies()` — creates test enemies and attaches their separate AI controllers.
+- `performAttack()` / `drawAttackEffect()` — directional melee damage and visual sweep.
+- `moveEntity()` / `drawEnemy()` — enemy movement collision and rendering.
 - `solid()` and `move()` — collision and movement.
 - `iso()` and `screenPoint()` — world-to-isometric and screen coordinate conversion.
 - `drawTile()` and `drawPlayer()` — scene rendering.
 - `LIGHT_SOURCES`, `getVisibilityPolygon()` and `drawLighting()` — light sources, wall occlusion and lighting.
+- `entities.js` and `enemy-ai.js` are loaded as native ES modules by `index.html`; preserve their relative paths.
 - `frame()` — main animation loop and draw order.
 - `setJoy()` — mobile joystick conversion.
 
@@ -66,6 +76,6 @@ Search for these functions/constants in `index.html`:
 
 - Wall-aware player lighting has been added, but its performance and shadow edges still require testing on the target phone.
 - Environmental light sources are not placed in the generated dungeon yet.
-- Enemies, melee combat, bow/projectiles and inventory are not implemented.
+- One enemy type and basic melee combat are implemented as a prototype. Enemy variety, ranged combat, loot, inventory, death animations and balance remain future work.
 - Browser gameplay should be stabilized before APK packaging.
 - APK route planned: Capacitor plus a cloud build workflow if feasible, without requiring a local PC. Signing credentials must remain private and must never be pasted into chat or committed.
