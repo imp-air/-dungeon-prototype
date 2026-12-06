@@ -1,3 +1,9 @@
+## 2026-12-07 — Camera zoom and settings roadmap
+
+- Increased the isometric tile scale from 28px to 32px for a closer camera view.
+- Increased the player's screen-space light radius from 230px to 263px to keep its approximate world-space coverage consistent.
+- Added `SETTINGS_ROADMAP.md` to track future player-facing settings; camera zoom is the first confirmed item.
+
 # Changelog
 
 ## 2026-12-07 — Longer active swing and edge collision
