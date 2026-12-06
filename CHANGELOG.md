@@ -1,3 +1,8 @@
+## 2026-12-07 — Overall development roadmap
+
+- Added `DEVELOPMENT_ROADMAP.md` with the project's direction, completed prototype systems, recommended work order and later milestones.
+- Linked the roadmap from the README and project guide; kept it distinct from the player-settings list.
+
 ## 2026-12-07 — Camera zoom and settings roadmap
 
 - Increased the isometric tile scale from 28px to 32px for a closer camera view.
