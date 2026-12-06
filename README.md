@@ -34,6 +34,7 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - `PROJECT_GUIDE.md` — recovery notes, architecture and safe editing workflow.
 - `CHANGELOG.md` — chronological list of changes.
 - `SETTINGS_ROADMAP.md` — planned player-facing settings to implement later.
+- `DEVELOPMENT_ROADMAP.md` — overall project stages, current implementation status and future milestones.
 
 ## Editing safely
 
