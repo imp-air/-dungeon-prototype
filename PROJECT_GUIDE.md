@@ -25,7 +25,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - Player: simple pixel-art character; camera follows the player.
 - Collision: circular player-vs-tile collision with sub-stepped movement to reduce corner snagging.
 - Controls: virtual joystick; keyboard arrows/WASD for desktop testing.
-- Lighting: dark overlay and warm glow use separate offscreen canvases. The player's light is clipped to a ray-cast visibility polygon. Rays traverse grid cells with DDA-style stepping to avoid skipping wall corners; the polygon is cached briefly and recalculated after movement. The darkness-mask composite receives a small blur to soften shadow boundaries.
+- Lighting: dark overlay and warm glow use separate offscreen canvases. The player's light is clipped to a ray-cast visibility polygon. Rays traverse grid cells with DDA-style stepping and inspect both side cells when crossing an exact grid corner (supercover) to prevent diagonal leaks. The visibility polygon is recalculated whenever the player moves, rather than on a fixed timer, to reduce contour jitter. The hero's amber glow is clipped to the same visibility polygon as the darkness opening. The darkness-mask composite has a subtle 2px blur; verify that this does not create visible light bleed on the target device.
 - Current player light radius: 230 screen pixels. Glow tint is stronger amber/orange.
 - `LIGHT_SOURCES` remains reserved for future torches or other scenery lights; environmental lights do not yet have wall occlusion.
 
