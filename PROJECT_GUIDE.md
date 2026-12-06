@@ -48,6 +48,9 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 Search for these functions/constants in `index.html`:
 
 - `generate()` — creates rooms and corridors, resets player health and spawns enemies.
+- `enterCamp()` / `returnToDungeon()` — switch between the camp and the preserved dungeon scene.
+- `interact()` / `updateInteractionUI()` — handle gate proximity and the contextual interaction button.
+- `drawGate()` / `drawCampTile()` — render the simple gates and camp floor.
 - `spawnEnemies()` — creates test enemies and attaches their separate AI controllers.
 - `performAttack()` / `drawAttackEffect()` — directional melee damage and visual sweep.
 - `moveEntity()` / `drawEnemy()` — enemy movement collision and rendering.
@@ -80,6 +83,7 @@ Search for these functions/constants in `index.html`:
 
 ## Current known limitations / next milestones
 
+- Scene transitions are implemented as a prototype; the camp is currently only a plain green clearing. Daylight rendering, camp decoration and a more complete base-camp layout remain future work.
 - Player-facing settings are not implemented yet. Track planned options in `SETTINGS_ROADMAP.md`; camera zoom is the first confirmed item.
 
 - Wall-aware player lighting has been added, but its performance and shadow edges still require testing on the target phone.
