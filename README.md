@@ -14,7 +14,9 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - Isometric pixel-art style rendered on HTML Canvas.
 - Player movement, camera follow, rounded collision against walls.
 - Mobile virtual joystick and keyboard controls.
-- Player-centred warm light with darkness outside the light radius.
+- Player-centred amber light with darkness outside the illuminated area.
+- Wall-aware visibility: nearby walls block the player's light and corners cast shadows.
+- Slightly closer camera framing.
 - New-dungeon button.
 
 ## Project structure
@@ -35,6 +37,6 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 ## Important limitations
 
-- Lighting currently does not cast shadows or stop at walls.
+- Wall shadows use a cached ray-cast visibility polygon; performance and edge cases still need testing on mobile.
 - Enemies, weapons and combat are planned, not implemented yet.
 - Android APK packaging is a later milestone, after the browser version is stable.
