@@ -119,33 +119,44 @@ const LIGHT_SOURCES=[];
 // The resulting polygon clips the hero's light, so walls block illumination
 // and corners produce shadows. Recalculate only after movement or a short interval.
 let visibilityCache={x:NaN,y:NaN,time:0,points:[]};
+function raycastVisibility(angle,radius){
+ const dx=Math.cos(angle),dy=Math.sin(angle);
+ let gx=Math.floor(player.x),gy=Math.floor(player.y);
+ const stepX=dx>0?1:-1,stepY=dy>0?1:-1;
+ const deltaX=dx===0?Infinity:Math.abs(1/dx),deltaY=dy===0?Infinity:Math.abs(1/dy);
+ let maxX=dx===0?Infinity:((dx>0?gx+1-player.x:player.x-gx)/Math.abs(dx));
+ let maxY=dy===0?Infinity:((dy>0?gy+1-player.y:player.y-gy)/Math.abs(dy));
+ let distance=0;
+ while(distance<radius){
+  if(wallCell(gx,gy))return Math.max(0,distance-.012);
+  if(maxX<maxY){distance=maxX;maxX+=deltaX;gx+=stepX;}
+  else{distance=maxY;maxY+=deltaY;gy+=stepY;}
+ }
+ return radius;
+}
 function getVisibilityPolygon(){
  const now=performance.now();
- if(Math.hypot(player.x-visibilityCache.x,player.y-visibilityCache.y)<.045&&now-visibilityCache.time<110&&visibilityCache.points.length)return visibilityCache.points;
+ if(Math.hypot(player.x-visibilityCache.x,player.y-visibilityCache.y)<.045&&now-visibilityCache.time<90&&visibilityCache.points.length)return visibilityCache.points;
  const radius=8.5,angles=new Set();
- const addAngle=a=>{angles.add(a.toFixed(5));};
- for(let i=0;i<240;i++)addAngle(i*Math.PI*2/240);
+ const addAngle=a=>{angles.add(a.toFixed(6));};
+ // Dense base sampling plus paired rays around every nearby wall corner.
+ for(let i=0;i<360;i++)addAngle(i*Math.PI*2/360);
  const minX=Math.floor(player.x-radius-1),maxX=Math.ceil(player.x+radius+1);
  const minY=Math.floor(player.y-radius-1),maxY=Math.ceil(player.y+radius+1);
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
   if(!wallCell(x,y))continue;
-  const corners=[[x,y],[x+1,y],[x,y+1],[x+1,y+1]];
-  for(const [cx,cy] of corners){
+  for(const [cx,cy] of [[x,y],[x+1,y],[x,y+1],[x+1,y+1]]){
    const dx=cx-player.x,dy=cy-player.y;
    if(dx*dx+dy*dy>(radius+1)*(radius+1))continue;
    const a=Math.atan2(dy,dx);
-   addAngle(a-.0015);addAngle(a);addAngle(a+.0015);
+   addAngle(a-.0007);addAngle(a);addAngle(a+.0007);
   }
  }
- const sorted=[...angles].map(Number).sort((a,b)=>a-b),points=[];
- for(const a of sorted){
-  const dx=Math.cos(a),dy=Math.sin(a);
-  let distance=radius;
-  for(let d=.08;d<=radius;d+=.08){
-   if(wallCell(Math.floor(player.x+dx*d),Math.floor(player.y+dy*d))){distance=Math.max(0,d-.09);break;}
-  }
-  points.push({x:player.x+dx*distance,y:player.y+dy*distance});
- }
+ const sorted=[...angles].map(Number).sort((a,b)=>a-b);
+ const points=sorted.map(a=>{
+  const d=raycastVisibility(a,radius);
+  return {x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d};
+ });
  visibilityCache={x:player.x,y:player.y,time:now,points};
  return points;
 }
@@ -195,7 +206,10 @@ function drawLighting(){
   mctx.restore();
  }
  mctx.globalCompositeOperation='source-over';
+ ctx.save();
+ ctx.filter='blur(3px)';
  ctx.drawImage(mask,0,0,W,H);
+ ctx.restore();
 
  // Layer 2: warm light is drawn separately with screen blending.
  // It adds color but does not change the darkness mask's transparency.
