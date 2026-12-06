@@ -216,7 +216,7 @@ function drawLighting(){
  }
  mctx.globalCompositeOperation='source-over';
  ctx.save();
- ctx.filter='blur(2px)';
+ ctx.filter='blur(7px)';
  ctx.drawImage(mask,0,0,W,H);
  ctx.restore();
 
@@ -257,6 +257,9 @@ function drawLighting(){
  }
  ctx.save();
  ctx.globalCompositeOperation='screen';
+ // A wider, soft penumbra on the colored light helps the shadow edge
+ // fade naturally around corners instead of ending like a cut polygon.
+ ctx.filter='blur(7px)';
  ctx.drawImage(glow,0,0,W,H);
  ctx.restore();
 }
