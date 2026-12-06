@@ -2,6 +2,11 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — Map overlay stacking fix
+
+- Moved the map overlay outside the HUD container and raised its stacking order so it reliably covers the game canvas and controls.
+- The map remains hidden until the player taps the map button.
+
 ## 2026-12-07 — On-demand map overlay
 
 - Removed the always-visible minimap from the HUD.
