@@ -16,7 +16,7 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - Mobile virtual joystick and keyboard controls.
 - Player-centred amber light with darkness outside the illuminated area.
 - Wall-aware visibility: grid raycasting blocks both the player's light opening and its amber glow at walls; diagonal corner crossings use supercover checks to prevent light leaks. Shadow boundaries use a wider soft penumbra.
-- Slightly closer camera framing.
+- Closer camera framing (32px tile scale; player light radius scaled to match).
 - New-dungeon button.
 
 ## Navigation
@@ -33,6 +33,7 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - `README.md` — project overview and how to run it.
 - `PROJECT_GUIDE.md` — recovery notes, architecture and safe editing workflow.
 - `CHANGELOG.md` — chronological list of changes.
+- `SETTINGS_ROADMAP.md` — planned player-facing settings to implement later.
 
 ## Editing safely
 
