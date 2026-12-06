@@ -12,7 +12,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #title{position:absolute;top:10px;left:16px;font-size:14px;letter-spacing:.12em;color:#c5c9d8;text-shadow:0 2px 4px #000}
 #hint{position:absolute;top:32px;left:16px;font-size:11px;color:#81899d}
 #new{position:absolute;top:10px;right:16px;pointer-events:auto;border:1px solid #596078;background:#242a3b;color:#fff;border-radius:8px;padding:9px 14px;font-size:13px}
-#stick{position:absolute;left:clamp(36px,5vw,64px);bottom:clamp(20px,5vh,32px);width:min(224px,58vh);height:min(224px,58vh);border-radius:50%;background:#ffffff18;border:2px solid #ffffff35;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:clamp(36px,5vw,64px);bottom:clamp(20px,5vh,32px);width:min(224px,58vh);height:min(224px,58vh);border-radius:50%;background:#ffffff18;border:2px solid #ffffff35;pointer-events:auto;touch-action:none;opacity:.3;transition:opacity .16s ease}
+#stick.active{opacity:1}
 #knob{position:absolute;left:50%;top:50%;width:min(96px,25vh);height:min(96px,25vh);margin:min(-48px,-12.5vh);border-radius:50%;background:#cbd2e7aa;border:2px solid #fff8}
 #status{position:absolute;right:16px;bottom:14px;font-size:11px;color:#aab1c5;text-align:right}
 #rotate{display:none;position:fixed;inset:0;z-index:10;background:#11131b;color:#e5e8f2;align-items:center;justify-content:center;text-align:center;padding:32px;font-size:18px;line-height:1.5}
@@ -50,10 +51,12 @@ function generate(){
   for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)carve(xx,yy);
  }
  rooms.sort((a,b)=>a.cx-b.cx);
+ function carveH(x1,x2,y){for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++){carve(x,y);carve(x,y+1)}}
+ function carveV(y1,y2,x){for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++){carve(x,y);carve(x+1,y)}}
  for(let i=1;i<rooms.length;i++){
   const a=rooms[i-1],b=rooms[i];
-  if(Math.random()<.5){for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,a.cy);for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(b.cx,y)}
-  else{for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(a.cx,y);for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,b.cy)}
+  if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
+  else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
  }
  const first=rooms[0]||{cx:4,cy:4};player={x:first.cx+.5,y:first.cy+.5};roomsLabel.textContent=rooms.length;
 }
@@ -61,15 +64,23 @@ function iso(x,y){return {x:(x-y)*TILE,y:(x+y)*TILE*.5}}
 const PLAYER_RADIUS=.24;
 function solid(x,y){
  const r=PLAYER_RADIUS;
- return [[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]].some(([px,py])=>{
-  const ix=Math.floor(px),iy=Math.floor(py);
-  return !world[iy]||!world[iy][ix];
- });
+ const minX=Math.floor(x-r),maxX=Math.floor(x+r),minY=Math.floor(y-r),maxY=Math.floor(y+r);
+ for(let ty=minY;ty<=maxY;ty++)for(let tx=minX;tx<=maxX;tx++){
+  if(world[ty]&&world[ty][tx])continue;
+  const nearX=Math.max(tx,Math.min(x,tx+1)),nearY=Math.max(ty,Math.min(y,ty+1));
+  const dx=x-nearX,dy=y-nearY;
+  if(dx*dx+dy*dy<r*r)return true;
+ }
+ return false;
 }
 function move(dx,dy){
- const speed=3.1,nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;
- if(!solid(nx,player.y))player.x=nx;
- if(!solid(player.x,ny))player.y=ny;
+ const speed=3.1,steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*speed*dt/.08));
+ const sx=dx*speed*dt/steps,sy=dy*speed*dt/steps;
+ for(let i=0;i<steps;i++){
+  const nx=player.x+sx,ny=player.y+sy;
+  if(!solid(nx,player.y))player.x=nx;
+  if(!solid(player.x,ny))player.y=ny;
+ } 
 }
 let dt=0;
 function drawTile(x,y){
@@ -112,9 +123,9 @@ function setJoy(e){
  joy.x=wx/wl*(Math.min(len,max)/max);joy.y=wy/wl*(Math.min(len,max)/max);
  knob.style.transform='translate('+vx+'px,'+vy+'px)';
 }
-stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});
+stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.classList.add('active');stick.setPointerCapture(e.pointerId);setJoy(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setJoy(e)});
-function release(e){if(e.pointerId!==activePointer)return;activePointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}
+function release(e){if(e.pointerId!==activePointer)return;activePointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)';stick.classList.remove('active')}
 stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.getElementById('new').addEventListener('click',generate);
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1});
