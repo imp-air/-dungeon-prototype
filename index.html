@@ -68,8 +68,8 @@ const roomsLabel=document.getElementById('rooms');
 const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
 let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
 const entityManager=new EntityManager();
-let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0;
-const ATTACK_RANGE=1.18;
+let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackHitTargets=new Set();
+const ATTACK_RANGE=1.18,ATTACK_DURATION=.28;
 const TILE=28, COLS=48, ROWS=48; // Slightly closer camera framing (about 17% zoom).
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
@@ -94,7 +94,7 @@ function generate(){
   if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
   else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
  }
- const first=rooms[0]||{cx:4,cy:4};player.x=first.cx+.5;player.y=first.cy+.5;player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;attackAnimation=0;facing={x:0,y:1};
+ const first=rooms[0]||{cx:4,cy:4};player.x=first.cx+.5;player.y=first.cy+.5;player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;attackAnimation=0;attackHitTargets.clear();facing={x:0,y:1};
  let minX=COLS,minY=ROWS,maxX=0,maxY=0;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
  mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;
@@ -153,18 +153,21 @@ function spawnEnemies(){
 }
 function performAttack(){
  if(attackCooldown>0||!player.alive)return;
- attackCooldown=.42;attackAnimation=.19;
+ attackCooldown=.42;attackAnimation=ATTACK_DURATION;attackHitTargets.clear();
+}
+function updateAttackHits(){
+ if(attackAnimation<=0||!player.alive)return;
  const fx=facing.x,fy=facing.y;
  entityManager.forEach(enemy=>{
-  if(!enemy.alive)return;
+  if(!enemy.alive||attackHitTargets.has(enemy))return;
   const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
-  // Include the enemy's body radius so a visible edge contact can hit.
+  // Target radius extends collision reach; the visible sector shows
+  // only the player's actual attack reach.
   if(distance>ATTACK_RANGE+enemy.radius)return;
   const dot=(dx*fx+dy*fy)/(distance||1);
-  // A 60-degree total attack cone (30 degrees to either side).
   if(dot>=Math.cos(Math.PI/6)){
+   attackHitTargets.add(enemy);
    enemy.takeDamage(24);
-   // A short, collision-aware shove creates room for the next swing.
    const push=distance>0.001?0.32:0;
    if(push)moveEntity(enemy,dx/distance,dy/distance,1,push);
   }
@@ -187,8 +190,9 @@ function drawAttackEffect(){
  const p=screenPoint(player.x,player.y);
  const angle=Math.atan2(facing.y,facing.x);
  // Draw in world space, using the dungeon's isometric transform.
- // The visible edge includes the enemy body radius used by hit detection.
- const visualRange=ATTACK_RANGE+.22;
+ // The visible edge shows actual attack reach; target body radius is
+ // handled separately by collision detection and is not added here.
+ const visualRange=ATTACK_RANGE;
  ctx.save();ctx.translate(p.x,p.y);
  ctx.transform(TILE,TILE*.5,-TILE,TILE*.5,0,0);
  ctx.fillStyle="rgba(190,198,211,.28)";
@@ -400,7 +404,8 @@ function drawLighting(){
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
  move(joy.x,joy.y);
- playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);attackAnimation=Math.max(0,attackAnimation-dt);
+ playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);
+ if(attackAnimation>0){updateAttackHits();attackAnimation=Math.max(0,attackAnimation-dt);}
  player.updateTimers(dt);entityManager.updateTimers(dt);
  enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();updateCombatUI();
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
