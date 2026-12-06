@@ -17,7 +17,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #knob{position:absolute;left:50%;top:50%;width:min(96px,25vh);height:min(96px,25vh);margin:min(-48px,-12.5vh);border-radius:50%;background:#cbd2e7aa;border:2px solid #fff8}
 #status{position:absolute;right:16px;bottom:14px;font-size:11px;color:#aab1c5;text-align:right}
 #mapToggle{position:absolute;top:58px;right:16px;pointer-events:auto;border:1px solid #596078;background:#171c2bd9;color:#e8ebf5;border-radius:8px;padding:7px 12px;font-size:12px}
-#mapOverlay{display:none;position:fixed;inset:0;z-index:8;align-items:center;justify-content:center;padding:18px;background:#05070dcc;backdrop-filter:blur(5px);pointer-events:auto}
+#mapOverlay{display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;padding:18px;background:#05070dcc;backdrop-filter:blur(5px);pointer-events:auto}
 #mapOverlay.open{display:flex}
 #mapPanel{width:min(88vw,700px);max-height:86vh;padding:14px;border:1px solid #68718aaa;border-radius:14px;background:#0b0e18f2;box-shadow:0 16px 60px #000b}
 #mapHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -37,15 +37,16 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
  <div id="title">DUNGEON PROTOTYPE</div><div id="hint">ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ</div>
  <button id="new">Новое подземелье ↻</button>
  <button id="mapToggle" aria-label="Открыть карту">Карта</button>
+
+ <div id="stick"><div id="knob"></div></div>
+ <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
+</div>
  <div id="mapOverlay">
   <div id="mapPanel">
    <div id="mapHeader"><div id="mapTitle">КАРТА ПОДЗЕМЕЛЬЯ</div><button id="mapClose">Закрыть ✕</button></div>
    <canvas id="minimap" width="632" height="448"></canvas>
   </div>
  </div>
- <div id="stick"><div id="knob"></div></div>
- <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
-</div>
 <script>
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
