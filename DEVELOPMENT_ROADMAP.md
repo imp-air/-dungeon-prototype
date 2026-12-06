@@ -24,6 +24,7 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [x] First enemy AI in `enemy-ai.js`: patrol, detection, pursuit and melee attack.
 - [x] Player melee attack with directional cone, active hit window, enemy damage and knockback.
 - [x] Player and enemy health bars.
+- [x] Basic scene transition between the dungeon and a separate camp clearing, with gates and preserved dungeon state.
 
 ## Planned work — recommended order
 
@@ -49,21 +50,27 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [ ] Add ranged combat (bow and projectiles), as part of the original concept.
 - [ ] Tune melee and ranged combat together so both have a useful role.
 
-### 4. Make the dungeon feel inhabited
+### 4. Build out the camp and make the dungeon feel inhabited
+
+- [ ] Develop the camp into a useful static base location with simple scenery and interaction points.
+- [ ] Add a convincing daylight palette and lighting treatment for outdoor scenes.
+- [ ] Define later camp functions such as rest, recovery or preparation before implementing them.
+
+### 5. Make the dungeon feel inhabited
 
 - [ ] Add environmental light sources such as torches.
 - [ ] Make environmental lights respect wall occlusion, like the player's light.
 - [ ] Add basic dungeon props and visual variation.
 - [ ] Consider loot and simple rewards after the core combat loop is stable.
 
-### 5. Add progression systems
+### 6. Add progression systems
 
 - [ ] Decide on the intended run / dungeon progression loop.
 - [ ] Add inventory and equipment only after item and loot rules are defined.
 - [ ] Add more enemy types and encounters in a way that reuses the modular entity and AI architecture.
 - [ ] Consider bosses or special rooms after ordinary encounters work reliably.
 
-### 6. Player-facing settings and interface polish
+### 7. Player-facing settings and interface polish
 
 - [ ] Implement a settings menu.
 - [ ] Add camera zoom control (tracked separately in `SETTINGS_ROADMAP.md`).
@@ -72,7 +79,7 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [ ] Add graphics/performance options only where they provide a real benefit on mobile.
 - [ ] Refine HUD, menus, feedback and accessibility for a small touch screen.
 
-### 7. Prepare an Android release
+### 8. Prepare an Android release
 
 - [ ] Stabilise and test the browser version first.
 - [ ] Choose and configure the Android wrapper/build approach (planned direction: Capacitor and a cloud build workflow, since local PC access is not available).
