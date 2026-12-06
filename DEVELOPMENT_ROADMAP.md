@@ -56,7 +56,7 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [ ] Add a convincing daylight palette and lighting treatment for outdoor scenes.
 - [ ] Define later camp functions such as rest, recovery or preparation before implementing them.
 
-### 5. Make the dungeon feel inhabited
+### 5. Add dungeon atmosphere
 
 - [ ] Add environmental light sources such as torches.
 - [ ] Make environmental lights respect wall occlusion, like the player's light.
