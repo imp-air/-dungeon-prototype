@@ -31,7 +31,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 
 ## Code map
 
-- `drawMinimap()` — renders the full dungeon layout and player marker in a separate canvas inside the centered map overlay. Open and close it with `mapToggle` / `mapClose`. Keep HTML/JavaScript source line breaks as actual newlines; escaped `\\n` outside strings will break script parsing. `mapBounds` is recalculated by `generate()`.
+- `drawMinimap()` — renders the full dungeon layout and player marker in a separate canvas inside the centered map overlay. Open and close it with `mapToggle` / `mapClose`. The overlay is a direct child of `body`, outside `#hud`, with a high stacking order so it reliably covers the entire game. Keep HTML/JavaScript source line breaks as actual newlines; escaped `\\n` outside strings will break script parsing. `mapBounds` is recalculated by `generate()`.
 
 Search for these functions/constants in `index.html`:
 
