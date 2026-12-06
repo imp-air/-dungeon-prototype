@@ -1,0 +1,40 @@
+# Dungeon Prototype
+
+A small browser-playable isometric dungeon prototype. The game is currently implemented in one file: `index.html`.
+
+## Play
+
+GitHub Pages: https://imp-air.github.io/-dungeon-prototype/
+
+Open on a phone in landscape orientation. The browser version asks you to rotate the phone; it does not force orientation itself.
+
+## Current features
+
+- Procedurally generated dungeon with 14 rooms and connecting corridors.
+- Isometric pixel-art style rendered on HTML Canvas.
+- Player movement, camera follow, rounded collision against walls.
+- Mobile virtual joystick and keyboard controls.
+- Player-centred warm light with darkness outside the light radius.
+- New-dungeon button.
+
+## Project structure
+
+- `index.html` — complete game: HTML, CSS, generation, movement, rendering, lighting and input.
+- `README.md` — project overview and how to run it.
+- `PROJECT_GUIDE.md` — recovery notes, architecture and safe editing workflow.
+- `CHANGELOG.md` — chronological list of changes.
+
+## Editing safely
+
+1. Read `PROJECT_GUIDE.md` before making structural changes.
+2. Fetch the latest `main` version of `index.html` before editing. Never work from an old copy.
+3. Make one logical change at a time and commit it with a descriptive message.
+4. After a commit, fetch the file again and verify the changed section.
+5. Test the GitHub Pages version on the phone. A successful GitHub commit does not guarantee that Pages has finished deploying.
+6. Keep this file and the guide updated when architecture or controls change.
+
+## Important limitations
+
+- Lighting currently does not cast shadows or stop at walls.
+- Enemies, weapons and combat are planned, not implemented yet.
+- Android APK packaging is a later milestone, after the browser version is stable.
