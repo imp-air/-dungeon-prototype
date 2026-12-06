@@ -2,6 +2,13 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — Wall-aware amber lighting and camera framing
+
+- Increased tile scale from 24 to 28 for a closer camera view.
+- Added a cached ray-cast visibility polygon around the player; nearby wall cells now block the player's light and create corner shadows.
+- Increased the player's light radius and shifted the glow from pale warm-white toward amber/orange.
+- Updated project documentation. Mobile performance and visual edge cases still need real-device testing.
+
 ## 2026-12-07 — Lighting separation and project documentation
 
 - Reworked `drawLighting()` so the darkness mask and warm glow use separate offscreen canvases.
