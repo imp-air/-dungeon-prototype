@@ -112,27 +112,39 @@ function drawLighting(){
  const lights=[{x:hero.x,y:hero.y,radius:190,warmth:.22},...LIGHT_SOURCES.map(l=>{
   const p=screenPoint(l.x,l.y);return {x:p.x,y:p.y,radius:l.radius||150,warmth:l.warmth??.35};
  })];
- ctx.save();
- ctx.globalCompositeOperation='source-over';
- ctx.fillStyle='rgba(2,3,8,.995)';ctx.fillRect(0,0,W,H);
- ctx.globalCompositeOperation='destination-out';
+ // Build the darkness mask on a separate canvas so destination-out
+ // only cuts holes in the lighting layer, never in the dungeon itself.
+ if(!drawLighting.layer){
+  drawLighting.layer=document.createElement('canvas');
+  drawLighting.layerCtx=drawLighting.layer.getContext('2d');
+ }
+ const layer=drawLighting.layer, lctx=drawLighting.layerCtx;
+ if(layer.width!==canvas.width||layer.height!==canvas.height){
+  layer.width=canvas.width;layer.height=canvas.height;
+ }
+ lctx.setTransform(dpr,0,0,dpr,0,0);
+ lctx.clearRect(0,0,W,H);
+ lctx.globalCompositeOperation='source-over';
+ lctx.fillStyle='rgba(2,3,8,.995)';lctx.fillRect(0,0,W,H);
+ lctx.globalCompositeOperation='destination-out';
  for(const light of lights){
-  const grad=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius);
+  const grad=lctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius);
   grad.addColorStop(0,'rgba(255,255,255,1)');
   grad.addColorStop(.58,'rgba(255,255,255,.96)');
   grad.addColorStop(.82,'rgba(255,255,255,.58)');
   grad.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(light.x,light.y,light.radius,0,Math.PI*2);ctx.fill();
+  lctx.fillStyle=grad;lctx.beginPath();lctx.arc(light.x,light.y,light.radius,0,Math.PI*2);lctx.fill();
  }
- ctx.globalCompositeOperation='screen';
+ lctx.globalCompositeOperation='screen';
  for(const light of lights){
-  const grad=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius*.8);
+  const grad=lctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius*.8);
   grad.addColorStop(0,'rgba(255,190,112,'+light.warmth+')');
   grad.addColorStop(.55,'rgba(255,160,82,'+(light.warmth*.22)+')');
   grad.addColorStop(1,'rgba(255,140,70,0)');
-  ctx.fillStyle=grad;ctx.fillRect(light.x-light.radius,light.y-light.radius,light.radius*2,light.radius*2);
+  lctx.fillStyle=grad;lctx.fillRect(light.x-light.radius,light.y-light.radius,light.radius*2,light.radius*2);
  }
- ctx.restore();
+ lctx.globalCompositeOperation='source-over';
+ ctx.drawImage(layer,0,0,W,H);
 }
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
