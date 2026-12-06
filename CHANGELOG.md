@@ -2,6 +2,12 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — Full-dungeon minimap
+
+- Added a compact minimap in the upper-right HUD.
+- Shows all generated rooms and corridors as a top-down floor layout, plus the player's current position and facing direction.
+- The map bounds are recalculated after every dungeon generation. No fog of war; the entire layout is visible for navigation.
+
 ## 2026-12-07 — Softer shadow penumbra
 
 - Increased blur on the darkness-mask composite and added matching blur to the colored-glow composite.
