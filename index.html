@@ -159,7 +159,13 @@ function performAttack(){
   const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
   if(distance>1.18)return;
   const dot=(dx*fx+dy*fy)/(distance||1);
-  if(dot>.28)enemy.takeDamage(24);
+  // A 60-degree total attack cone (30 degrees to either side).
+  if(dot>=Math.cos(Math.PI/6)){
+   enemy.takeDamage(24);
+   // A short, collision-aware shove creates room for the next swing.
+   const push=distance>0.001?0.32:0;
+   if(push)moveEntity(enemy,dx/distance,dy/distance,1,push);
+  }
  });
  entityManager.removeDead();
 }
@@ -178,8 +184,10 @@ function drawAttackEffect(){
  if(attackAnimation<=0)return;
  const p=screenPoint(player.x,player.y),angle=Math.atan2((facing.x+facing.y)*.5,(facing.x-facing.y));
  ctx.save();ctx.translate(p.x,p.y-4);ctx.rotate(angle);
- ctx.fillStyle="rgba(190,198,211,.48)";ctx.strokeStyle="rgba(225,230,239,.8)";ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(5,-8);ctx.quadraticCurveTo(39,-20,42,0);ctx.quadraticCurveTo(38,18,5,8);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="rgba(225,230,239,.9)";ctx.lineWidth=3.5;ctx.lineCap="round";
+ ctx.beginPath();ctx.arc(0,0,42,-Math.PI/6,Math.PI/6);ctx.stroke();
+ ctx.strokeStyle="rgba(190,198,211,.42)";ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(0,0,35,-Math.PI/6,Math.PI/6);ctx.stroke();
  ctx.restore();
 }
 function updateCombatUI(){
