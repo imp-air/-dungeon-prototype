@@ -16,6 +16,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #stick.active{opacity:1}
 #knob{position:absolute;left:50%;top:50%;width:min(96px,25vh);height:min(96px,25vh);margin:min(-48px,-12.5vh);border-radius:50%;background:#cbd2e7aa;border:2px solid #fff8}
 #status{position:absolute;right:16px;bottom:14px;font-size:11px;color:#aab1c5;text-align:right}
+#healthHud{position:absolute;top:10px;left:16px;margin-top:48px;width:150px;padding:7px 9px;border:1px solid #59607888;border-radius:7px;background:#111725cc;font-size:10px;color:#d9deeb;letter-spacing:.08em}
+#healthTrack{height:6px;margin-top:5px;border-radius:5px;background:#3a2028;overflow:hidden}
+#healthFill{height:100%;width:100%;background:#c65c5c;transition:width .12s}
+#attackButton{position:absolute;right:clamp(28px,6vw,72px);bottom:clamp(28px,7vh,58px);width:clamp(72px,17vw,104px);height:clamp(72px,17vw,104px);border:2px solid #d5d9e788;border-radius:50%;background:#333b50c9;color:#f0f1f5;font-weight:700;font-size:13px;letter-spacing:.08em;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
+#attackButton:active{background:#69748fcc;transform:scale(.96)}
 #mapToggle{position:absolute;top:58px;right:16px;pointer-events:auto;border:1px solid #596078;background:#171c2bd9;color:#e8ebf5;border-radius:8px;padding:7px 12px;font-size:12px}
 #mapOverlay{display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;padding:18px;background:#05070dcc;backdrop-filter:blur(5px);pointer-events:auto}
 #mapOverlay.open{display:flex}
@@ -35,10 +40,12 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <div id="rotate">Поверните телефон горизонтально,<br>чтобы играть в Dungeon Prototype.</div>
 <div id="hud">
  <div id="title">DUNGEON PROTOTYPE</div><div id="hint">ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ</div>
+ <div id="healthHud">ЗДОРОВЬЕ <span id="healthValue">100 / 100</span><div id="healthTrack"><div id="healthFill"></div></div></div>
  <button id="new">Новое подземелье ↻</button>
  <button id="mapToggle" aria-label="Открыть карту">Карта</button>
 
  <div id="stick"><div id="knob"></div></div>
+ <button id="attackButton" aria-label="Атаковать">АТАКА</button>
  <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
 </div>
  <div id="mapOverlay">
@@ -47,7 +54,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
    <canvas id="minimap" width="632" height="448"></canvas>
   </div>
  </div>
-<script>
+<script type="module">
+import { Entity, EntityManager } from "./entities.js";
+import { EnemyAI } from "./enemy-ai.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -56,7 +65,10 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 const roomsLabel=document.getElementById('rooms');
-let W=0,H=0,dpr=1,world=[],rooms=[],player={x:0,y:0},cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
+const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
+let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
+const entityManager=new EntityManager();
+let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0;
 const TILE=28, COLS=48, ROWS=48; // Slightly closer camera framing (about 17% zoom).
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
@@ -81,17 +93,18 @@ function generate(){
   if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
   else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
  }
- const first=rooms[0]||{cx:4,cy:4};player={x:first.cx+.5,y:first.cy+.5};facing={x:0,y:1};
+ const first=rooms[0]||{cx:4,cy:4};player.x=first.cx+.5;player.y=first.cy+.5;player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;attackAnimation=0;facing={x:0,y:1};
  let minX=COLS,minY=ROWS,maxX=0,maxY=0;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
  mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;
+ spawnEnemies();
 }
 function iso(x,y){return {x:(x-y)*TILE,y:(x+y)*TILE*.5}}
 function wallCell(x,y){return !world[y]||!world[y][x]}
 const PLAYER_RADIUS=.24;
 // COLLISION: circle-vs-tile checks prevent the player snagging on wall corners.
-function solid(x,y){
- const r=PLAYER_RADIUS;
+function solid(x,y,r=PLAYER_RADIUS){
+
  const minX=Math.floor(x-r),maxX=Math.floor(x+r),minY=Math.floor(y-r),maxY=Math.floor(y+r);
  for(let ty=minY;ty<=maxY;ty++)for(let tx=minX;tx<=maxX;tx++){
   if(!wallCell(tx,ty))continue;
@@ -102,6 +115,7 @@ function solid(x,y){
  return false;
 }
 function move(dx,dy){
+ if(Math.hypot(dx,dy)>.08){const length=Math.hypot(dx,dy);facing={x:dx/length,y:dy/length};}
  const speed=3.1,steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*speed*dt/.08));
  const sx=dx*speed*dt/steps,sy=dy*speed*dt/steps;
  for(let i=0;i<steps;i++){
@@ -111,6 +125,67 @@ function move(dx,dy){
  } 
 }
 let dt=0;
+
+// ENTITY SYSTEM: common health/lifecycle primitives are in entities.js;
+// this file only connects them to world collision, rendering and combat.
+function moveEntity(entity,dx,dy,delta,speed){
+ const distance=speed*delta,steps=Math.max(1,Math.ceil(distance/.075)),sx=dx*distance/steps,sy=dy*distance/steps;
+ for(let i=0;i<steps;i++){
+  if(!solid(entity.x+sx,entity.y,entity.radius))entity.x+=sx;
+  if(!solid(entity.x,entity.y+sy,entity.radius))entity.y+=sy;
+ }
+}
+function spawnEnemies(){
+ entityManager.clear();enemyBrains=[];
+ const candidates=rooms.slice(1);
+ for(let i=0;i<Math.min(7,candidates.length);i++){
+  const room=candidates[i],x=room.x+room.w/2+.5,y=room.y+room.h/2+.5;
+  const enemy=entityManager.add(new Entity({x,y,maxHealth:45,radius:.22,faction:"enemy",kind:"dungeon-stalker"}));
+  const patrolPoints=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5}];
+  enemyBrains.push(new EnemyAI(enemy,{
+   patrolPoints,
+   move:(entity,dx,dy,delta,speed)=>moveEntity(entity,dx,dy,delta,speed),
+   onAttack:()=>{if(playerInvulnerability<=0&&player.alive){player.takeDamage(9);playerInvulnerability=.72;}}
+  }));
+ }
+}
+function performAttack(){
+ if(attackCooldown>0||!player.alive)return;
+ attackCooldown=.42;attackAnimation=.19;
+ const fx=facing.x,fy=facing.y;
+ entityManager.forEach(enemy=>{
+  if(!enemy.alive)return;
+  const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
+  if(distance>1.18)return;
+  const dot=(dx*fx+dy*fy)/(distance||1);
+  if(dot>.28)enemy.takeDamage(24);
+ });
+ entityManager.removeDead();
+}
+function drawEnemy(enemy,brain){
+ const p=screenPoint(enemy.x,enemy.y),x=p.x,y=p.y;
+ ctx.fillStyle="#090b12aa";ctx.beginPath();ctx.ellipse(x,y+5,9,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=enemy.hitFlash>0?"#f0d7c8":"#9298a5";
+ ctx.beginPath();ctx.ellipse(x,y-3,8,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#505765";ctx.fillRect(x-5,y-8,10,3);
+ ctx.fillStyle="#e4c28e";ctx.fillRect(x-3,y-5,2,2);ctx.fillRect(x+2,y-5,2,2);
+ const width=22;ctx.fillStyle="#321e27";ctx.fillRect(x-width/2,y-15,width,3);
+ ctx.fillStyle="#b95b62";ctx.fillRect(x-width/2,y-15,width*(enemy.health/enemy.maxHealth),3);
+ if(brain?.state==="chase"){ctx.fillStyle="#e4b46c";ctx.fillRect(x-1,y-20,2,2);}
+}
+function drawAttackEffect(){
+ if(attackAnimation<=0)return;
+ const p=screenPoint(player.x,player.y),angle=Math.atan2((facing.x+facing.y)*.5,(facing.x-facing.y));
+ ctx.save();ctx.translate(p.x,p.y-4);ctx.rotate(angle);
+ ctx.fillStyle="rgba(190,198,211,.48)";ctx.strokeStyle="rgba(225,230,239,.8)";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(5,-8);ctx.quadraticCurveTo(39,-20,42,0);ctx.quadraticCurveTo(38,18,5,8);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+function updateCombatUI(){
+ const value=Math.max(0,player.health);healthValue.textContent=Math.ceil(value)+" / "+player.maxHealth;
+ healthFill.style.width=(value/player.maxHealth*100)+"%";
+}
+
 // MINIMAP: top-down overview of every carved floor cell, with player position and facing.
 function drawMinimap(){
  if(!mapBounds)return;
@@ -307,11 +382,15 @@ function drawLighting(){
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
  move(joy.x,joy.y);
+ playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);attackAnimation=Math.max(0,attackAnimation-dt);
+ player.updateTimers(dt);entityManager.updateTimers(dt);
+ enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();updateCombatUI();
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
  ctx.clearRect(0,0,W,H);ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
  // draw in diagonal order so walls overlap naturally
  for(let s=0;s<COLS+ROWS;s++)for(let x=Math.max(0,s-ROWS+1);x<=Math.min(COLS-1,s);x++){const y=s-x;if(world[y]&&world[y][x])drawTile(x,y)}
- drawPlayer();
+ entityManager.forEach((enemy,index)=>drawEnemy(enemy,enemyBrains[index]));
+ drawPlayer();drawAttackEffect();
  drawLighting();
  drawMinimap();
  requestAnimationFrame(frame);
@@ -332,6 +411,8 @@ stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setJoy(e
 function release(e){if(e.pointerId!==activePointer)return;activePointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)';stick.classList.remove('active')}
 stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.getElementById('new').addEventListener('click',generate);
+document.getElementById("attackButton").addEventListener("pointerdown",e=>{e.preventDefault();performAttack()});
+addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
 const mapOverlay=document.getElementById('mapOverlay');
 const mapToggle=document.getElementById('mapToggle');
 function setMapOpen(open){
