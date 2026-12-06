@@ -32,6 +32,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 </div>
 <script>
 (()=>{
+// MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
+// Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
+
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 const roomsLabel=document.getElementById('rooms');
@@ -41,6 +44,8 @@ function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function carve(x,y){if(x>=0&&y>=0&&x<COLS&&y<ROWS)world[y][x]=1}
+// DUNGEON GENERATION: creates rooms, connects them with two-cell corridors,
+// then places the player in the first room.
 function generate(){
  world=Array.from({length:ROWS},()=>Array(COLS).fill(0));rooms=[];
  let attempts=0;
@@ -63,6 +68,7 @@ function generate(){
 function iso(x,y){return {x:(x-y)*TILE,y:(x+y)*TILE*.5}}
 function wallCell(x,y){return !world[y]||!world[y][x]}
 const PLAYER_RADIUS=.24;
+// COLLISION: circle-vs-tile checks prevent the player snagging on wall corners.
 function solid(x,y){
  const r=PLAYER_RADIUS;
  const minX=Math.floor(x-r),maxX=Math.floor(x+r),minY=Math.floor(y-r),maxY=Math.floor(y+r);
@@ -84,6 +90,7 @@ function move(dx,dy){
  } 
 }
 let dt=0;
+// RENDERING: tiles are drawn in diagonal order for the isometric perspective.
 function drawTile(x,y){
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
  if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
@@ -108,43 +115,68 @@ function drawPlayer(){
 // Light sources use world coordinates so scenery lights can be added later.
 const LIGHT_SOURCES=[];
 function drawLighting(){
+ // The darkness mask and warm glow are deliberately separate layers.
+ // destination-out is used ONLY on the mask canvas; it must never erase
+ // the dungeon or the player drawn on the main canvas.
  const hero=screenPoint(player.x,player.y);
  const lights=[{x:hero.x,y:hero.y,radius:190,warmth:.22},...LIGHT_SOURCES.map(l=>{
   const p=screenPoint(l.x,l.y);return {x:p.x,y:p.y,radius:l.radius||150,warmth:l.warmth??.35};
  })];
- // Build the darkness mask on a separate canvas so destination-out
- // only cuts holes in the lighting layer, never in the dungeon itself.
- if(!drawLighting.layer){
-  drawLighting.layer=document.createElement('canvas');
-  drawLighting.layerCtx=drawLighting.layer.getContext('2d');
+
+ // Layer 1: nearly opaque darkness with transparent holes around lights.
+ if(!drawLighting.mask){
+  drawLighting.mask=document.createElement('canvas');
+  drawLighting.maskCtx=drawLighting.mask.getContext('2d');
  }
- const layer=drawLighting.layer, lctx=drawLighting.layerCtx;
- if(layer.width!==canvas.width||layer.height!==canvas.height){
-  layer.width=canvas.width;layer.height=canvas.height;
+ const mask=drawLighting.mask,mctx=drawLighting.maskCtx;
+ if(mask.width!==canvas.width||mask.height!==canvas.height){
+  mask.width=canvas.width;mask.height=canvas.height;
  }
- lctx.setTransform(dpr,0,0,dpr,0,0);
- lctx.clearRect(0,0,W,H);
- lctx.globalCompositeOperation='source-over';
- lctx.fillStyle='rgba(2,3,8,.995)';lctx.fillRect(0,0,W,H);
- lctx.globalCompositeOperation='destination-out';
+ mctx.setTransform(dpr,0,0,dpr,0,0);
+ mctx.clearRect(0,0,W,H);
+ mctx.globalCompositeOperation='source-over';
+ mctx.fillStyle='rgba(2,3,8,.995)';
+ mctx.fillRect(0,0,W,H);
+ mctx.globalCompositeOperation='destination-out';
  for(const light of lights){
-  const grad=lctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius);
+  const grad=mctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius);
   grad.addColorStop(0,'rgba(255,255,255,1)');
   grad.addColorStop(.58,'rgba(255,255,255,.96)');
   grad.addColorStop(.82,'rgba(255,255,255,.58)');
   grad.addColorStop(1,'rgba(255,255,255,0)');
-  lctx.fillStyle=grad;lctx.beginPath();lctx.arc(light.x,light.y,light.radius,0,Math.PI*2);lctx.fill();
+  mctx.fillStyle=grad;
+  mctx.beginPath();
+  mctx.arc(light.x,light.y,light.radius,0,Math.PI*2);
+  mctx.fill();
  }
- lctx.globalCompositeOperation='screen';
+ mctx.globalCompositeOperation='source-over';
+ ctx.drawImage(mask,0,0,W,H);
+
+ // Layer 2: warm light is drawn separately with screen blending.
+ // It adds color but does not change the darkness mask's transparency.
+ if(!drawLighting.glow){
+  drawLighting.glow=document.createElement('canvas');
+  drawLighting.glowCtx=drawLighting.glow.getContext('2d');
+ }
+ const glow=drawLighting.glow,gctx=drawLighting.glowCtx;
+ if(glow.width!==canvas.width||glow.height!==canvas.height){
+  glow.width=canvas.width;glow.height=canvas.height;
+ }
+ gctx.setTransform(dpr,0,0,dpr,0,0);
+ gctx.clearRect(0,0,W,H);
+ gctx.globalCompositeOperation='source-over';
  for(const light of lights){
-  const grad=lctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius*.8);
+  const grad=gctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius*.8);
   grad.addColorStop(0,'rgba(255,190,112,'+light.warmth+')');
   grad.addColorStop(.55,'rgba(255,160,82,'+(light.warmth*.22)+')');
   grad.addColorStop(1,'rgba(255,140,70,0)');
-  lctx.fillStyle=grad;lctx.fillRect(light.x-light.radius,light.y-light.radius,light.radius*2,light.radius*2);
+  gctx.fillStyle=grad;
+  gctx.fillRect(light.x-light.radius,light.y-light.radius,light.radius*2,light.radius*2);
  }
- lctx.globalCompositeOperation='source-over';
- ctx.drawImage(layer,0,0,W,H);
+ ctx.save();
+ ctx.globalCompositeOperation='screen';
+ ctx.drawImage(glow,0,0,W,H);
+ ctx.restore();
 }
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
@@ -157,6 +189,7 @@ function frame(t){
  drawLighting();
  requestAnimationFrame(frame);
 }
+// MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
 function setJoy(e){
  const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  const sx=e.clientX-cx,sy=e.clientY-cy,max=(r.width-knob.offsetWidth)/2,len=Math.hypot(sx,sy),k=len>max?max/len:1;
