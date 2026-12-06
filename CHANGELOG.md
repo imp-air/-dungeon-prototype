@@ -2,6 +2,12 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — Softer shadow penumbra
+
+- Increased blur on the darkness-mask composite and added matching blur to the colored-glow composite.
+- Both layers now soften the visibility polygon edge so shadows fade more naturally around corners instead of ending as a hard straight line.
+- The blur is intentionally moderate; verify the result on the target phone for any light bleed.
+
 ## 2026-12-07 — Fix glow leakage and diagonal wall gaps
 
 - Clipped the player's amber glow to the same wall-aware visibility polygon as the darkness cutout, so colored light no longer paints through room boundaries.
