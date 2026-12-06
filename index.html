@@ -30,7 +30,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <div id="rotate">Поверните телефон горизонтально,<br>чтобы играть в Dungeon Prototype.</div>
 <div id="hud">
  <div id="title">DUNGEON PROTOTYPE</div><div id="hint">ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ</div>
- <button id="new">Новое подземелье ↻</button>\n <div id="mapPanel"><div id="mapTitle">КАРТА ПОДЗЕМЕЛЬЯ</div><canvas id="minimap" width="316" height="224"></canvas></div>
+ <button id="new">Новое подземелье ↻</button>
+ <div id="mapPanel"><div id="mapTitle">КАРТА ПОДЗЕМЕЛЬЯ</div><canvas id="minimap" width="316" height="224"></canvas></div>
  <div id="stick"><div id="knob"></div></div>
  <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
 </div>
@@ -39,7 +40,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
 
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');\nconst mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 const roomsLabel=document.getElementById('rooms');
 let W=0,H=0,dpr=1,world=[],rooms=[],player={x:0,y:0},cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
@@ -67,7 +69,10 @@ function generate(){
   if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
   else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
  }
- const first=rooms[0]||{cx:4,cy:4};player={x:first.cx+.5,y:first.cy+.5};facing={x:0,y:1};\n let minX=COLS,minY=ROWS,maxX=0,maxY=0;\n for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}\n mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;
+ const first=rooms[0]||{cx:4,cy:4};player={x:first.cx+.5,y:first.cy+.5};facing={x:0,y:1};
+ let minX=COLS,minY=ROWS,maxX=0,maxY=0;
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
+ mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;
 }
 function iso(x,y){return {x:(x-y)*TILE,y:(x+y)*TILE*.5}}
 function wallCell(x,y){return !world[y]||!world[y][x]}
