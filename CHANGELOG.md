@@ -2,6 +2,13 @@
 
 Meaningful project changes are recorded here. Newest entries go first.
 
+## 2026-12-07 — Fix glow leakage and diagonal wall gaps
+
+- Clipped the player's amber glow to the same wall-aware visibility polygon as the darkness cutout, so colored light no longer paints through room boundaries.
+- Added supercover checks for rays crossing exact grid corners; both side-adjacent cells are checked before entering the diagonal cell.
+- Increased angular sampling and removed time-based visibility refresh while moving to reduce shadow contour jitter.
+- Reduced the mask blur slightly. Device testing is still required, especially around diagonal corners and while moving.
+
 ## 2026-12-07 — More reliable wall shadows and softer edges
 
 - Replaced fixed-distance ray sampling with grid traversal so rays cannot skip narrow wall cells at corners.
