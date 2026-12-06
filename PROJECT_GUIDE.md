@@ -31,6 +31,8 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 
 ## Code map
 
+- `drawMinimap()` — renders the full dungeon layout and player marker in a separate HUD canvas. `mapBounds` is recalculated by `generate()`.
+
 Search for these functions/constants in `index.html`:
 
 - `generate()` — creates rooms and corridors and places the player.
