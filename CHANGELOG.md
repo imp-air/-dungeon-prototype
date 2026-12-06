@@ -1,3 +1,10 @@
+## 2026-12-07 — Dungeon and camp scene transitions
+
+- Added a stone gate in the first dungeon room and a separate green camp clearing with a matching return gate.
+- Added contextual interaction near gates through an on-screen button and the `E` keyboard key.
+- Preserve the dungeon grid, rooms, player position, enemies and enemy AI state while visiting camp; returning resumes the same dungeon instance.
+- Camp currently uses a simple bright grass palette and disables dungeon combat, lighting and map UI. Outdoor lighting and camp decoration remain future work.
+
 ## 2026-12-07 — Overall development roadmap
 
 - Added `DEVELOPMENT_ROADMAP.md` with the project's direction, completed prototype systems, recommended work order and later milestones.
