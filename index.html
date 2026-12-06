@@ -94,13 +94,45 @@ function drawTile(x,y){
  if(wallCell(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill()}
  if(wallCell(x-1,y)){ctx.beginPath();ctx.moveTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx+TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#282e40';ctx.fill()}
 }
+function screenPoint(x,y){
+ const p=iso(x,y);return {x:p.x-cam.x+W/2,y:p.y-cam.y+H/2};
+}
 function drawPlayer(){
- const p=iso(player.x,player.y),x=p.x-cam.x+W/2,y=p.y-cam.y+H/2;
+ const {x,y}=screenPoint(player.x,player.y);
  ctx.fillStyle='#11131b88';ctx.beginPath();ctx.ellipse(x,y+7,9,5,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#d5b17b';ctx.fillRect(x-5,y-15,10,12);
  ctx.fillStyle='#547dbd';ctx.fillRect(x-6,y-5,12,11);
  ctx.fillStyle='#20283a';ctx.fillRect(x-5,y+5,4,5);ctx.fillRect(x+2,y+5,4,5);
  ctx.fillStyle='#f0d7b4';ctx.fillRect(x-3,y-13,2,2);ctx.fillRect(x+2,y-13,2,2);
+}
+// Light sources use world coordinates so scenery lights can be added later.
+const LIGHT_SOURCES=[];
+function drawLighting(){
+ const hero=screenPoint(player.x,player.y);
+ const lights=[{x:hero.x,y:hero.y,radius:190,warmth:.22},...LIGHT_SOURCES.map(l=>{
+  const p=screenPoint(l.x,l.y);return {x:p.x,y:p.y,radius:l.radius||150,warmth:l.warmth??.35};
+ })];
+ ctx.save();
+ ctx.globalCompositeOperation='source-over';
+ ctx.fillStyle='rgba(2,3,8,.995)';ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='destination-out';
+ for(const light of lights){
+  const grad=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius);
+  grad.addColorStop(0,'rgba(255,255,255,1)');
+  grad.addColorStop(.58,'rgba(255,255,255,.96)');
+  grad.addColorStop(.82,'rgba(255,255,255,.58)');
+  grad.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(light.x,light.y,light.radius,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalCompositeOperation='screen';
+ for(const light of lights){
+  const grad=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,light.radius*.8);
+  grad.addColorStop(0,'rgba(255,190,112,'+light.warmth+')');
+  grad.addColorStop(.55,'rgba(255,160,82,'+(light.warmth*.22)+')');
+  grad.addColorStop(1,'rgba(255,140,70,0)');
+  ctx.fillStyle=grad;ctx.fillRect(light.x-light.radius,light.y-light.radius,light.radius*2,light.radius*2);
+ }
+ ctx.restore();
 }
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
@@ -110,8 +142,7 @@ function frame(t){
  // draw in diagonal order so walls overlap naturally
  for(let s=0;s<COLS+ROWS;s++)for(let x=Math.max(0,s-ROWS+1);x<=Math.min(COLS-1,s);x++){const y=s-x;if(world[y]&&world[y][x])drawTile(x,y)}
  drawPlayer();
- // subtle vignette
- const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'#00000000');g.addColorStop(1,'#05070dbb');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ drawLighting();
  requestAnimationFrame(frame);
 }
 function setJoy(e){
