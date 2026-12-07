@@ -41,6 +41,9 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - `game/local-session.js` — local host session lifecycle and local player registration.
 - `game/dungeon-generator.js` — pure procedural dungeon layout generation (grid, rooms, corridors, gates and map bounds).
 - `game/collision.js` — pure world collision checks for circular entities against tiles and scene obstacles.
+- `game/movement.js` — collision-aware world movement shared by player and enemy simulation.
+- `tests/game-core.test.mjs` — automated Node tests for generation, collision and movement.
+- `package.json` — Node.js test command (`npm test`).
 - `ARCHITECTURE.md` — confirmed co-op direction and staged migration boundaries.
 - `enemy-ai.js` — first enemy decision logic: patrol, detection, pursuit and attack.
 - `README.md` — project overview and how to run it.
@@ -48,6 +51,10 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - `CHANGELOG.md` — chronological list of changes.
 - `SETTINGS_ROADMAP.md` — planned player-facing settings to implement later.
 - `DEVELOPMENT_ROADMAP.md` — overall project stages, current implementation status and future milestones.
+
+## Automated Game Core tests
+
+Run `npm test` with Node.js 22 or newer. GitHub Actions also runs the test suite on pushes to `main` and pull requests.
 
 ## Editing safely
 
