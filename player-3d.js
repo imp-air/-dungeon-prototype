@@ -10,6 +10,7 @@ export async function createPlayer3D() {
     canvas,
     alpha: true,
     antialias: true,
+    preserveDrawingBuffer: true,
     powerPreference: "low-power"
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
