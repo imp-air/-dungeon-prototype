@@ -1,3 +1,11 @@
+## 2026-12-08 — Start menu and local-host session bootstrap
+
+- Added a mode-selection screen with Local Game and Network Game.
+- Local Game now creates a local host session, registers the same-device player as host (1/8), and only then starts the existing game loop.
+- Network create/connect options are shown as planned but disabled; no fake network connection is attempted.
+- Added ARCHITECTURE.md and documented the next migration step: extract a shared Game Core from index.html.
+- The current gameplay simulation remains in index.html; this milestone establishes session startup, not multiplayer or a separate host process.
+
 ## 2026-12-07 — Dungeon and camp scene transitions
 
 - Added a stone gate in the first dungeon room and a separate green camp clearing with a matching return gate.
