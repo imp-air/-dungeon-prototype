@@ -528,6 +528,18 @@ function drawLighting(){
  ctx.drawImage(glow,0,0,W,H);
  ctx.restore();
 }
+// DUNGEON_RUNTIME_DIAGNOSTICS: expose otherwise-silent runtime failures on mobile.
+function showRuntimeError(message,details=""){
+ let panel=document.getElementById("runtimeErrorPanel");
+ if(!panel){
+  panel=document.createElement("pre");panel.id="runtimeErrorPanel";
+  panel.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:10000;max-height:42vh;overflow:auto;margin:0;padding:12px;background:rgba(35,0,8,.96);color:#fff;font:12px/1.45 monospace;white-space:pre-wrap;border:1px solid #ff6578;border-radius:8px;pointer-events:auto";
+  document.body.appendChild(panel);
+ }
+ panel.textContent="ОШИБКА ИГРЫ\n"+message+"\n"+details+"\nЭтаж: "+floorLevel+" | Сущности: "+entityManager.entities.length+" | Добыча: "+lootDrops.length+"\nИгрок: "+player.x.toFixed(2)+", "+player.y.toFixed(2)+" | Сцена: "+sceneMode;
+}
+window.addEventListener("error",e=>showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||"")));
+window.addEventListener("unhandledrejection",e=>showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||"")));
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
  if(!player.alive){deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;}
