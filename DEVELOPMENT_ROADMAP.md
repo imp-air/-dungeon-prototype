@@ -32,6 +32,7 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [x] Create a local session on the same device and register the local player as host.
 - [x] Keep the current dungeon, camp, combat and controls as the first local-host gameplay test.
 - [x] Extract procedural dungeon layout generation into game/dungeon-generator.js (pure module; no DOM or Canvas dependencies).
+- [x] Extract circle-vs-tile and circle-vs-obstacle collision checks into game/collision.js.
 - [ ] Extract serializable world/player state and the gameplay simulation from index.html into a shared Game Core used by local and network hosts.
 - [ ] Add session teardown/restart handling and visible session diagnostics.
 - [ ] Only after the shared core exists, attach a real host runtime and LAN transport.
