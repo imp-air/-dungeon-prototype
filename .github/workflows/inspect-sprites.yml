@@ -13,13 +13,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
       - name: Build compact sprite previews and metadata
         run: |
           mkdir -p tmp/sprite-inspection
           for f in assets/newCharacterSprites/*.png; do
             identify "$f" >> tmp/sprite-inspection/metadata.txt
             base=$(basename "$f" .png)
-            convert "$f" -background '#777777' -alpha remove -alpha off -resize 1200x900\> -strip -quality 82 "tmp/sprite-inspection/${base}.jpg"
+            magick "$f" -background '#777777' -alpha remove -alpha off -resize '1200x900>' -strip -quality 82 "tmp/sprite-inspection/${base}.jpg"
           done
       - name: Commit inspection previews
         run: |
