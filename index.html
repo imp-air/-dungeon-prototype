@@ -19,9 +19,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #healthHud{position:absolute;top:10px;left:16px;margin-top:48px;width:150px;padding:7px 9px;border:1px solid #59607888;border-radius:7px;background:#111725cc;font-size:10px;color:#d9deeb;letter-spacing:.08em}
 #healthTrack{height:6px;margin-top:5px;border-radius:5px;background:#3a2028;overflow:hidden}
 #healthFill{height:100%;width:100%;background:#c65c5c;transition:width .12s}
-#attackButton{position:absolute;right:clamp(28px,6vw,72px);bottom:clamp(28px,7vh,58px);width:clamp(72px,17vw,104px);height:clamp(72px,17vw,104px);border:2px solid #d5d9e788;border-radius:50%;background:#333b50c9;color:#f0f1f5;font-weight:700;font-size:13px;letter-spacing:.08em;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
-#attackButton:active{background:#69748fcc;transform:scale(.96)}
-#weaponButton{position:absolute;right:calc(clamp(28px,6vw,72px) + clamp(72px,17vw,104px) + 12px);bottom:clamp(35px,8vh,64px);width:58px;height:58px;border:2px solid #d5c49a;border-radius:50%;background:#292d25ef;color:#fff4d8;font-weight:700;font-size:10px;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
+#attackStick{position:absolute;right:clamp(20px,5vw,36px);bottom:clamp(20px,5vh,32px);width:min(190px,50vh);height:min(190px,50vh);border-radius:50%;background:#f0c77b18;border:2px solid #f0d7a455;pointer-events:auto;touch-action:none;opacity:.34;transition:opacity .16s ease}
+#attackStick.active{opacity:1;background:#f0c77b30}
+#attackKnob{position:absolute;left:50%;top:50%;width:min(84px,22vh);height:min(84px,22vh);margin:min(-42px,-11vh);border-radius:50%;background:#e8c78caa;border:2px solid #fff8}
+#weaponButton{position:absolute;right:clamp(20px,5vw,36px);bottom:calc(clamp(20px,5vh,32px) + min(190px,50vh) + 8px);width:58px;height:58px;border:2px solid #d5c49a;border-radius:50%;background:#292d25ef;color:#fff4d8;font-weight:700;font-size:10px;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
 #weaponButton:active{background:#69745fcc;transform:scale(.96)}
 #interactButton{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:auto;border:1px solid #d5c49a;background:#292d25eF;color:#fff4d8;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;box-shadow:0 3px 14px #0008;white-space:nowrap}
 #interactButton.visible{display:block}
@@ -50,7 +51,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 
  <div id="stick"><div id="knob"></div></div>
  <button id="weaponButton" aria-label="Сменить оружие">МЕЧ</button>
- <button id="attackButton" aria-label="Атаковать">АТАКА</button>
+ <div id="attackStick" aria-label="Джойстик атаки"><div id="attackKnob"></div></div>
  <button id="interactButton" aria-label="Взаимодействовать">ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ</button>
  <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
 </div>
@@ -70,6 +71,7 @@ import { EnemyAI } from "./enemy-ai.js";
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
+const attackStick=document.getElementById('attackStick'),attackKnob=document.getElementById('attackKnob');
 const roomsLabel=document.getElementById('rooms');
 const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
 const interactButton=document.getElementById("interactButton");
@@ -141,10 +143,10 @@ function updateInteractionUI(){
  interactButton.textContent=sceneMode==="dungeon"?"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";
- document.getElementById("attackButton").style.display=sceneMode==="dungeon"?"":"none";
+ attackStick.style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("weaponButton").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("weaponButton").textContent=weaponMode==="sword"?"МЕЧ":"ЛУК";
- document.getElementById("attackButton").textContent=weaponMode==="sword"?"АТАКА":"ВЫСТРЕЛ";
+
 }
 function campHash(x,y,n=0){let v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v);}
 function drawCampTile(x,y){
@@ -253,7 +255,7 @@ function drawArrows(){
   ctx.fillStyle="#dce1e8";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.strokeStyle="#a94d43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-5,0);ctx.lineTo(-8,2);ctx.stroke();ctx.restore();
  }
 }
-function drawBowAim(){if(weaponMode!=="bow"||!aimPointer)return;const p=screenPoint(player.x,player.y),q=screenPoint(player.x+facing.x*4,player.y+facing.y*4);ctx.save();ctx.strokeStyle="rgba(255,220,165,.65)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
+function drawBowAim(){if(aimPointer===null)return;const p=screenPoint(player.x,player.y),q=screenPoint(player.x+facing.x*4,player.y+facing.y*4);ctx.save();ctx.strokeStyle=weaponMode==="bow"?"rgba(255,220,165,.75)":"rgba(210,220,245,.5)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
  const fx=facing.x,fy=facing.y;
@@ -542,16 +544,33 @@ function setJoy(e){
  joy.x=wx/wl*(Math.min(len,max)/max);joy.y=wy/wl*(Math.min(len,max)/max);
  knob.style.transform='translate('+vx+'px,'+vy+'px)';
 }
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||sceneMode!=='dungeon'||aimPointer!==null||e.clientX<W/2)return;aimPointer=e.pointerId;aimOrigin={x:e.clientX,y:e.clientY};aimVector=null;try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
-canvas.addEventListener('pointermove',e=>{if(e.pointerId!==aimPointer||!aimOrigin)return;const dx=e.clientX-aimOrigin.x,dy=e.clientY-aimOrigin.y,len=Math.hypot(dx,dy);if(len>10){aimVector={x:dx/len,y:dy/len};const fx=aimVector.x/(2*TILE)+aimVector.y/TILE,fy=-aimVector.x/(2*TILE)+aimVector.y/TILE,fl=Math.hypot(fx,fy)||1;facing={x:fx/fl,y:fy/fl};}});
-function endAim(e){if(e.pointerId!==aimPointer)return;if(aimVector)performAttack();aimPointer=null;aimOrigin=null;aimVector=null;}
-canvas.addEventListener('pointerup',endAim);canvas.addEventListener('pointercancel',endAim);
+function setAttackAim(e){
+ const r=attackStick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const sx=e.clientX-cx,sy=e.clientY-cy,max=(r.width-attackKnob.offsetWidth)/2,len=Math.hypot(sx,sy),k=len>max?max/len:1;
+ const vx=sx*k,vy=sy*k;
+ attackKnob.style.transform='translate('+vx+'px,'+vy+'px)';
+ if(len>9){const wx=vx/(2*TILE)+vy/TILE,wy=-vx/(2*TILE)+vy/TILE,wl=Math.hypot(wx,wy)||1;facing={x:wx/wl,y:wy/wl};aimVector={x:wx/wl,y:wy/wl};}
+}
+attackStick.addEventListener('pointerdown',e=>{
+ if(sceneMode!=="dungeon"||aimPointer!==null)return;
+ e.preventDefault();aimPointer=e.pointerId;aimVector=null;attackStick.classList.add("active");
+ try{attackStick.setPointerCapture(e.pointerId)}catch(_){}
+ setAttackAim(e);
+});
+attackStick.addEventListener('pointermove',e=>{if(e.pointerId===aimPointer)setAttackAim(e)});
+function finishAttackStick(e,fire){
+ if(e.pointerId!==aimPointer)return;
+ if(fire&&aimVector)performAttack();
+ aimPointer=null;aimVector=null;attackKnob.style.transform='translate(0,0)';attackStick.classList.remove("active");
+}
+attackStick.addEventListener('pointerup',e=>finishAttackStick(e,true));
+attackStick.addEventListener('pointercancel',e=>finishAttackStick(e,false));
 stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.classList.add('active');stick.setPointerCapture(e.pointerId);setJoy(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setJoy(e)});
 function release(e){if(e.pointerId!==activePointer)return;activePointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)';stick.classList.remove('active')}
 stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.getElementById('new').addEventListener('click',generate);
-document.getElementById("attackButton").addEventListener("pointerdown",e=>{e.preventDefault();performAttack()});
+
 document.getElementById("weaponButton").addEventListener("pointerdown",e=>{e.preventDefault();switchWeapon()});
 interactButton.addEventListener("click",interact);
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
