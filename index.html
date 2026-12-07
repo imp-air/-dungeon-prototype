@@ -223,7 +223,7 @@ function moveEntity(entity,dx,dy,delta,speed){
   if(!solid(entity.x,entity.y+sy,entity.radius))entity.y+=sy;
  }
 }
-function spawnEnemies(){entityManager.clear();enemyBrains=[];const candidates=rooms.filter(r=>Math.hypot(r.cx+.5-floorExit.x,r.cy+.5-floorExit.y)>2.5&&Math.hypot(r.cx+.5-player.x,r.cy+.5-player.y)>3);const count=Math.min(candidates.length,6+floorLevel*2);for(let i=0;i<count;i++){const room=candidates[i%candidates.length];if(!room)continue;const spots=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5},{x:room.cx+.5,y:room.cy+.5}];let {x,y}=spots[i%3];if(solid(x,y,.24)){x=room.cx+.5;y=room.cy+.5;}
+function spawnEnemies(){entityManager.clear();enemyBrains=[];const candidates=rooms.filter(r=>Math.hypot(r.cx+.5-floorExit.x,r.cy+.5-floorExit.y)>2.5&&Math.hypot(r.cx+.5-player.x,r.cy+.5-player.y)>3);const count=6+floorLevel*2;for(let i=0;i<count;i++){const room=candidates[i%candidates.length];if(!room)continue;const spots=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5},{x:room.cx+.5,y:room.cy+.5}];let {x,y}=spots[(i+Math.floor(i/candidates.length))%3];if(solid(x,y,.24)){x=room.cx+.5;y=room.cy+.5;}
   const enemy=entityManager.add(new Entity({x,y,maxHealth:45,radius:.22,faction:"enemy",kind:"dungeon-stalker"}));
   const patrolPoints=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5}];
   enemyBrains.push(new EnemyAI(enemy,{
@@ -339,7 +339,7 @@ function drawMinimap(){
   if(!world[y][x])continue;
   if(!explored[y]?.[x])continue;mapCtx.fillStyle='#778096';mapCtx.fillRect(ox+(x-mapBounds.minX)*scale,oy+(y-mapBounds.minY)*scale,Math.max(1,scale*.88),Math.max(1,scale*.88));
  }
- const ex=ox+(floorExit.x-mapBounds.minX)*scale,ey=oy+(floorExit.y-mapBounds.minY)*scale;mapCtx.fillStyle="#65d59a";mapCtx.fillRect(ex-2,ey-2,5,5);const px=ox+(player.x-mapBounds.minX)*scale,py=oy+(player.y-mapBounds.minY)*scale;
+ if(explored[Math.floor(floorExit.y)]?.[Math.floor(floorExit.x)]){const ex=ox+(floorExit.x-mapBounds.minX)*scale,ey=oy+(floorExit.y-mapBounds.minY)*scale;mapCtx.fillStyle="#65d59a";mapCtx.fillRect(ex-2,ey-2,5,5);}const px=ox+(player.x-mapBounds.minX)*scale,py=oy+(player.y-mapBounds.minY)*scale;
  const fl=Math.hypot(facing.x,facing.y)||1,fx=facing.x/fl,fy=facing.y/fl;
  mapCtx.strokeStyle='#ffbf76';mapCtx.lineWidth=2.2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px+fx*scale*1.9,py+fy*scale*1.9);mapCtx.stroke();
  mapCtx.fillStyle='#ffd39a';mapCtx.beginPath();mapCtx.arc(px,py,4.2,0,Math.PI*2);mapCtx.fill();
