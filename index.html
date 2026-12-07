@@ -388,7 +388,16 @@ function drawPlayer(){
   ctx.imageSmoothingEnabled=true;
   const spriteScale=0.42;
   const spriteW=256*spriteScale,spriteH=512*spriteScale;
-  ctx.drawImage(frame,x-spriteW/2,y-spriteH+8,spriteW,spriteH);
+  // Lower the sprite so the visible feet meet the floor shadow.
+  // Mirror the run cycle when moving toward the opposite screen side.
+  const screenMoveX=joy.x-joy.y;
+  ctx.save();
+  if(screenMoveX<-.04){
+   ctx.translate(x*2,0);
+   ctx.scale(-1,1);
+  }
+  ctx.drawImage(frame,x-spriteW/2,y-spriteH+22,spriteW,spriteH);
+  ctx.restore();
  }else{
   ctx.fillStyle='#d5b17b';ctx.fillRect(x-5,y-15,10,12);
   ctx.fillStyle='#547dbd';ctx.fillRect(x-6,y-5,12,11);
