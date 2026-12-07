@@ -32,6 +32,18 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #mapPanel{width:min(88vw,700px);max-height:86vh;padding:14px;border:1px solid #68718aaa;border-radius:14px;background:#0b0e18f2;box-shadow:0 16px 60px #000b}
 #mapHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 #mapTitle{font-size:12px;letter-spacing:.14em;color:#c0c8dc}
+#inventoryToggle{position:absolute;top:112px;left:16px;pointer-events:auto;border:1px solid #596078;background:#171c2bd9;color:#e8ebf5;border-radius:8px;padding:7px 12px;font-size:12px}
+#coinHud{display:none}#floorHud{position:absolute;top:150px;left:16px;font-size:11px;color:#d4d9e8}
+#inventoryOverlay{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:14px;background:#05070ddd;pointer-events:auto}#inventoryOverlay.open{display:flex}
+#inventoryPanel{width:min(94vw,680px);max-height:90vh;overflow:auto;padding:14px;border:1px solid #68718a;border-radius:14px;background:#111725f5}
+#inventoryHeader{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#e8ebf5;font-size:13px}
+#inventoryClose{border:1px solid #596078;background:#242a3b;color:#fff;border-radius:8px;padding:7px 12px}
+#inventoryLayout{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}#characterPanel,#backpackPanel{padding:10px;border:1px solid #59607888;border-radius:10px;background:#080d18aa}
+.inventoryLabel{font-size:10px;color:#aab1c5;margin-bottom:8px}
+#characterPreview{height:130px;display:flex;align-items:center;justify-content:center;background:#202b3d;border-radius:8px;margin-bottom:10px}
+.inventoryHero{position:relative;width:38px;height:76px}.inventoryHero:before{content:"";position:absolute;left:12px;top:2px;width:14px;height:15px;background:#d5b17b;box-shadow:0 4px 0 #20283a}.inventoryHero:after{content:"";position:absolute;left:7px;top:19px;width:24px;height:30px;background:#547dbd;box-shadow:-3px 29px 0 -7px #20283a,10px 29px 0 -7px #20283a}.inventoryHero i{position:absolute;left:11px;top:3px;width:3px;height:3px;background:#20283a;box-shadow:9px 0 #20283a;z-index:2}
+#equipmentSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.equipmentSlot,.bagSlot{min-height:44px;border:1px solid #596078;border-radius:6px;background:#1a2232;display:flex;align-items:center;justify-content:center;color:#8f9ab0;font-size:9px;text-align:center;padding:4px}
+#backpackGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#inventoryCoins{margin-top:10px;color:#f2d18a;font-size:12px}@media(max-width:520px){#inventoryLayout{grid-template-columns:1fr}}
 #mapClose{border:1px solid #596078;background:#242a3b;color:#fff;border-radius:8px;padding:7px 12px;font-size:12px}
 #minimap{display:block;width:100%;height:auto;max-height:calc(86vh - 76px);object-fit:contain;image-rendering:pixelated}
 @media (max-height:420px){#mapToggle{top:52px;padding:6px 9px;font-size:11px}#mapPanel{padding:9px}#mapTitle{font-size:10px}}
@@ -47,7 +59,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
  <div id="title">DUNGEON PROTOTYPE</div><div id="hint">ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ</div>
  <div id="healthHud">ЗДОРОВЬЕ <span id="healthValue">100 / 100</span><div id="healthTrack"><div id="healthFill"></div></div></div>
  <button id="new">Новое подземелье ↻</button>
- <button id="mapToggle" aria-label="Открыть карту">Карта</button>
+ <button id="mapToggle" aria-label="Открыть карту">Карта</button><button id="inventoryToggle">Инвентарь</button><div id="floorHud">ЭТАЖ: <span id="floorValue">1</span></div><div id="coinHud">◈ <span id="coinValue">0</span></div>
 
  <div id="stick"><div id="knob"></div></div>
  <button id="weaponButton" aria-label="Сменить оружие">МЕЧ</button>
@@ -61,6 +73,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
    <canvas id="minimap" width="632" height="448"></canvas>
   </div>
  </div>
+ <div id="inventoryOverlay"><div id="inventoryPanel"><div id="inventoryHeader"><span>ИНВЕНТАРЬ</span><button id="inventoryClose">Закрыть ✕</button></div><div id="inventoryLayout"><section id="characterPanel"><div class="inventoryLabel">ПЕРСОНАЖ И СНАРЯЖЕНИЕ</div><div id="characterPreview"><div class="inventoryHero"><i></i></div></div><div id="equipmentSlots"><div class="equipmentSlot">Голова</div><div class="equipmentSlot">Амулет</div><div class="equipmentSlot">Плащ</div><div class="equipmentSlot">Оружие</div><div class="equipmentSlot">Броня</div><div class="equipmentSlot">Щит</div><div class="equipmentSlot">Перчатки</div><div class="equipmentSlot">Пояс</div><div class="equipmentSlot">Обувь</div></div></section><section id="backpackPanel"><div class="inventoryLabel">РЮКЗАК</div><div id="backpackGrid"><div class="bagSlot">1</div><div class="bagSlot">2</div><div class="bagSlot">3</div><div class="bagSlot">4</div><div class="bagSlot">5</div><div class="bagSlot">6</div><div class="bagSlot">7</div><div class="bagSlot">8</div><div class="bagSlot">9</div><div class="bagSlot">10</div><div class="bagSlot">11</div><div class="bagSlot">12</div><div class="bagSlot">13</div><div class="bagSlot">14</div><div class="bagSlot">15</div><div class="bagSlot">16</div><div class="bagSlot">17</div><div class="bagSlot">18</div><div class="bagSlot">19</div><div class="bagSlot">20</div></div><div id="inventoryCoins">Монеты: <span id="inventoryCoinValue">0</span></div></section></div></div></div>
 <script type="module">
 import { Entity, EntityManager } from "./entities.js";
 import { EnemyAI } from "./enemy-ai.js";
@@ -76,7 +89,7 @@ const roomsLabel=document.getElementById('rooms');
 const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
 const interactButton=document.getElementById("interactButton");
 let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
-let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},campGate={x:9.5,y:7.5};
+let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[];
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackHitTargets=new Set();
 let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
@@ -89,7 +102,8 @@ function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function carve(x,y){if(x>=0&&y>=0&&x<COLS&&y<ROWS)world[y][x]=1}
 // DUNGEON GENERATION: creates rooms, connects them with two-cell corridors,
 // then places the player in the first room.
-function generate(){
+function generate(nextFloor=false){
+ if(!nextFloor)floorLevel=1;
  sceneMode="dungeon";dungeonState=null;interactButton.classList.remove("visible");
  world=Array.from({length:ROWS},()=>Array(COLS).fill(0));rooms=[];
  let attempts=0;
@@ -107,11 +121,10 @@ function generate(){
   if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
   else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
  }
- const first=rooms[0]||{cx:4,cy:4,x:3,y:3};player.x=first.cx+.5;player.y=first.cy+.5;dungeonGate={x:first.x+first.w-.5,y:first.y+.5};player.health=player.maxHealth;player.alive=true;playerInvulnerability=0;attackCooldown=0;bowCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();arrows=[];weaponMode="sword";facing={x:0,y:1};
+ const first=rooms[0]||{cx:4,cy:4,x:3,y:3};player.x=first.cx+.5;player.y=first.cy+.5;dungeonGate={x:first.x+first.w-1.5,y:first.y+.5};const farthest=rooms.reduce((best,r)=>Math.hypot(r.cx-first.cx,r.cy-first.cy)>Math.hypot(best.cx-first.cx,best.cy-first.cy)?r:best,rooms[rooms.length-1]||first);floorExit={x:farthest.cx+.5,y:farthest.cy+.5};if(!nextFloor){player.health=player.maxHealth;player.alive=true;coins=0;lootDrops=[];}playerInvulnerability=0;attackCooldown=0;bowCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();arrows=[];weaponMode="sword";facing={x:0,y:1};
  let minX=COLS,minY=ROWS,maxX=0,maxY=0;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
- mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;
- spawnEnemies();
+ mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;explored=Array.from({length:ROWS},()=>Array(COLS).fill(false));dungeonProps=buildDungeonProps(first,farthest);lootDrops=[];spawnEnemies();updateFloorUI();
 }
 function enterCamp(){
  if(sceneMode!=="dungeon")return;
@@ -131,23 +144,20 @@ function returnToDungeon(){
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
 }
-function interact(){
- const gate=sceneMode==="dungeon"?dungeonGate:campGate;
- if(Math.hypot(player.x-gate.x,player.y-gate.y)>1.35)return;
- if(sceneMode==="dungeon")enterCamp();else returnToDungeon();
-}
+function interact(){if(sceneMode==="dungeon"){if(Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4){floorLevel++;generate(true);return;}if(Math.hypot(player.x-dungeonGate.x,player.y-dungeonGate.y)<=1.35){enterCamp();return;}}else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();}
 function updateInteractionUI(){
- const gate=sceneMode==="dungeon"?dungeonGate:campGate;
- const nearby=Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;
- interactButton.classList.toggle("visible",nearby);
- interactButton.textContent=sceneMode==="dungeon"?"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
+ const gate=sceneMode==="dungeon"?dungeonGate:campGate;const nearExit=sceneMode==="dungeon"&&Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4;const nearby=nearExit||Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;interactButton.classList.toggle("visible",nearby);interactButton.textContent=sceneMode==="dungeon"?(nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ"):"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
- document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";
+ document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("inventoryToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("floorHud").style.display=sceneMode==="dungeon"?"":"none";
  attackStick.style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("weaponButton").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("weaponButton").textContent=weaponMode==="sword"?"МЕЧ":"ЛУК";
 
 }
+function updateFloorUI(){document.getElementById("floorValue").textContent=floorLevel;document.getElementById("inventoryCoinValue").textContent=coins;document.getElementById("mapTitle").textContent="КАРТА ПОДЗЕМЕЛЬЯ · ЭТАЖ "+floorLevel;}
+function revealMap(){const r=5;for(let y=Math.max(0,Math.floor(player.y-r));y<=Math.min(ROWS-1,Math.ceil(player.y+r));y++)for(let x=Math.max(0,Math.floor(player.x-r));x<=Math.min(COLS-1,Math.ceil(player.x+r));x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<=r&&world[y][x])explored[y][x]=true;}
+function buildDungeonProps(first,last){const a=[];rooms.forEach((room,i)=>{if(room===first||room===last)return;const pts=[{x:room.x+1.4,y:room.y+1.4},{x:room.x+room.w-1.4,y:room.y+1.4},{x:room.x+1.4,y:room.y+room.h-1.4},{x:room.x+room.w-1.4,y:room.y+room.h-1.4}];for(let n=0;n<1+(i%3===0?1:0);n++){const q=pts[(i+n*2)%4],type=(i+n)%3===0?"crate":(i+n)%3===1?"barrel":"pillar";a.push({...q,type,r:type==="pillar"?.34:.27});}});return a;}
+function drawDungeonProps(){for(const o of dungeonProps){const p=screenPoint(o.x,o.y),x=p.x,y=p.y;ctx.fillStyle="#090b12aa";ctx.beginPath();ctx.ellipse(x,y+3,10,5,0,0,Math.PI*2);ctx.fill();if(o.type==="crate"){ctx.fillStyle="#765337";ctx.fillRect(x-9,y-12,18,14);ctx.strokeStyle="#b18a5c";ctx.lineWidth=2;ctx.strokeRect(x-8,y-11,16,12);ctx.beginPath();ctx.moveTo(x-7,y-10);ctx.lineTo(x+7,y+1);ctx.moveTo(x+7,y-10);ctx.lineTo(x-7,y+1);ctx.stroke();}else if(o.type==="barrel"){ctx.fillStyle="#70472f";ctx.beginPath();ctx.ellipse(x,y-5,8,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b18a5c";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-5,8,9,0,0,Math.PI*2);ctx.moveTo(x-7,y-9);ctx.lineTo(x+7,y-9);ctx.moveTo(x-7,y-1);ctx.lineTo(x+7,y-1);ctx.stroke();}else{ctx.fillStyle="#777d82";ctx.fillRect(x-7,y-17,14,18);ctx.fillStyle="#a5a9a6";ctx.fillRect(x-9,y-19,18,4);ctx.fillRect(x-9,y-2,18,4);}}}
 function campHash(x,y,n=0){let v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v);}
 function drawCampTile(x,y){
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
@@ -189,8 +199,7 @@ function solid(x,y,r=PLAYER_RADIUS){
   const dx=x-nearX,dy=y-nearY;
   if(dx*dx+dy*dy<r*r)return true;
  }
- if(sceneMode==="camp"){for(const obstacle of CAMP_OBSTACLES){const dx=x-obstacle.x,dy=y-obstacle.y,min=r+obstacle.r;if(dx*dx+dy*dy<=min*min)return true;}}
- return false;
+ if(sceneMode==="camp"){for(const obstacle of CAMP_OBSTACLES){const dx=x-obstacle.x,dy=y-obstacle.y,min=r+obstacle.r;if(dx*dx+dy*dy<=min*min)return true;}}if(sceneMode==="dungeon"){for(const obstacle of dungeonProps){const dx=x-obstacle.x,dy=y-obstacle.y,min=r+obstacle.r;if(dx*dx+dy*dy<=min*min)return true;}}return false;
 }
 function move(dx,dy){
  if(!player.alive)return;
@@ -214,11 +223,7 @@ function moveEntity(entity,dx,dy,delta,speed){
   if(!solid(entity.x,entity.y+sy,entity.radius))entity.y+=sy;
  }
 }
-function spawnEnemies(){
- entityManager.clear();enemyBrains=[];
- const candidates=rooms.slice(1);
- for(let i=0;i<Math.min(7,candidates.length);i++){
-  const room=candidates[i],x=room.x+room.w/2+.5,y=room.y+room.h/2+.5;
+function spawnEnemies(){entityManager.clear();enemyBrains=[];const candidates=rooms.filter(r=>Math.hypot(r.cx+.5-floorExit.x,r.cy+.5-floorExit.y)>2.5&&Math.hypot(r.cx+.5-player.x,r.cy+.5-player.y)>3);const count=Math.min(candidates.length,6+floorLevel*2);for(let i=0;i<count;i++){const room=candidates[i%candidates.length];if(!room)continue;const spots=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5},{x:room.cx+.5,y:room.cy+.5}];let {x,y}=spots[i%3];if(solid(x,y,.24)){x=room.cx+.5;y=room.cy+.5;}
   const enemy=entityManager.add(new Entity({x,y,maxHealth:45,radius:.22,faction:"enemy",kind:"dungeon-stalker"}));
   const patrolPoints=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5}];
   enemyBrains.push(new EnemyAI(enemy,{
@@ -228,6 +233,10 @@ function spawnEnemies(){
   }));
  }
 }
+function dropLoot(e){lootDrops.push({x:e.x,y:e.y,type:"coin"});if(Math.random()<.25)lootDrops.push({x:e.x+.18,y:e.y+.12,type:"heart"});}
+function damageEnemy(e,n){if(!e.alive)return;const alive=e.alive;e.takeDamage(n);if(alive&&!e.alive)dropLoot(e);}
+function updateLoot(){for(const d of lootDrops){if(d.collected)continue;if(Math.hypot(player.x-d.x,player.y-d.y)<.48){d.collected=true;if(d.type==="coin")coins++;else player.health=Math.min(player.maxHealth,player.health+9);updateFloorUI();}}lootDrops=lootDrops.filter(d=>!d.collected);}
+function drawLoot(){for(const d of lootDrops){const p=screenPoint(d.x,d.y);if(d.type==="coin"){ctx.fillStyle="#f2c75c";ctx.beginPath();ctx.arc(p.x,p.y-4,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff0a5";ctx.stroke();}else{ctx.fillStyle="#d94e62";ctx.beginPath();ctx.moveTo(p.x,p.y+1);ctx.bezierCurveTo(p.x-12,p.y-8,p.x-7,p.y-15,p.x,p.y-8);ctx.bezierCurveTo(p.x+7,p.y-15,p.x+12,p.y-8,p.y+1);ctx.fill();}}}
 function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
 function performAttack(){
  if(!player.alive)return;
@@ -247,7 +256,7 @@ function updateArrows(){
   for(let i=0;i<steps&&!a.dead;i++){
    a.x+=a.vx*dt/steps;a.y+=a.vy*dt/steps;
    if(solid(a.x,a.y,.035)){a.dead=true;continue;}
-   entityManager.forEach(enemy=>{if(a.dead||!enemy.alive)return;if(Math.hypot(enemy.x-a.x,enemy.y-a.y)<enemy.radius+.13){enemy.takeDamage(a.damage);a.dead=true;}});
+   entityManager.forEach(enemy=>{if(a.dead||!enemy.alive)return;if(Math.hypot(enemy.x-a.x,enemy.y-a.y)<enemy.radius+.13){damageEnemy(enemy,a.damage);a.dead=true;}});
   }
   a.life-=dt;if(a.life<=0)a.dead=true;
  }
@@ -276,7 +285,7 @@ function updateAttackHits(){
   const effectiveHalfAngle=Math.PI/6+angularPadding;
   if(dot>=Math.cos(effectiveHalfAngle)){
    attackHitTargets.add(enemy);
-   enemy.takeDamage(24);
+   damageEnemy(enemy,24);
    const push=distance>0.001?0.32:0;
    if(push)moveEntity(enemy,dx/distance,dy/distance,1,push);
   }
@@ -328,10 +337,9 @@ function drawMinimap(){
  const ox=(cw-spanX*scale)/2,oy=(ch-spanY*scale)/2;
  for(let y=mapBounds.minY;y<=mapBounds.maxY;y++)for(let x=mapBounds.minX;x<=mapBounds.maxX;x++){
   if(!world[y][x])continue;
-  mapCtx.fillStyle='#778096';
-  mapCtx.fillRect(ox+(x-mapBounds.minX)*scale,oy+(y-mapBounds.minY)*scale,Math.max(1,scale*.88),Math.max(1,scale*.88));
+  if(!explored[y]?.[x])continue;mapCtx.fillStyle='#778096';mapCtx.fillRect(ox+(x-mapBounds.minX)*scale,oy+(y-mapBounds.minY)*scale,Math.max(1,scale*.88),Math.max(1,scale*.88));
  }
- const px=ox+(player.x-mapBounds.minX)*scale,py=oy+(player.y-mapBounds.minY)*scale;
+ const ex=ox+(floorExit.x-mapBounds.minX)*scale,ey=oy+(floorExit.y-mapBounds.minY)*scale;mapCtx.fillStyle="#65d59a";mapCtx.fillRect(ex-2,ey-2,5,5);const px=ox+(player.x-mapBounds.minX)*scale,py=oy+(player.y-mapBounds.minY)*scale;
  const fl=Math.hypot(facing.x,facing.y)||1,fx=facing.x/fl,fy=facing.y/fl;
  mapCtx.strokeStyle='#ffbf76';mapCtx.lineWidth=2.2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px+fx*scale*1.9,py+fy*scale*1.9);mapCtx.stroke();
  mapCtx.fillStyle='#ffd39a';mapCtx.beginPath();mapCtx.arc(px,py,4.2,0,Math.PI*2);mapCtx.fill();
@@ -513,7 +521,7 @@ function drawLighting(){
 }
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
- move(joy.x,joy.y);
+ move(joy.x,joy.y);if(sceneMode==="dungeon"){revealMap();updateLoot();}
  playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);bowCooldown=Math.max(0,bowCooldown-dt);
  if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-dt);}
  if(sceneMode==="dungeon")updateArrows();
@@ -531,7 +539,7 @@ function frame(t){
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
   // Draw dungeon tiles in diagonal order so walls overlap naturally.
   for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawTile(x,y)}
-  drawGate(dungeonGate.x,dungeonGate.y);
+  drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);drawDungeonProps();drawLoot();
   entityManager.forEach(enemy=>drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy)));
  }
  drawPlayer();if(sceneMode==="dungeon"){drawArrows();drawAttackEffect();drawBowAim();drawLighting();drawMinimap();}
