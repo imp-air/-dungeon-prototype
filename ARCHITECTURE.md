@@ -41,14 +41,15 @@ The exact module split will be introduced incrementally. Do not duplicate the cu
 ## Migration order
 
 1. Keep the existing game playable behind the local-mode menu. **Done.**
-2. Extract pure dungeon layout generation into game/dungeon-generator.js. **Done; first Game Core slice.**
-3. Extract serializable world/player state and simulation from index.html while preserving gameplay.
-4. Move rendering and input into client modules.
-5. Implement a real host runtime and WebSocket transport.
-6. Connect two clients over LAN and verify authoritative movement.
-7. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
-8. Load-test up to eight players and assess dedicated-host hardware.
-9. Package the Android client; evaluate Android hosting separately.
+2. Extract pure dungeon layout generation into game/dungeon-generator.js. **Done.**
+3. Extract pure world collision rules into game/collision.js. **Done.**
+4. Extract serializable world/player state and simulation from index.html while preserving gameplay.
+5. Move rendering and input into client modules.
+6. Implement a real host runtime and WebSocket transport.
+7. Connect two clients over LAN and verify authoritative movement.
+8. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
+9. Load-test up to eight players and assess dedicated-host hardware.
+10. Package the Android client; evaluate Android hosting separately.
 
 ## Performance targets to measure
 
