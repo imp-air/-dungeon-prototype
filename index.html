@@ -124,6 +124,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
 import { Entity, EntityManager } from "./entities.js";
 import { EnemyAI } from "./enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
+import { generateDungeon } from "./game/dungeon-generator.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -146,33 +147,17 @@ const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
 const TILE=32, COLS=48, ROWS=48; // Closer camera framing; user setting will be configurable later.
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
 addEventListener('resize',resize);resize();
-function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
-function carve(x,y){if(x>=0&&y>=0&&x<COLS&&y<ROWS)world[y][x]=1}
-// DUNGEON GENERATION: creates rooms, connects them with two-cell corridors,
-// then places the player in the first room.
+// DUNGEON GENERATION: layout construction lives in the DOM-free Game Core module.
 function generate(nextFloor=false){
  if(!nextFloor)floorLevel=1;
  sceneMode="dungeon";dungeonState=null;interactButton.classList.remove("visible");
- world=Array.from({length:ROWS},()=>Array(COLS).fill(0));rooms=[];
- let attempts=0;
- while(rooms.length<14&&attempts++<500){
-  const w=rand(5,10),h=rand(5,9),x=rand(1,COLS-w-2),y=rand(1,ROWS-h-2);
-  if(rooms.some(r=>x<r.x+r.w+2&&x+w+2>r.x&&y<r.y+r.h+2&&y+h+2>r.y))continue;
-  const r={x,y,w,h,cx:Math.floor(x+w/2),cy:Math.floor(y+h/2)};rooms.push(r);
-  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)carve(xx,yy);
- }
- rooms.sort((a,b)=>a.cx-b.cx);
- function carveH(x1,x2,y){for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++){carve(x,y);carve(x,y+1)}}
- function carveV(y1,y2,x){for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++){carve(x,y);carve(x+1,y)}}
- for(let i=1;i<rooms.length;i++){
-  const a=rooms[i-1],b=rooms[i];
-  if(Math.random()<.5){carveH(a.cx,b.cx,a.cy);carveV(a.cy,b.cy,b.cx)}
-  else{carveV(a.cy,b.cy,a.cx);carveH(a.cx,b.cx,b.cy)}
- }
- const first=rooms[0]||{cx:4,cy:4,x:3,y:3};player.x=first.cx+.5;player.y=first.cy+.5;dungeonGate={x:first.x+first.w-1.5,y:first.y+.5};const farthest=rooms.reduce((best,r)=>Math.hypot(r.cx-first.cx,r.cy-first.cy)>Math.hypot(best.cx-first.cx,best.cy-first.cy)?r:best,rooms[rooms.length-1]||first);floorExit={x:farthest.cx+.5,y:farthest.cy+.5};if(!nextFloor){player.health=player.maxHealth;player.alive=true;coins=0;lootDrops=[];}playerInvulnerability=0;attackCooldown=0;bowCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();arrows=[];weaponMode="sword";facing={x:0,y:1};
- let minX=COLS,minY=ROWS,maxX=0,maxY=0;
- for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(world[y][x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
- mapBounds={minX,minY,maxX,maxY};roomsLabel.textContent=rooms.length;explored=Array.from({length:ROWS},()=>Array(COLS).fill(false));dungeonProps=buildDungeonProps(first,farthest);lootDrops=[];spawnEnemies();updateFloorUI();
+ const layout=generateDungeon({cols:COLS,rows:ROWS});
+ world=layout.world;rooms=layout.rooms;dungeonGate=layout.dungeonGate;floorExit=layout.floorExit;mapBounds=layout.mapBounds;
+ const first=layout.startRoom,farthest=layout.exitRoom;
+ player.x=first.cx+.5;player.y=first.cy+.5;
+ if(!nextFloor){player.health=player.maxHealth;player.alive=true;coins=0;lootDrops=[];}
+ playerInvulnerability=0;attackCooldown=0;bowCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();arrows=[];weaponMode="sword";facing={x:0,y:1};
+ roomsLabel.textContent=rooms.length;explored=Array.from({length:ROWS},()=>Array(COLS).fill(false));dungeonProps=buildDungeonProps(first,farthest);lootDrops=[];spawnEnemies();updateFloorUI();
 }
 function enterCamp(){
  if(sceneMode!=="dungeon")return;
