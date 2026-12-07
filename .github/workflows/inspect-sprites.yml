@@ -1,5 +1,8 @@
 name: Inspect character sprite sheets
 on:
+  push:
+    paths:
+      - '.github/workflows/inspect-sprites.yml'
   workflow_dispatch:
 permissions:
   contents: write
