@@ -383,8 +383,12 @@ function drawPlayer(){
  const direction=(Math.round((Math.atan2(facing.y,facing.x)+Math.PI)/(Math.PI/4))+8)%8;
  const frame=moving?playerRunSprites[Math.floor(performance.now()/105)%playerRunSprites.length]:playerIdleSprite;
  if(frame.complete&&frame.naturalWidth>=256&&frame.naturalHeight>=512){
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(frame,0,direction*64,64,64,x-20,y-48,40,48);
+  // Kenney files are full 256x512 canvases with the character centered
+  // near the lower-middle; they are NOT 4x8 sprite sheets.
+  ctx.imageSmoothingEnabled=true;
+  const spriteScale=0.42;
+  const spriteW=256*spriteScale,spriteH=512*spriteScale;
+  ctx.drawImage(frame,x-spriteW/2,y-spriteH+8,spriteW,spriteH);
  }else{
   ctx.fillStyle='#d5b17b';ctx.fillRect(x-5,y-15,10,12);
   ctx.fillStyle='#547dbd';ctx.fillRect(x-6,y-5,12,11);
