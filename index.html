@@ -125,6 +125,7 @@ import { Entity, EntityManager } from "./entities.js";
 import { EnemyAI } from "./enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
+import { isPositionBlocked } from "./game/collision.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -224,15 +225,8 @@ function wallCell(x,y){return !world[y]||!world[y][x]}
 const PLAYER_RADIUS=.24;
 // COLLISION: circle-vs-tile checks prevent the player snagging on wall corners.
 function solid(x,y,r=PLAYER_RADIUS){
-
- const minX=Math.floor(x-r),maxX=Math.floor(x+r),minY=Math.floor(y-r),maxY=Math.floor(y+r);
- for(let ty=minY;ty<=maxY;ty++)for(let tx=minX;tx<=maxX;tx++){
-  if(!wallCell(tx,ty))continue;
-  const nearX=Math.max(tx,Math.min(x,tx+1)),nearY=Math.max(ty,Math.min(y,ty+1));
-  const dx=x-nearX,dy=y-nearY;
-  if(dx*dx+dy*dy<r*r)return true;
- }
- if(sceneMode==="camp"){for(const obstacle of CAMP_OBSTACLES){const dx=x-obstacle.x,dy=y-obstacle.y,min=r+obstacle.r;if(dx*dx+dy*dy<=min*min)return true;}}if(sceneMode==="dungeon"){for(const obstacle of dungeonProps){const dx=x-obstacle.x,dy=y-obstacle.y,min=r+obstacle.r;if(dx*dx+dy*dy<=min*min)return true;}}return false;
+ const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
+ return isPositionBlocked(world,x,y,r,obstacles);
 }
 function move(dx,dy){
  if(!player.alive)return;
