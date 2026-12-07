@@ -101,7 +101,7 @@ const deathOverlay=document.getElementById("deathOverlay");
 let W=0,H=0,dpr=1,hero3d=null,playerVisualMode="3d",world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
 let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[];
 const entityManager=new EntityManager();
-let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackHitTargets=new Set();
+let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
 let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
 const BOW={cooldown:.52,damage:16,speed:16.875,life:1.1};
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
@@ -248,16 +248,20 @@ function damageEnemy(e,n){if(!e.alive)return;const alive=e.alive;e.takeDamage(n)
 function updateLoot(){for(const d of lootDrops){if(d.collected)continue;if(Math.hypot(player.x-d.x,player.y-d.y)<.48){d.collected=true;if(d.type==="coin")coins++;else player.health=Math.min(player.maxHealth,player.health+9);updateFloorUI();}}lootDrops=lootDrops.filter(d=>!d.collected);}
 function drawLoot(){for(const d of lootDrops){const p=screenPoint(d.x,d.y);if(d.type==="coin"){ctx.fillStyle="#f2c75c";ctx.beginPath();ctx.arc(p.x,p.y-4,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff0a5";ctx.stroke();}else{ctx.fillStyle="#d94e62";ctx.beginPath();ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x-10,p.y-4);ctx.arc(p.x-5,p.y-5,5,Math.PI,0);ctx.arc(p.x+5,p.y-5,5,Math.PI,0);ctx.closePath();ctx.fill();}}}
 function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
-function performAttack(){
+function performAttack(direction=aimVector||facing){
  if(!player.alive)return;
+ const directionLength=Math.hypot(direction?.x||0,direction?.y||0)||1;
+ const attackDirection={x:(direction?.x||0)/directionLength,y:(direction?.y||0)/directionLength};
  if(weaponMode==="bow"){
   if(bowCooldown>0)return;
   bowCooldown=BOW.cooldown;
-  const length=Math.hypot(facing.x,facing.y)||1,fx=facing.x/length,fy=facing.y/length;
+  attackFacing=attackDirection;
+  const fx=attackDirection.x,fy=attackDirection.y;
   arrows.push({x:player.x+fx*.34,y:player.y+fy*.34,vx:fx*BOW.speed,vy:fy*BOW.speed,damage:BOW.damage,life:BOW.life});
   return;
  }
  if(attackCooldown>0)return;
+ attackFacing=attackDirection;
  attackCooldown=.42;attackAnimation=ATTACK_DURATION;attackWindow=ATTACK_WINDOW_DURATION;attackHitTargets.clear();
 }
 function updateArrows(){
@@ -281,7 +285,7 @@ function drawArrows(){
 function drawBowAim(){if(aimPointer===null)return;const p=screenPoint(player.x,player.y),q=screenPoint(player.x+facing.x*4,player.y+facing.y*4);ctx.save();ctx.strokeStyle=weaponMode==="bow"?"rgba(255,220,165,.75)":"rgba(210,220,245,.5)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
- const fx=facing.x,fy=facing.y;
+ const fx=attackFacing.x,fy=attackFacing.y;
  entityManager.forEach(enemy=>{
   if(!enemy.alive||attackHitTargets.has(enemy))return;
   const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
@@ -384,7 +388,7 @@ function drawPlayer(){
  if(hero3d&&hero3d.ready&&playerVisualMode==="3d"){
   const shooting=weaponMode==="bow"&&bowCooldown>BOW.cooldown-.18;
   const state=shooting?"Shoot":attackAnimation>0?"Attack":moving?"Run":"Idle";
-  hero3d.update({x,y},dt,state,facing);
+  hero3d.update({x,y},dt,state,attackAnimation>0?attackFacing:facing);
   ctx.drawImage(hero3d.canvas,0,0,W,H);
   return;
  }
@@ -633,7 +637,7 @@ attackStick.addEventListener('pointerdown',e=>{
 attackStick.addEventListener('pointermove',e=>{if(e.pointerId===aimPointer)setAttackAim(e)});
 function finishAttackStick(e,fire){
  if(e.pointerId!==aimPointer)return;
- if(fire&&aimVector)performAttack();
+ if(fire&&aimVector)performAttack(aimVector);
  aimPointer=null;aimVector=null;attackKnob.style.transform='translate(0,0)';attackStick.classList.remove("active");
 }
 attackStick.addEventListener('pointerup',e=>finishAttackStick(e,true));
@@ -645,6 +649,7 @@ stick.addEventListener('pointerup',release);stick.addEventListener('pointercance
 document.getElementById('new').addEventListener('click',generate);
 
 document.getElementById("weaponButton").addEventListener("pointerdown",e=>{e.preventDefault();switchWeapon()});
+document.getElementById("visualToggle").addEventListener("click",()=>{if(!hero3d||!hero3d.ready)return;playerVisualMode=playerVisualMode==="3d"?"2d":"3d";document.getElementById("visualToggle").textContent=playerVisualMode==="3d"?"3D: ВКЛ":"2D: ВКЛ";});
 interactButton.addEventListener("click",interact);
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
@@ -662,6 +667,14 @@ mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)setMapOpen(fals
 addEventListener('keydown',e=>{if(e.key==='Escape'){setMapOpen(false);inventoryOverlay.classList.remove("open")}});
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1});
 addEventListener('keyup',e=>{if(['ArrowUp','ArrowDown','w','s'].includes(e.key))joy.y=0;if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))joy.x=0});
+const visualButton=document.getElementById("visualToggle");
+visualButton.textContent="ЗАГРУЗКА 3D…";
+createPlayer3D().then(renderer=>{
+ hero3d=renderer;hero3d.resize(W,H,dpr);playerVisualMode="3d";visualButton.textContent="3D: ВКЛ";
+}).catch(error=>{
+ playerVisualMode="2d";visualButton.textContent="2D: ВКЛ";visualButton.title="Не удалось загрузить 3D-модель: "+String(error);
+ console.error("PSX 3D model loading failed",error);
+});
 generate();requestAnimationFrame(frame);
 })();
 </script>
