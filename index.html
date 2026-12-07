@@ -586,10 +586,10 @@ function setMapOpen(open){
  mapOverlay.classList.toggle('open',open);
  mapToggle.setAttribute('aria-expanded',String(open));
 }
-mapToggle.addEventListener('click',()=>setMapOpen(!mapOverlay.classList.contains('open')));
+mapToggle.addEventListener('click',()=>setMapOpen(!mapOverlay.classList.contains('open')));const inventoryOverlay=document.getElementById("inventoryOverlay");document.getElementById("inventoryToggle").addEventListener("click",()=>inventoryOverlay.classList.add("open"));document.getElementById("inventoryClose").addEventListener("click",()=>inventoryOverlay.classList.remove("open"));inventoryOverlay.addEventListener("click",e=>{if(e.target===inventoryOverlay)inventoryOverlay.classList.remove("open")});
 document.getElementById('mapClose').addEventListener('click',()=>setMapOpen(false));
 mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)setMapOpen(false)});
-addEventListener('keydown',e=>{if(e.key==='Escape')setMapOpen(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){setMapOpen(false);inventoryOverlay.classList.remove("open")}});
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1});
 addEventListener('keyup',e=>{if(['ArrowUp','ArrowDown','w','s'].includes(e.key))joy.y=0;if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))joy.x=0});
 generate();requestAnimationFrame(frame);
