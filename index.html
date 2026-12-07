@@ -126,6 +126,7 @@ import { EnemyAI } from "./enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { isPositionBlocked } from "./game/collision.js";
+import { moveWithCollision } from "./game/movement.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -231,24 +232,18 @@ function solid(x,y,r=PLAYER_RADIUS){
 function move(dx,dy){
  if(!player.alive)return;
  if(aimPointer===null&&Math.hypot(dx,dy)>.08){const length=Math.hypot(dx,dy);facing={x:dx/length,y:dy/length};}
- const speed=3.1,steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*speed*dt/.08));
- const sx=dx*speed*dt/steps,sy=dy*speed*dt/steps;
- for(let i=0;i<steps;i++){
-  const nx=player.x+sx,ny=player.y+sy;
-  if(!solid(nx,player.y))player.x=nx;
-  if(!solid(player.x,ny))player.y=ny;
- } 
+ const speed=3.1;
+ const next=moveWithCollision(player,dx*speed*dt,dy*speed*dt,(x,y,r)=>solid(x,y,r),.08);
+ player.x=next.x;player.y=next.y;
 }
 let dt=0;
 
 // ENTITY SYSTEM: common health/lifecycle primitives are in entities.js;
 // this file only connects them to world collision, rendering and combat.
 function moveEntity(entity,dx,dy,delta,speed){
- const distance=speed*delta,steps=Math.max(1,Math.ceil(distance/.075)),sx=dx*distance/steps,sy=dy*distance/steps;
- for(let i=0;i<steps;i++){
-  if(!solid(entity.x+sx,entity.y,entity.radius))entity.x+=sx;
-  if(!solid(entity.x,entity.y+sy,entity.radius))entity.y+=sy;
- }
+ const distance=speed*delta;
+ const next=moveWithCollision(entity,dx*distance,dy*distance,(x,y,r)=>solid(x,y,r),.075);
+ entity.x=next.x;entity.y=next.y;
 }
 function spawnEnemies(){entityManager.clear();enemyBrains=[];const candidates=rooms.filter(r=>Math.hypot(r.cx+.5-floorExit.x,r.cy+.5-floorExit.y)>2.5&&Math.hypot(r.cx+.5-player.x,r.cy+.5-player.y)>3);const count=6+floorLevel*2;for(let i=0;i<count;i++){const room=candidates[i%candidates.length];if(!room)continue;const spots=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5},{x:room.cx+.5,y:room.cy+.5}];let {x,y}=spots[(i+Math.floor(i/candidates.length))%3];if(solid(x,y,.24)){x=room.cx+.5;y=room.cy+.5;}
   const enemy=entityManager.add(new Entity({x,y,maxHealth:45,radius:.22,faction:"enemy",kind:"dungeon-stalker"}));
