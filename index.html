@@ -368,13 +368,29 @@ function drawTile(x,y){
 function screenPoint(x,y){
  const p=iso(x,y);return {x:p.x-cam.x+W/2,y:p.y-cam.y+H/2};
 }
+// KENNEY CHARACTER SPRITES: each PNG is a 4x8 sheet of 64px cells.
+const playerIdleSprite=new Image();
+playerIdleSprite.src="./assets/kenney_isometricDungeon/Characters/Male/Male_0_Idle0.png";
+const playerRunSprites=Array.from({length:10},(_,i)=>{
+ const img=new Image();
+ img.src="./assets/kenney_isometricDungeon/Characters/Male/Male_0_Run"+i+".png";
+ return img;
+});
 function drawPlayer(){
  const {x,y}=screenPoint(player.x,player.y);
- ctx.fillStyle='#11131b88';ctx.beginPath();ctx.ellipse(x,y+7,9,5,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#d5b17b';ctx.fillRect(x-5,y-15,10,12);
- ctx.fillStyle='#547dbd';ctx.fillRect(x-6,y-5,12,11);
- ctx.fillStyle='#20283a';ctx.fillRect(x-5,y+5,4,5);ctx.fillRect(x+2,y+5,4,5);
- ctx.fillStyle='#f0d7b4';ctx.fillRect(x-3,y-13,2,2);ctx.fillRect(x+2,y-13,2,2);
+ ctx.fillStyle='#11131b88';ctx.beginPath();ctx.ellipse(x,y+7,10,5,0,0,Math.PI*2);ctx.fill();
+ const moving=Math.hypot(joy.x,joy.y)>.08;
+ const direction=(Math.round((Math.atan2(facing.y,facing.x)+Math.PI)/(Math.PI/4))+8)%8;
+ const frame=moving?playerRunSprites[Math.floor(performance.now()/105)%playerRunSprites.length]:playerIdleSprite;
+ if(frame.complete&&frame.naturalWidth>=256&&frame.naturalHeight>=512){
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(frame,0,direction*64,64,64,x-20,y-48,40,48);
+ }else{
+  ctx.fillStyle='#d5b17b';ctx.fillRect(x-5,y-15,10,12);
+  ctx.fillStyle='#547dbd';ctx.fillRect(x-6,y-5,12,11);
+  ctx.fillStyle='#20283a';ctx.fillRect(x-5,y+5,4,5);ctx.fillRect(x+2,y+5,4,5);
+  ctx.fillStyle='#f0d7b4';ctx.fillRect(x-3,y-13,2,2);ctx.fillRect(x+2,y-13,2,2);
+ }
  if(weaponMode==='bow'){const angle=Math.atan2(facing.y+facing.x*.5,facing.x-facing.y);ctx.save();ctx.translate(x,y-7);ctx.rotate(angle);ctx.strokeStyle='#8c6038';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(2,-11);ctx.quadraticCurveTo(14,0,2,11);ctx.stroke();ctx.strokeStyle='#e2d5b9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(2,-11);ctx.lineTo(2,11);ctx.stroke();ctx.strokeStyle='#d8c49b';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(16,0);ctx.stroke();ctx.restore();}
 }
 // Light sources use world coordinates so scenery lights can be added later.
