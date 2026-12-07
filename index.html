@@ -49,6 +49,13 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 @media (max-height:420px){#mapToggle{top:52px;padding:6px 9px;font-size:11px}#mapPanel{padding:9px}#mapTitle{font-size:10px}}
 #rotate{display:none;position:fixed;inset:0;z-index:10;background:#11131b;color:#e5e8f2;align-items:center;justify-content:center;text-align:center;padding:32px;font-size:18px;line-height:1.5}
 @media (orientation:portrait){#rotate{display:flex}#hud{display:none}canvas{visibility:hidden}}
+#deathOverlay{display:none;position:fixed;inset:0;z-index:1100;align-items:center;justify-content:center;padding:24px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 34%,rgba(0,0,0,.78) 100%),rgba(170,0,22,.80)}
+#deathOverlay.open{display:flex}
+#deathCard{width:min(360px,90vw);padding:28px 24px;text-align:center;border:1px solid #ff9a9a88;border-radius:14px;background:rgba(28,5,10,.78);box-shadow:0 18px 60px #0009}
+#deathTitle{margin:0 0 10px;font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:.08em;color:#ffe1e1;text-shadow:0 3px 14px #7b0000}
+#deathText{margin:0 0 22px;color:#f2caca;font-size:13px}
+#deathReturn{min-width:170px;padding:13px 22px;border:1px solid #ffd0d0;border-radius:9px;background:#741c2a;color:#fff;font-size:16px;font-weight:800;letter-spacing:.04em;box-shadow:0 5px 18px #0006;pointer-events:auto}
+#deathReturn:active{transform:translateY(1px);background:#91283a}
 @media (max-height:420px){#title{font-size:12px}#hint{font-size:10px;top:29px}#new{padding:7px 10px;font-size:11px}}
 </style>
 </head>
@@ -74,6 +81,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
   </div>
  </div>
  <div id="inventoryOverlay"><div id="inventoryPanel"><div id="inventoryHeader"><span>ИНВЕНТАРЬ</span><button id="inventoryClose">Закрыть ✕</button></div><div id="inventoryLayout"><section id="characterPanel"><div class="inventoryLabel">ПЕРСОНАЖ И СНАРЯЖЕНИЕ</div><div id="characterPreview"><div class="inventoryHero"><i></i></div></div><div id="equipmentSlots"><div class="equipmentSlot">Голова</div><div class="equipmentSlot">Амулет</div><div class="equipmentSlot">Плащ</div><div class="equipmentSlot">Оружие</div><div class="equipmentSlot">Броня</div><div class="equipmentSlot">Щит</div><div class="equipmentSlot">Перчатки</div><div class="equipmentSlot">Пояс</div><div class="equipmentSlot">Обувь</div></div></section><section id="backpackPanel"><div class="inventoryLabel">РЮКЗАК</div><div id="backpackGrid"><div class="bagSlot">1</div><div class="bagSlot">2</div><div class="bagSlot">3</div><div class="bagSlot">4</div><div class="bagSlot">5</div><div class="bagSlot">6</div><div class="bagSlot">7</div><div class="bagSlot">8</div><div class="bagSlot">9</div><div class="bagSlot">10</div><div class="bagSlot">11</div><div class="bagSlot">12</div><div class="bagSlot">13</div><div class="bagSlot">14</div><div class="bagSlot">15</div><div class="bagSlot">16</div><div class="bagSlot">17</div><div class="bagSlot">18</div><div class="bagSlot">19</div><div class="bagSlot">20</div></div><div id="inventoryCoins">Монеты: <span id="inventoryCoinValue">0</span></div></section></div></div></div>
+<div id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div id="deathCard"><h1 id="deathTitle">ВЫ ПОГИБЛИ</h1><p id="deathText">Подземелье оказалось сильнее.</p><button id="deathReturn">вы дед</button></div></div>
 <script type="module">
 import { Entity, EntityManager } from "./entities.js";
 import { EnemyAI } from "./enemy-ai.js";
@@ -88,6 +96,7 @@ const attackStick=document.getElementById('attackStick'),attackKnob=document.get
 const roomsLabel=document.getElementById('rooms');
 const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
 const interactButton=document.getElementById("interactButton");
+const deathOverlay=document.getElementById("deathOverlay");
 let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
 let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[];
 const entityManager=new EntityManager();
@@ -521,13 +530,16 @@ function drawLighting(){
 }
 function frame(t){
  dt=Math.min((t-last)/1000||0,.04);last=t;
- move(joy.x,joy.y);if(sceneMode==="dungeon"){revealMap();updateLoot();}
- playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);bowCooldown=Math.max(0,bowCooldown-dt);
- if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-dt);}
- if(sceneMode==="dungeon")updateArrows();
- attackAnimation=Math.max(0,attackAnimation-dt);
- player.updateTimers(dt);entityManager.updateTimers(dt);
- if(sceneMode==="dungeon"){enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();}updateCombatUI();updateInteractionUI();
+ if(!player.alive){deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;}
+ else{
+  move(joy.x,joy.y);if(sceneMode==="dungeon"){revealMap();updateLoot();}
+  playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);bowCooldown=Math.max(0,bowCooldown-dt);
+  if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-dt);}
+  if(sceneMode==="dungeon")updateArrows();
+  attackAnimation=Math.max(0,attackAnimation-dt);
+  player.updateTimers(dt);entityManager.updateTimers(dt);
+  if(sceneMode==="dungeon"){enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();}updateCombatUI();updateInteractionUI();
+ }
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
  ctx.clearRect(0,0,W,H);
  if(sceneMode==="camp"){
@@ -595,6 +607,7 @@ function setMapOpen(open){
  mapToggle.setAttribute('aria-expanded',String(open));
 }
 mapToggle.addEventListener('click',()=>setMapOpen(!mapOverlay.classList.contains('open')));const inventoryOverlay=document.getElementById("inventoryOverlay");document.getElementById("inventoryToggle").addEventListener("click",()=>inventoryOverlay.classList.add("open"));document.getElementById("inventoryClose").addEventListener("click",()=>inventoryOverlay.classList.remove("open"));inventoryOverlay.addEventListener("click",e=>{if(e.target===inventoryOverlay)inventoryOverlay.classList.remove("open")});
+document.getElementById("deathReturn").addEventListener("click",()=>{deathOverlay.classList.remove("open");inventoryOverlay.classList.remove("open");setMapOpen(false);joy={x:0,y:0};activePointer=null;aimPointer=null;generate();enterCamp();updateCombatUI();updateFloorUI();});
 document.getElementById('mapClose').addEventListener('click',()=>setMapOpen(false));
 mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)setMapOpen(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){setMapOpen(false);inventoryOverlay.classList.remove("open")}});
