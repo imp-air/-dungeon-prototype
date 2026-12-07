@@ -29,7 +29,8 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - `index.html` owns player/session runtime, rendering, controls, combat integration and main loop; dungeon layout construction is delegated to `game/dungeon-generator.js`.
 - `entities.js` contains reusable entity health/damage/lifecycle primitives and the entity collection.
 - `enemy-ai.js` contains the first enemy brain, isolated from rendering and health logic.
-- Dungeon generation: game/dungeon-generator.js is the first extracted Game Core module. It is DOM/Canvas-independent and returns the 48 x 48 logical grid, up to 14 randomly placed rooms, two-cell-wide corridors, start/exit locations and map bounds. The random source can be injected. Player reset, dungeon props and enemy spawning remain in index.html.
+- Dungeon generation: game/dungeon-generator.js is a DOM/Canvas-independent Game Core module. It returns the 48 x 48 logical grid, up to 14 randomly placed rooms, two-cell-wide corridors, start/exit locations and map bounds. The random source can be injected. Player reset, dungeon props and enemy spawning remain in index.html.
+- Collision: game/collision.js contains pure circle-vs-tile and circle-vs-obstacle checks. The browser runtime passes the active world and either camp obstacles or dungeon props; player/enemy movement integration remains in index.html.
 - Rendering: isometric tiles drawn in diagonal order; low wall faces are drawn on exposed edges. `TILE=32` sets the closer camera framing. The player's screen-space light radius is 263px to preserve approximately the same world-space coverage after zooming in. Camera zoom should eventually become a player-facing setting; see `SETTINGS_ROADMAP.md`.
 - Player: simple pixel-art character; camera follows the player. The player is an `Entity` with 100 health.
 - Entity system: shared `Entity` class supports health, damage, healing, death state and hit flash. `EntityManager` stores enemies and removes defeated entities.
@@ -46,7 +47,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - The page opens at the mode-selection menu; the game loop does not start until the player chooses Local Game.
 - Network mode currently displays disabled create/connect placeholders and does not open a socket.
 - Selecting Local Game creates a LocalHostSession from game/local-session.js, registers local-player as both host and player, then starts the existing game loop.
-- Dungeon layout generation now lives in the DOM-free `game/dungeon-generator.js` module. Player/world state, input, Canvas rendering, combat, enemy updates and the main loop still live in `index.html`. This is intentionally transitional: continue extracting shared simulation before adding a second network implementation.
+- Dungeon layout generation and collision decisions now live in DOM-free Game Core modules under `game/`. Player/world state, movement integration, input, Canvas rendering, combat, enemy updates and the main loop still live in `index.html`. This is intentionally transitional: continue extracting shared simulation before adding a second network implementation.
 - The current local session supports up to eight player slots as a target record, but only one local player is registered. This is not a multiplayer test yet.
 
 ## Code map
@@ -62,11 +63,12 @@ Search for these functions/constants in `index.html`:
 - `spawnEnemies()` — creates test enemies and attaches their separate AI controllers.
 - `performAttack()` / `drawAttackEffect()` — directional melee damage and visual sweep.
 - `moveEntity()` / `drawEnemy()` — enemy movement collision and rendering.
-- `solid()` and `move()` — collision and movement.
+- `solid()` — supplies the active scene's world and obstacles to `game/collision.js`.
+- `move()` / `moveEntity()` — player and enemy movement integration using the shared collision result.
 - `iso()` and `screenPoint()` — world-to-isometric and screen coordinate conversion.
 - `drawTile()` and `drawPlayer()` — scene rendering.
 - `LIGHT_SOURCES`, `getVisibilityPolygon()` and `drawLighting()` — light sources, wall occlusion and lighting.
-- `game/dungeon-generator.js`, `game/local-session.js`, `entities.js` and `enemy-ai.js` are loaded as native ES modules by `index.html`; preserve their relative paths.
+- `game/dungeon-generator.js`, `game/collision.js`, `game/local-session.js`, `entities.js` and `enemy-ai.js` are loaded as native ES modules by `index.html`; preserve their relative paths.
 - `frame()` — main animation loop and draw order.
 - `setJoy()` — mobile joystick conversion.
 
