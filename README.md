@@ -53,3 +53,12 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - First enemy prototype: patrol, player detection, chase, melee attack and health.
 - Basic directional melee combat uses a 60-degree cone, a 0.28-second visual animation and a separate 0.42-second active hit window. Hit checks run throughout the active window, with at most one hit per enemy per swing. Angular collision padding accounts for the enemy's body radius at the cone edges; the visual sector shows the 1.18-cell base reach. Successful hits cause a short collision-aware knockback. Player health and enemy health bars are implemented. More enemy types, ranged combat and loot remain planned.
 - Android APK packaging is a later milestone, after the browser version is stable.
+
+
+## Cooperative multiplayer direction
+
+The confirmed target is a shared party run for 5–8 players (maximum 8), with either a player-host or a separate dedicated host. The planned model is host-authoritative: clients send input intent, while the host owns movement validation, world state, AI, combat and loot.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the module boundaries, protocol draft, LAN/Android hosting constraints and migration sequence. The new `client/`, `game/`, `network/` and `server/` files are scaffolds only; multiplayer is not active and the existing single-player game remains in `index.html`.
+
+The first network milestone is two clients on a LAN, then load tests toward eight players. Initial targets (20–30 simulation ticks/sec and 15–20 snapshots/sec) are engineering goals to validate, not performance guarantees. Redmi 9A with 2 GB RAM is an experimental host candidate, not yet a supported platform.
