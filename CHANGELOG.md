@@ -1,3 +1,10 @@
+## 2026-12-08 — First Game Core extraction: dungeon generation
+
+- Added game/dungeon-generator.js, a DOM- and Canvas-independent module that creates the dungeon grid, rooms, two-cell corridors, gates, floor exit and map bounds.
+- Updated index.html to consume the returned layout while keeping player resets, props, enemy spawning and UI updates in the existing runtime.
+- Preserved the current generation rules and made the random source injectable for deterministic testing.
+- This is the first extracted Game Core slice, not yet a shared authoritative simulation; movement, combat, enemies and the main loop remain in index.html.
+
 ## 2026-12-08 — Start menu and local-host session bootstrap
 
 - Added a mode-selection screen with Local Game and Network Game.
