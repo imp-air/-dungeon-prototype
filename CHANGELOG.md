@@ -1,3 +1,10 @@
+## 2026-12-08 — Second Game Core extraction: collision rules
+
+- Added game/collision.js with pure circle-vs-tile and circle-vs-obstacle collision checks.
+- Updated index.html to select the current scene's obstacle list and delegate collision decisions to the shared module.
+- Kept player and enemy movement integration in the browser runtime; the extracted module only decides whether a world-space position is blocked.
+- Compared the new collision function against the previous implementation across 20,000 randomized cases with matching results.
+
 ## 2026-12-08 — First Game Core extraction: dungeon generation
 
 - Added game/dungeon-generator.js, a DOM- and Canvas-independent module that creates the dungeon grid, rooms, two-cell corridors, gates, floor exit and map bounds.
