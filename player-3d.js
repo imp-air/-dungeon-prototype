@@ -2,8 +2,8 @@
 // which is composited into the existing 2D game canvas so dungeon lighting
 // and all existing gameplay rendering continue to work.
 export async function createPlayer3D() {
-  const THREE = await import("https://esm.sh/three@0.170.0");
-  const { GLTFLoader } = await import("https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js");
+  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+  const { GLTFLoader } = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js");
 
   const canvas = document.createElement("canvas");
   const renderer = new THREE.WebGLRenderer({
