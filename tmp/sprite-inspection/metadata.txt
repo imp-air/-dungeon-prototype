@@ -1,0 +1,4 @@
+assets/newCharacterSprites/Attack_spritesheet [HighResolution].png PNG 7500x1000 7500x1000+0+0 8-bit sRGB 28.6195MiB 0.000u 0:00.000
+assets/newCharacterSprites/Idle_spritesheet [HighResolution].png PNG 7500x2000 7500x2000+0+0 8-bit sRGB 57.2389MiB 0.000u 0:00.000
+assets/newCharacterSprites/Walking_spritesheet [HighResolution].png PNG 7500x2000 7500x2000+0+0 8-bit sRGB 57.2389MiB 0.000u 0:00.000
+assets/newCharacterSprites/spritesheet [ 3750x2700 ].png PNG 3750x2500 3750x2500+0+0 8-bit sRGB 3.16166MiB 0.000u 0:00.000
