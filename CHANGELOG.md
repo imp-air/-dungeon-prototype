@@ -1,3 +1,11 @@
+## 2026-12-08 — Cooperative architecture foundation
+
+- Recorded the confirmed 5–8 player party direction, host-authoritative model, LAN/WebSocket approach and player-host/dedicated-host modes in `ARCHITECTURE.md`.
+- Added inactive client, game, network and server module scaffolds while leaving the live single-player entry point untouched.
+- Added a versioned protocol draft, a shared serializable state shape, snapshot buffering and server room/session lifecycle foundations.
+- Documented Android hosting constraints and Redmi 9A (2 GB RAM) as an experimental candidate requiring load tests.
+- No multiplayer runtime, listening server or new dependency is enabled by this scaffold.
+
 ## 2026-12-07 — Dungeon and camp scene transitions
 
 - Added a stone gate in the first dungeon room and a separate green camp clearing with a matching return gate.
