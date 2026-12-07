@@ -26,6 +26,17 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [x] Player and enemy health bars.
 - [x] Basic scene transition between the dungeon and a separate camp clearing, with gates and preserved dungeon state.
 
+## Local-host prototype
+
+- [x] Add a start menu with local and network mode selection.
+- [x] Create a local session on the same device and register the local player as host.
+- [x] Keep the current dungeon, camp, combat and controls as the first local-host gameplay test.
+- [ ] Extract the current world and gameplay loop from index.html into a shared Game Core used by local and network hosts.
+- [ ] Add session teardown/restart handling and visible session diagnostics.
+- [ ] Only after the shared core exists, attach a real host runtime and LAN transport.
+
+The current local host is a transitional session wrapper. It does not yet run a separate simulation process and does not provide network multiplayer.
+
 ## Planned work — recommended order
 
 ### 1. Stabilise the current gameplay loop
