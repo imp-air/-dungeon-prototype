@@ -36,9 +36,10 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 ## Project structure
 
-- `index.html` — page shell, world generation, movement, rendering, lighting, input and combat integration.
+- `index.html` — page shell, player/world runtime, movement, rendering, lighting, input and combat integration; consumes the extracted dungeon generator.
 - `entities.js` — shared entity health, damage, healing, life cycle and collection.
 - `game/local-session.js` — local host session lifecycle and local player registration.
+- `game/dungeon-generator.js` — pure procedural dungeon layout generation (grid, rooms, corridors, gates and map bounds).
 - `ARCHITECTURE.md` — confirmed co-op direction and staged migration boundaries.
 - `enemy-ai.js` — first enemy decision logic: patrol, detection, pursuit and attack.
 - `README.md` — project overview and how to run it.
