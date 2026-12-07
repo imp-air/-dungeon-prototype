@@ -41,6 +41,14 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - Current player light radius: 263 screen pixels (scaled with the current 32px tile size to preserve world-space coverage). Glow tint is stronger amber/orange.
 - `LIGHT_SOURCES` remains reserved for future torches or other scenery lights; environmental lights do not yet have wall occlusion.
 
+## Startup and local-host flow
+
+- The page opens at the mode-selection menu; the game loop does not start until the player chooses Local Game.
+- Network mode currently displays disabled create/connect placeholders and does not open a socket.
+- Selecting Local Game creates a LocalHostSession from game/local-session.js, registers local-player as both host and player, then starts the existing game loop.
+- The world simulation, input, Canvas rendering, combat and enemy AI still live in index.html. This is intentionally transitional: extract the shared Game Core before adding a second network simulation implementation.
+- The current local session supports up to eight player slots as a target record, but only one local player is registered. This is not a multiplayer test yet.
+
 ## Code map
 
 - `drawMinimap()` — renders the full dungeon layout and player marker in a separate canvas inside the centered map overlay. Open and close it with `mapToggle` / `mapClose`. The overlay is a direct child of `body`, outside `#hud`, with a high stacking order so it reliably covers the entire game. Keep HTML/JavaScript source line breaks as actual newlines; escaped `\\n` outside strings will break script parsing. `mapBounds` is recalculated by `generate()`.
