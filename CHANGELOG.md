@@ -1,3 +1,11 @@
+## 2026-12-08 — Third Game Core extraction: shared movement and automated tests
+
+- Added `game/movement.js` with collision-aware, sub-stepped axis movement; the player and enemies now use the same implementation.
+- Preserved the existing movement speeds, step thresholds, axis sliding and collision callback semantics.
+- Added `tests/game-core.test.mjs` covering deterministic generation, tile and obstacle collision, free movement, wall sliding and long-displacement subdivision.
+- Added `package.json` with `npm test` and a GitHub Actions workflow to run the Game Core tests on pushes to main and pull requests.
+- The browser runtime still owns input interpretation, player state, combat, enemy AI decisions and rendering. Visual behaviour still needs browser/device playtesting.
+
 ## 2026-12-08 — Second Game Core extraction: collision rules
 
 - Added game/collision.js with pure circle-vs-tile and circle-vs-obstacle collision checks.
