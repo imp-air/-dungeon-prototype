@@ -102,3 +102,37 @@ These are possible directions, not confirmed requirements:
 - After meaningful changes, update this roadmap, `PROJECT_GUIDE.md` and `CHANGELOG.md` as appropriate.
 - Treat a feature as complete only after its implementation is committed and the relevant behaviour has been tested. A GitHub commit alone does not prove that the published game works on the phone.
 - Keep confirmed requirements separate from optional ideas. The project owner makes the final call on scope and priorities.
+
+
+## 9. Cooperative multiplayer foundation (confirmed direction)
+
+The project owner has confirmed a party-based co-op target for **5–8 players**, with a maximum supported party size of 8. Hosting must work both as a player-host and as a separate dedicated device.
+
+- [x] Record the host-authoritative architecture and module boundaries in `ARCHITECTURE.md`.
+- [x] Add inactive module scaffolds for client, shared game, network and server responsibilities.
+- [ ] Keep the existing single-player game playable while the architecture is extracted incrementally.
+- [ ] Separate pure simulation from Canvas rendering, DOM, input and network transport.
+- [ ] Add a host-authoritative WebSocket session over LAN.
+- [ ] First prove two clients can join one session and observe the same player movement.
+- [ ] Expand tests to 5–8 players and shared enemy encounters.
+- [ ] Add shared camp-to-dungeon party flow and agree loot, death and reconnect rules before implementing them.
+- [ ] Add host shutdown/disconnect handling. Initial policy: session ends; host migration is deferred.
+- [ ] Add dedicated-host load tests at 20–30 simulation ticks/sec and 15–20 snapshots/sec.
+- [ ] Evaluate Redmi 9A (2 GB RAM) as an experimental host only after a measured PC prototype; monitor memory, CPU, temperature, tick stability and Wi-Fi latency.
+- [ ] Add LAN discovery after manual-IP connections work.
+- [ ] Evaluate Android embedded hosting separately from Android client packaging; browser pages cannot act as listening servers by themselves.
+
+### Multiplayer implementation order
+
+1. Extract game state and simulation interfaces without changing current gameplay.
+2. Extract client rendering, camera, lighting, HUD and input.
+3. Finalize protocol validation and a minimal WebSocket host.
+4. Connect two real clients; verify authoritative movement and reconnect/error handling.
+5. Add shared AI, combat and world interactions.
+6. Load-test up to eight players and 20–40 active enemies.
+7. Implement camp/party/run lifecycle, persistence and agreed loot/death rules.
+8. Package Android client; investigate foreground-service hosting on Android as a separate capability.
+
+### Scaffold status
+
+The new `client/`, `game/`, `network/` and `server/` modules are architectural placeholders or narrow foundations. They are **not wired into the live game**, and placeholder functions intentionally throw clear errors. Do not mark multiplayer as implemented until end-to-end tests pass.
