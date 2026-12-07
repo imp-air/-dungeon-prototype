@@ -13,14 +13,14 @@ This document records the intended multiplayer architecture and the current migr
 
 ## Runtime modes
 
-### Local mode — currently implemented as a first step
+### Local mode — transitional prototype
 
 1. The start menu creates a LocalHostSession in game/local-session.js.
 2. The session registers the local user as local-player, who is also the host.
 3. The current game loop generates and runs the world on the same device.
 4. The existing Canvas, touch controls, combat, camp and enemy AI remain active.
 
-**Important boundary:** the session registry is now separate, but the actual gameplay simulation still lives in index.html. This is a transitional local-host prototype, not yet the extracted shared Game Core.
+**Current extraction:** game/dungeon-generator.js is the first DOM-free Game Core module. It builds the dungeon grid, rooms, corridors, gates, exit and map bounds, returning plain data to the existing game loop. index.html still owns player state, combat, enemy updates and the frame loop; the shared simulation is not complete.
 
 ### Network mode — planned, not implemented
 
@@ -40,14 +40,15 @@ The exact module split will be introduced incrementally. Do not duplicate the cu
 
 ## Migration order
 
-1. Keep the existing game playable behind the local-mode menu. **Current step.**
-2. Extract world state and simulation from index.html while preserving gameplay.
-3. Move rendering and input into client modules.
-4. Implement a real host runtime and WebSocket transport.
-5. Connect two clients over LAN and verify authoritative movement.
-6. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
-7. Load-test up to eight players and assess dedicated-host hardware.
-8. Package the Android client; evaluate Android hosting separately.
+1. Keep the existing game playable behind the local-mode menu. **Done.**
+2. Extract pure dungeon layout generation into game/dungeon-generator.js. **Done; first Game Core slice.**
+3. Extract serializable world/player state and simulation from index.html while preserving gameplay.
+4. Move rendering and input into client modules.
+5. Implement a real host runtime and WebSocket transport.
+6. Connect two clients over LAN and verify authoritative movement.
+7. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
+8. Load-test up to eight players and assess dedicated-host hardware.
+9. Package the Android client; evaluate Android hosting separately.
 
 ## Performance targets to measure
 
