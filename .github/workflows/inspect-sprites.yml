@@ -1,0 +1,27 @@
+name: Inspect character sprite sheets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build compact sprite previews and metadata
+        run: |
+          mkdir -p tmp/sprite-inspection
+          for f in assets/newCharacterSprites/*.png; do
+            identify "$f" >> tmp/sprite-inspection/metadata.txt
+            base=$(basename "$f" .png)
+            convert "$f" -background '#777777' -alpha remove -alpha off -resize 1200x900\> -strip -quality 82 "tmp/sprite-inspection/${base}.jpg"
+          done
+      - name: Commit inspection previews
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp/sprite-inspection
+          git commit -m "Add temporary sprite inspection previews" || exit 0
+          git push origin HEAD:main
