@@ -1,0 +1,45 @@
+name: Extract new 8-direction character sprites
+
+on:
+  push:
+    paths:
+      - "спрайты.zip"
+      - ".github/workflows/unpack-character-sprites.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract sprite pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="спрайты.zip"
+          target="assets/newCharacterSprites"
+          test -f "$archive"
+          mkdir -p "$target"
+          unzip -oq "$archive" -d "$target"
+          echo "=== Extracted files ==="
+          find "$target" -type f | sort
+          echo "=== Image dimensions ==="
+          find "$target" -type f \( -iname '*.png' -o -iname '*.webp' \) -print0 | while IFS= read -r -d '' file; do
+            identify -format '%wx%h %m %f\n' "$file" 2>/dev/null || true
+          done
+      - name: Commit extracted sprites
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/newCharacterSprites
+          if git diff --cached --quiet; then
+            echo "No extracted sprite changes."
+            exit 0
+          fi
+          git commit -m "Extract new eight-direction character sprites"
+          git push
