@@ -91,3 +91,46 @@ Search for these functions/constants in `index.html`:
 - One enemy type and basic melee combat are implemented as a prototype. Enemy variety, ranged combat, loot, inventory, death animations and balance remain future work.
 - Browser gameplay should be stabilized before APK packaging.
 - APK route planned: Capacitor plus a cloud build workflow if feasible, without requiring a local PC. Signing credentials must remain private and must never be pasted into chat or committed.
+
+
+## Cooperative architecture (planned; not yet active)
+
+See `ARCHITECTURE.md` for the full design contract and `DEVELOPMENT_ROADMAP.md` for milestones.
+
+Confirmed target:
+- Party of 5–8 players, maximum 8.
+- Shared camp and shared dungeon run.
+- Host-authoritative simulation over WebSocket/LAN.
+- Both player-host and separate dedicated-host modes.
+- Initial host disconnect ends the session; host migration is deferred.
+- Manual IP connection first; LAN discovery later.
+- Android client packaging later; Android dedicated hosting requires a native process/service or wrapper and is a separate milestone.
+
+### Target module map
+
+- `client/` — rendering, input, camera, lighting, HUD and browser WebSocket client.
+- `game/` — serializable game state and pure world/simulation/combat logic.
+- `network/` — versioned message protocol and snapshot interpolation.
+- `server/` — room/session lifecycle, host runtime and WebSocket transport adapter.
+- Root `entities.js` and `enemy-ai.js` remain the current implementations; `game/entities.js` and `game/enemy-ai.js` are compatibility re-exports until migration.
+
+Important constraints:
+- `index.html` remains the live single-player entry point for now. Do not import placeholder modules into it.
+- Server modules use Node's `.mjs` format and must never be imported by the browser client.
+- No server dependency or listening socket is added by the scaffold.
+- Host owns authoritative positions, collisions, AI, combat and loot. Client input is untrusted and must be validated.
+- Initial engineering targets are 20–30 simulation ticks/sec and 15–20 snapshots/sec; these are targets to measure, not guarantees.
+- Redmi 9A with 2 GB RAM is only an experimental dedicated-host candidate. Do not promise eight-player stability before load testing.
+- Reconnection, player death/revival, loot ownership and persistence are open design decisions.
+
+### Scaffold implementation status
+
+The new files under `client/`, `game/`, `network/` and `server/` establish boundaries only. Modules that are not ready throw explicit “not implemented” errors rather than silently returning fake results. The browser game has not yet been refactored to use them.
+
+### Safe migration sequence
+
+1. Extract pure state and simulation while preserving the existing single-player loop.
+2. Extract client rendering/input systems in small increments.
+3. Add a minimal host and WebSocket transport.
+4. Verify two clients before scaling to eight.
+5. Add shared enemies/combat, then party progression and Android packaging.
