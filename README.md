@@ -8,6 +8,13 @@ GitHub Pages: https://imp-air.github.io/-dungeon-prototype/
 
 Open on a phone in landscape orientation. The browser version asks you to rotate the phone; it does not force orientation itself.
 
+## Startup modes
+
+- The start menu offers local and network modes.
+- Local mode creates a same-device host session and registers the local player as host (1/8).
+- The existing game world, combat, enemy AI and rendering still run in the current browser game loop; extracting the shared simulation core is the next step.
+- Network create/join actions are visible as planned options but remain disabled until a real LAN host exists.
+
 ## Current features
 
 - Procedurally generated dungeon with 14 rooms and connecting corridors.
@@ -31,6 +38,8 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 - `index.html` — page shell, world generation, movement, rendering, lighting, input and combat integration.
 - `entities.js` — shared entity health, damage, healing, life cycle and collection.
+- `game/local-session.js` — local host session lifecycle and local player registration.
+- `ARCHITECTURE.md` — confirmed co-op direction and staged migration boundaries.
 - `enemy-ai.js` — first enemy decision logic: patrol, detection, pursuit and attack.
 - `README.md` — project overview and how to run it.
 - `PROJECT_GUIDE.md` — recovery notes, architecture and safe editing workflow.
