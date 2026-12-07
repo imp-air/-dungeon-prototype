@@ -320,7 +320,8 @@ function drawEnemy(enemy,brain){
 function drawAttackEffect(){
  if(attackAnimation<=0)return;
  const p=screenPoint(player.x,player.y);
- const angle=Math.atan2(facing.y,facing.x);
+ // Use the direction captured from the attack joystick, not movement facing.
+ const angle=Math.atan2(attackFacing.y,attackFacing.x);
  // Draw in world space, using the dungeon's isometric transform.
  // The visible edge shows actual attack reach; target body radius is
  // handled separately by collision detection and is not added here.
@@ -649,7 +650,14 @@ stick.addEventListener('pointerup',release);stick.addEventListener('pointercance
 document.getElementById('new').addEventListener('click',generate);
 
 document.getElementById("weaponButton").addEventListener("pointerdown",e=>{e.preventDefault();switchWeapon()});
-document.getElementById("visualToggle").addEventListener("click",()=>{if(!hero3d||!hero3d.ready)return;playerVisualMode=playerVisualMode==="3d"?"2d":"3d";document.getElementById("visualToggle").textContent=playerVisualMode==="3d"?"3D: ВКЛ":"2D: ВКЛ";});
+document.getElementById("visualToggle").addEventListener("click",()=>{
+ if(!hero3d||!hero3d.ready){
+  showRuntimeError("3D-модель пока недоступна",document.getElementById("visualToggle").title||"Загрузка модели не завершилась. Проверьте подключение к CDN и файл FX_Knight.glb.");
+  return;
+ }
+ playerVisualMode=playerVisualMode==="3d"?"2d":"3d";
+ document.getElementById("visualToggle").textContent=playerVisualMode==="3d"?"3D: ВКЛ":"2D: ВКЛ";
+});
 interactButton.addEventListener("click",interact);
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
@@ -672,8 +680,9 @@ visualButton.textContent="ЗАГРУЗКА 3D…";
 createPlayer3D().then(renderer=>{
  hero3d=renderer;hero3d.resize(W,H,dpr);playerVisualMode="3d";visualButton.textContent="3D: ВКЛ";
 }).catch(error=>{
- playerVisualMode="2d";visualButton.textContent="2D: ВКЛ";visualButton.title="Не удалось загрузить 3D-модель: "+String(error);
+ playerVisualMode="2d";visualButton.textContent="3D: ОШИБКА";visualButton.title="Не удалось загрузить 3D-модель: "+String(error);
  console.error("PSX 3D model loading failed",error);
+ showRuntimeError("Не удалось загрузить 3D-модель",String(error?.stack||error));
 });
 generate();requestAnimationFrame(frame);
 })();
