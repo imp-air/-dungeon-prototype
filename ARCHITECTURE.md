@@ -43,13 +43,18 @@ The exact module split will be introduced incrementally. Do not duplicate the cu
 1. Keep the existing game playable behind the local-mode menu. **Done.**
 2. Extract pure dungeon layout generation into game/dungeon-generator.js. **Done.**
 3. Extract pure world collision rules into game/collision.js. **Done.**
-4. Extract serializable world/player state and simulation from index.html while preserving gameplay.
-5. Move rendering and input into client modules.
-6. Implement a real host runtime and WebSocket transport.
-7. Connect two clients over LAN and verify authoritative movement.
-8. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
-9. Load-test up to eight players and assess dedicated-host hardware.
-10. Package the Android client; evaluate Android hosting separately.
+4. Extract collision-aware movement into game/movement.js. **Done.**
+5. Extract serializable world/player state and simulation from index.html while preserving gameplay.
+6. Move rendering and input into client modules.
+7. Implement a real host runtime and WebSocket transport.
+8. Connect two clients over LAN and verify authoritative movement.
+9. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
+10. Load-test up to eight players and assess dedicated-host hardware.
+11. Package the Android client; evaluate Android hosting separately.
+
+## Automated checks
+
+The DOM-free Game Core modules have Node tests under `tests/`. Run them with `npm test`; GitHub Actions runs the same command for pushes to `main` and pull requests.
 
 ## Performance targets to measure
 
