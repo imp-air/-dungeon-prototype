@@ -173,6 +173,7 @@ function enterCamp(){
  if(sceneMode!=="dungeon")return;
  dungeonState={world,rooms,mapBounds,playerX:player.x,playerY:player.y,dungeonProps,explored};
  sceneMode="camp";
+ captureGameEvent("game_scene_entered",{scene:"camp",floor:floorLevel});
  world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
  player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
@@ -182,12 +183,12 @@ function enterCamp(){
 function returnToDungeon(){
  if(sceneMode!=="camp"||!dungeonState)return;
  world=dungeonState.world;rooms=dungeonState.rooms;mapBounds=dungeonState.mapBounds;dungeonProps=dungeonState.dungeonProps;explored=dungeonState.explored;
- player.x=dungeonState.playerX;player.y=dungeonState.playerY;dungeonState=null;sceneMode="dungeon";
+ player.x=dungeonState.playerX;player.y=dungeonState.playerY;dungeonState=null;sceneMode="dungeon";captureGameEvent("game_scene_entered",{scene:"dungeon",floor:floorLevel});
  joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
 }
-function interact(){if(sceneMode==="dungeon"){if(Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4){floorLevel++;generate(true);return;}if(Math.hypot(player.x-dungeonGate.x,player.y-dungeonGate.y)<=1.35){enterCamp();return;}}else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();}
+function interact(){if(sceneMode==="dungeon"){if(Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4){floorLevel++;captureGameEvent("game_floor_entered",{floor:floorLevel});generate(true);return;}if(Math.hypot(player.x-dungeonGate.x,player.y-dungeonGate.y)<=1.35){enterCamp();return;}}else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();}
 function updateInteractionUI(){
  const gate=sceneMode==="dungeon"?dungeonGate:campGate;const nearExit=sceneMode==="dungeon"&&Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4;const nearby=nearExit||Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;interactButton.classList.toggle("visible",nearby);interactButton.textContent=sceneMode==="dungeon"?(nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ"):"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
@@ -595,7 +596,7 @@ function showRuntimeError(message,details=""){
  }
  panel.textContent="ОШИБКА ИГРЫ\nВерсия: "+GAME_VERSION+"\nСборка: "+BUILD_ID+" ("+BUILD_CHANNEL+")\n"+message+"\n"+details+"\nЭтаж: "+floorLevel+" | Сущности: "+entityManager.entities.length+" | Добыча: "+lootDrops.length+"\nИгрок: "+player.x.toFixed(2)+", "+player.y.toFixed(2)+" | Сцена: "+sceneMode;
 }
-window.addEventListener("error",e=>showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||"")));
+window.addEventListener("error",e=>{const error=e.error||new Error(e.message||"Неизвестная ошибка");captureGameError(error,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||""));});
 window.addEventListener("unhandledrejection",e=>{captureGameError(e.reason,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||""));});
 function updateSimulationStep(stepDelta){
  dt=stepDelta;
@@ -726,6 +727,7 @@ document.getElementById("localModeButton").addEventListener("click",()=>{
   last=null;
   requestAnimationFrame(frame);
  }catch(error){
+  captureGameError(error,{game_version:GAME_VERSION,build_id:BUILD_ID,phase:"local_session_start"});
   console.error("Не удалось запустить локальную сессию",error);
   mainMenu.querySelector(".menuNote").textContent="Ошибка запуска локальной сессии: "+error.message;
  }
