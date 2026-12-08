@@ -38,10 +38,21 @@ test("headless runtime resolves melee damage and deterministic enemy death loot"
   assert.equal(runtime.lootDrops[0].type, "coin");
 });
 
+test("enemy damage is withheld until enemy and player hitboxes touch", () => {
+  const runtime = makeRuntime();
+  const enemy = runtime.entities.entities[0];
+  enemy.x = runtime.player.x + 0.7;
+  runtime.step(1 / 30);
+  assert.equal(runtime.player.health, 100, "separated hitboxes must not cause damage");
+  enemy.x = runtime.player.x + enemy.radius + runtime.player.radius;
+  runtime.step(1 / 30);
+  assert.equal(runtime.player.health, 91, "touching hitboxes should cause one hit");
+});
+
 test("headless runtime resolves enemy attacks and player death once", () => {
   let deaths = 0;
   const player = new Entity({ id: "p1", x: 3, y: 3, maxHealth: 9, radius: 0.24, faction: "player", kind: "player" });
-  const enemy = new Entity({ id: "e1", x: 3.7, y: 3, maxHealth: 40, radius: 0.22, faction: "enemy", kind: "enemy" });
+  const enemy = new Entity({ id: "e1", x: 3.46, y: 3, maxHealth: 40, radius: 0.22, faction: "enemy", kind: "enemy" });
   const runtime = makeRuntime({ player, enemies: [enemy], onPlayerDeath: () => deaths++ });
   runtime.step(1 / 30);
   assert.equal(runtime.player.alive, false);

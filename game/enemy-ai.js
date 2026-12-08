@@ -3,7 +3,7 @@ export class EnemyAI {
   constructor(entity,{patrolPoints=[],move,onAttack,detectRange=5.2,attackRange=0.88,attackCooldown=1.15}={}) {
     this.entity=entity; this.patrolPoints=patrolPoints; this.move=move||(()=>{});
     this.onAttack=onAttack||(()=>{}); this.detectRange=detectRange;
-    this.attackRange=attackRange; this.attackCooldown=attackCooldown;
+    this.attackCooldown=attackCooldown;
     this.cooldown=0; this.patrolIndex=0; this.state="patrol";
   }
   update(dt,player) {
@@ -11,7 +11,8 @@ export class EnemyAI {
     if (!e.alive || !player?.alive) return;
     this.cooldown=Math.max(0,this.cooldown-dt);
     const dx=player.x-e.x,dy=player.y-e.y,distance=Math.hypot(dx,dy);
-    if (distance<=this.attackRange) {
+    const contactDistance=(e.radius||0)+(player.radius||0);
+    if (distance<=contactDistance) {
       this.state="attack";
       if (this.cooldown===0) { this.onAttack(e,player); this.cooldown=this.attackCooldown; }
       return;

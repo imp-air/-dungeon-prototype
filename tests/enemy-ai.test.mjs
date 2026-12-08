@@ -3,18 +3,22 @@ import assert from "node:assert/strict";
 import { EnemyAI } from "../game/enemy-ai.js";
 
 function makeEnemy(overrides = {}) {
-  return { x: 0, y: 0, alive: true, ...overrides };
+  return { x: 0, y: 0, radius: 0.22, alive: true, ...overrides };
 }
 
 test("enemy attacks immediately in range and respects its cooldown", () => {
   const enemy = makeEnemy();
   const attacks = [];
   const brain = new EnemyAI(enemy, { onAttack: (...args) => attacks.push(args) });
-  const player = { x: 0.5, y: 0, alive: true };
+  const player = { x: 0.47, y: 0, radius: 0.24, alive: true };
   brain.update(1 / 30, player);
-  brain.update(0.5, player);
-  assert.equal(attacks.length, 1);
+  assert.equal(attacks.length, 0, "enemy must not attack while hitboxes are separated");
+  player.x = 0.46;
+  brain.update(1 / 30, player);
+  assert.equal(attacks.length, 1, "touching hitboxes should allow an attack");
   assert.equal(brain.state, "attack");
+  brain.update(0.5, player);
+  assert.equal(attacks.length, 1, "attack cooldown should prevent repeated hits");
   brain.update(0.7, player);
   assert.equal(attacks.length, 2);
 });
