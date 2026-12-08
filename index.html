@@ -615,6 +615,7 @@ window.addEventListener("error",e=>{const error=e.error||new Error(e.message||"�
 window.addEventListener("unhandledrejection",e=>{captureGameError(e.reason,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||""));});
 const updateSimulationStep=(stepDelta)=>{
  if(!gameRuntime)return;
+ previousRenderPositions.clear();
  previousRenderPositions.set(player,{x:player.x,y:player.y});
  for(const entity of entityManager.entities)previousRenderPositions.set(entity,{x:entity.x,y:entity.y});
  gameRuntime.setInput({x:joy.x,y:joy.y,attack:pendingAttack,weapon:weaponMode});
