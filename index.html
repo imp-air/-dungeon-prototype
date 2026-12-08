@@ -62,6 +62,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .menuEyebrow{margin:0 0 10px;color:#c69b62;font-size:10px;letter-spacing:.28em}
 .menuTitle{margin:0;color:#e8e3d8;font-size:clamp(25px,6vw,36px);letter-spacing:.12em;text-shadow:0 3px 18px #000}
 .menuSubtitle{margin:12px 0 26px;color:#aab1c5;font-size:13px;line-height:1.55}
+.buildVersion{margin:-16px 0 18px;color:#7f8aa2;font:10px/1.4 ui-monospace,monospace;letter-spacing:.04em}
 .menuChoices{display:grid;gap:10px}
 .menuButton{width:100%;min-height:48px;padding:12px 16px;border:1px solid #66718a;border-radius:9px;background:linear-gradient(180deg,#30394d,#202738);color:#f0eee8;font:600 14px system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}
 .menuButton.primary{border-color:#b38a58;background:linear-gradient(180deg,#705337,#493522);color:#fff1d7}
@@ -82,6 +83,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
   <p class="menuEyebrow">ПРОТОТИП · CO-OP FOUNDATION</p>
   <h1 class="menuTitle">DUNGEON<br>PROTOTYPE</h1>
   <p class="menuSubtitle">Выберите способ запуска игровой сессии.</p>
+  <p id="buildVersion" class="buildVersion">Загрузка сведений о сборке…</p>
   <section id="mainMenu" class="menuSection">
    <div class="menuChoices">
     <button id="localModeButton" class="menuButton primary">Локальная игра</button>
@@ -130,6 +132,7 @@ import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
 import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
+import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -588,7 +591,7 @@ function showRuntimeError(message,details=""){
   panel.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:10000;max-height:42vh;overflow:auto;margin:0;padding:12px;background:rgba(35,0,8,.96);color:#fff;font:12px/1.45 monospace;white-space:pre-wrap;border:1px solid #ff6578;border-radius:8px;pointer-events:auto";
   document.body.appendChild(panel);
  }
- panel.textContent="ОШИБКА ИГРЫ\n"+message+"\n"+details+"\nЭтаж: "+floorLevel+" | Сущности: "+entityManager.entities.length+" | Добыча: "+lootDrops.length+"\nИгрок: "+player.x.toFixed(2)+", "+player.y.toFixed(2)+" | Сцена: "+sceneMode;
+ panel.textContent="ОШИБКА ИГРЫ\nВерсия: "+GAME_VERSION+"\nСборка: "+BUILD_ID+" ("+BUILD_CHANNEL+")\n"+message+"\n"+details+"\nЭтаж: "+floorLevel+" | Сущности: "+entityManager.entities.length+" | Добыча: "+lootDrops.length+"\nИгрок: "+player.x.toFixed(2)+", "+player.y.toFixed(2)+" | Сцена: "+sceneMode;
 }
 window.addEventListener("error",e=>showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||"")));
 window.addEventListener("unhandledrejection",e=>showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||"")));
@@ -695,6 +698,7 @@ mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)setMapOpen(fals
 addEventListener('keydown',e=>{if(e.key==='Escape'){setMapOpen(false);inventoryOverlay.classList.remove("open")}});
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1});
 addEventListener('keyup',e=>{if(['ArrowUp','ArrowDown','w','s'].includes(e.key))joy.y=0;if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))joy.x=0});
+document.getElementById("buildVersion").textContent=getBuildLabel();
 const modeMenu=document.getElementById("modeMenu");
 const mainMenu=document.getElementById("mainMenu");
 const networkMenu=document.getElementById("networkMenu");
