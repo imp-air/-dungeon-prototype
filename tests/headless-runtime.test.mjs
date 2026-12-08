@@ -109,3 +109,11 @@ test("scene transitions discard projectiles and buffered attacks from the previo
   runtime.step(1 / 30);
   assert.equal(runtime.projectiles.length, 0);
 });
+
+test("enemy defeat awards experience and each level grants one attribute point",()=>{
+ const r=makeRuntime();const enemy=r.entities.entities[0];r.damageEnemy(enemy,enemy.health);
+ assert.equal(r.rpg.experience,25);r.rpg.experience=90;
+ const next=new Entity({id:"e2",x:4,y:3,maxHealth:20,faction:"enemy",kind:"enemy"});r.entities.add(next);r.damageEnemy(next,next.health);
+ assert.equal(r.rpg.level,2);assert.equal(r.rpg.unspentAttributePoints,1);
+ assert.equal(r.spendAttributePoint("strength"),true);assert.equal(r.rpg.strength,1);
+});
