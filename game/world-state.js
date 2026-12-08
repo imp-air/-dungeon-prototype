@@ -141,6 +141,7 @@ function copyLoot(item) {
     x: finite(item.x, "loot.x"),
     y: finite(item.y, "loot.y"),
     type: item.type,
+    ...(item.itemId ? { itemId: item.itemId } : {}),
   };
 }
 
@@ -202,7 +203,8 @@ function validateObstacle(item) {
 
 function validateLoot(item) {
   validatePoint(item, "loot");
-  if (!["coin", "heart"].includes(item.type)) throw new TypeError("Loot type is unsupported");
+  if (!["coin", "heart", "monster_essence"].includes(item.type)) throw new TypeError("Loot type is unsupported");
+  if (item.type === "monster_essence" && item.itemId !== "monster_essence") throw new TypeError("Monster essence loot requires its item id");
 }
 
 function validateEnemy(enemy) {
