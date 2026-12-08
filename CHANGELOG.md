@@ -1,3 +1,12 @@
+## 2026-12-08 — RPG progression foundation
+
+- Added a versioned RPG state with experience, increasing level thresholds, one attribute point per level, strength, agility and inventory stacks.
+- Enemy defeats award 25 XP; strength adds 3 melee damage per point, while agility adds 5% movement speed per point. Bow damage is unaffected.
+- Added a 50% independent monster-essence drop chance, pickup handling and inventory count.
+- Added an inventory characteristics view with level progress and attribute allocation controls.
+- Replaced the animated character sprite with a temporary canvas placeholder matching the inventory portrait; weapon visuals remain omitted.
+- Added automated coverage for RPG progression, derived stats and inventory item drops. Mobile visual testing remains outstanding.
+
 ## 2026-12-08 — Browser runtime integration and scene-transition hardening
 
 - Connected the browser client directly to `game/headless-runtime.js`: the client sends movement/attack intent and renders the runtime-owned player, enemies, projectiles and loot.
