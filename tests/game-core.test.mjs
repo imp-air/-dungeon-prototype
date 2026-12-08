@@ -83,9 +83,10 @@ test("player state serializes only versioned plain gameplay fields", () => {
   const state = serializePlayerState(entity, { id: "local-player" });
 
   assert.deepEqual(state, {
-    schemaVersion: 1, id: "local-player", x: 2.5, y: 3.5,
+    schemaVersion: 2, id: "local-player", x: 2.5, y: 3.5,
     health: 75, maxHealth: 100, radius: 0.24,
     alive: true, faction: "player", kind: "player",
+    rpg: { schemaVersion: 1, level: 1, experience: 0, experienceToNextLevel: 100, unspentAttributePoints: 0, strength: 0, agility: 0, inventory: [] },
   });
   assert.equal(validatePlayerState(state), true);
   assert.equal("hitFlash" in state, false);
@@ -104,9 +105,10 @@ test("player state rejects unsupported versions and invalid values", () => {
 
 test("player state can be applied to a runtime entity", () => {
   const state = {
-    schemaVersion: 1, id: "local-player", x: 4, y: 5,
+    schemaVersion: 2, id: "local-player", x: 4, y: 5,
     health: 60, maxHealth: 100, radius: 0.24,
     alive: true, faction: "player", kind: "player",
+    rpg: { schemaVersion: 1, level: 1, experience: 0, experienceToNextLevel: 100, unspentAttributePoints: 0, strength: 0, agility: 0, inventory: [] },
   };
   const entity = { x: 0, y: 0, health: 100, maxHealth: 100, radius: 0.2, alive: true };
   applyPlayerState(entity, state);
@@ -128,6 +130,7 @@ test("local session retains a detached serializable player snapshot", () => {
   const snapshot = session.getSnapshot();
   assert.equal(snapshot.schemaVersion, 1);
   assert.equal(snapshot.players[0].state.x, 2);
+  assert.equal(snapshot.players[0].state.rpg.level, 1);
   assert.equal(session.getPlayerState("local-player").health, 90);
 });
 
