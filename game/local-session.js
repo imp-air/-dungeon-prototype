@@ -56,6 +56,7 @@ export class LocalHostSession {
       alive: state.alive,
       faction: state.faction,
       kind: state.kind,
+      rpg: state.rpg ? JSON.parse(JSON.stringify(state.rpg)) : null,
     };
     return this.getPlayerState(playerId);
   }
