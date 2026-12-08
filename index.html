@@ -125,6 +125,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
 <script type="module">
 import { Entity, EntityManager } from "./entities.js";
 import { createSeededRandom } from "./game/random.js";
+import { applyDamage, applyHealing } from "./game/damage.js";
 import { EnemyAI } from "./game/enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
@@ -274,18 +275,18 @@ function spawnEnemies(){
   enemyBrains.push(new EnemyAI(enemy,{
    patrolPoints:spawn.patrolPoints,
    move:(entity,dx,dy,delta,speed)=>moveEntity(entity,dx,dy,delta,speed),
-   onAttack:()=>{if(playerInvulnerability<=0&&player.alive){player.takeDamage(9);playerInvulnerability=.72;}}
+   onAttack:()=>{if(playerInvulnerability<=0&&player.alive){applyDamage(player,9);playerInvulnerability=.72;}}
   }));
  }
 }
 function dropLoot(e){lootDrops.push(...createEnemyLootDrops(e,gameRandom));}
-function damageEnemy(e,n){if(!e.alive)return;const alive=e.alive;e.takeDamage(n);if(alive&&!e.alive)dropLoot(e);}
+function damageEnemy(e,n){applyDamage(e,n,{onDeath:dropLoot});}
 function updateLoot(){
  lootDrops=collectNearbyLoot({
   player,
   lootDrops,
   onCoin:()=>coins++,
-  onHeal:amount=>{player.health=Math.min(player.maxHealth,player.health+amount);},
+  onHeal:amount=>{applyHealing(player,amount);},
   onChange:updateFloorUI
  });
 }

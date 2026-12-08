@@ -1,3 +1,10 @@
+## 2026-12-08 — Shared damage and healing rules
+
+- Added a DOM-free damage module for applying damage, detecting the exact alive-to-dead transition and invoking death effects once.
+- Moved enemy damage/death-drop dispatch, enemy attack damage and healing pickup application from the browser adapter into shared core rules.
+- Kept invulnerability timing, loot presentation and health UI in the runtime adapter; no combat values or healing amounts changed.
+- Added automated tests for overkill clamping, one-time death callbacks, healing limits and invalid inputs.
+
 ## 2026-12-08 — Seeded host random source
 
 - Added a small deterministic PRNG with serializable internal state and stable string-to-seed hashing.
