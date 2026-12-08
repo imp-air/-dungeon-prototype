@@ -12,7 +12,7 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 - The start menu offers local and network modes.
 - Local mode creates a same-device host session and registers the local player as host (1/8).
-- The existing game world, combat, enemy AI and rendering still run in the current browser game loop; extracting the shared simulation core is the next step.
+- The browser runtime publishes versioned player and world snapshots into the local session. Gameplay decisions and rendering still run in the existing browser loop; extracting the shared simulation core is the next step.
 - Network create/join actions are visible as planned options but remain disabled until a real LAN host exists.
 
 ## Current features
@@ -38,11 +38,13 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 - `index.html` — page shell, player/world runtime, movement integration, rendering, lighting, input and combat integration; consumes the extracted dungeon generator and collision rules.
 - `entities.js` — shared entity health, damage, healing, life cycle and collection.
-- `game/local-session.js` — local host session lifecycle and local player registration.
+- `game/local-session.js` — local host session lifecycle, player registration and detached player/world snapshots.
+- `game/player-state.js` — versioned player-state serialization and validation.
+- `game/world-state.js` — versioned world snapshots: map grid, rooms, props, loot, enemies, AI state and the suspended dungeon while in camp.
 - `game/dungeon-generator.js` — pure procedural dungeon layout generation (grid, rooms, corridors, gates and map bounds).
 - `game/collision.js` — pure world collision checks for circular entities against tiles and scene obstacles.
 - `game/movement.js` — collision-aware world movement shared by player and enemy simulation.
-- `tests/game-core.test.mjs` — automated Node tests for generation, collision and movement.
+- `tests/game-core.test.mjs` — automated Node tests for generation, collision, movement, player state, world snapshots and session snapshots.
 - `package.json` — Node.js test command (`npm test`).
 - `ARCHITECTURE.md` — confirmed co-op direction and staged migration boundaries.
 - `enemy-ai.js` — first enemy decision logic: patrol, detection, pursuit and attack.
