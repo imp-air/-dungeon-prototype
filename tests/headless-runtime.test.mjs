@@ -60,17 +60,50 @@ test("headless runtime resolves enemy attacks and player death once", () => {
   assert.equal(deaths, 1);
 });
 
-test("headless runtime collects coins and heals without UI", () => {
+test("currency and monster essence stay on the ground until explicit interaction", () => {
   const runtime = makeRuntime();
-  runtime.player.health = 50;
   runtime.lootDrops = [
     { x: runtime.player.x, y: runtime.player.y, type: "coin" },
-    { x: runtime.player.x, y: runtime.player.y, type: "heart" },
+    { x: runtime.player.x, y: runtime.player.y, type: "monster_essence", itemId: "monster_essence" },
   ];
   runtime.step(1 / 30);
+  assert.equal(runtime.coins, 0);
+  assert.equal(runtime.rpg.inventory.length, 0);
+  assert.equal(runtime.lootDrops.length, 2);
+  assert.equal(runtime.interactLoot().collected, true);
   assert.equal(runtime.coins, 1);
-  assert.equal(runtime.player.health, 59);
+  assert.equal(runtime.rpg.inventory[0].id, "gold_bag");
+  assert.equal(runtime.interactLoot().collected, true);
+  assert.deepEqual(runtime.rpg.inventory.map(item => item.id), ["gold_bag", "monster_essence"]);
   assert.equal(runtime.lootDrops.length, 0);
+});
+
+test("gold is stored in bags of at most 100 coins and uses inventory slots", () => {
+  const runtime = makeRuntime();
+  runtime.setGoldAmount(250);
+  assert.deepEqual(runtime.rpg.inventory.filter(item => item.id === "gold_bag").map(item => item.amount), [100, 100, 50]);
+  assert.equal(runtime.coins, 250);
+  runtime.addGold(75);
+  assert.deepEqual(runtime.rpg.inventory.filter(item => item.id === "gold_bag").map(item => item.amount), [100, 100, 100, 25]);
+  assert.equal(runtime.coins, 325);
+});
+
+test("inventory items can be dropped back into the world", () => {
+  const runtime = makeRuntime();
+  runtime.addInventoryItem("monster_essence");
+  assert.equal(runtime.dropInventoryItem(0), true);
+  assert.equal(runtime.rpg.inventory.length, 0);
+  assert.equal(runtime.lootDrops.at(-1).type, "monster_essence");
+  assert.equal(runtime.getNearbyLoot().type, "monster_essence");
+});
+
+test("full inventory leaves currency and essence on the ground", () => {
+  const runtime = makeRuntime();
+  runtime.rpg.inventory = Array.from({ length: 20 }, (_, i) => ({ id: "item_" + i, quantity: 1 }));
+  runtime.lootDrops = [{ x: runtime.player.x, y: runtime.player.y, type: "coin" }];
+  assert.equal(runtime.interactLoot().reason, "inventory_full");
+  assert.equal(runtime.lootDrops.length, 1);
+  assert.equal(runtime.coins, 0);
 });
 
 test("headless runtime rejects invalid time steps and movement input", () => {
