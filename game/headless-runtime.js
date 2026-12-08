@@ -159,10 +159,17 @@ export class HeadlessGameRuntime {
   updateCampMerchant(delta) {
     const merchant = this.campMerchant;
     if (!merchant?.alive || !merchant.fleeing) return;
-    const targetY = this.world.length - 0.15;
-    const dy = targetY - merchant.y;
-    if (Math.abs(dy) > 0.08) this.moveEntity(merchant, 0, Math.sign(dy), delta, 2.8);
-    if (merchant.y >= targetY - 0.08) {
+    const targetX = 9.5, targetY = this.world.length - 0.35;
+    const dx = targetX - merchant.x, dy = targetY - merchant.y;
+    const obstacles = this.obstacles.filter(item =>
+      Math.hypot((item.x ?? 0) - 7.5, (item.y ?? 0) - 9.7) > 0.01 &&
+      Math.hypot((item.x ?? 0) - 9.5, (item.y ?? 0) - 10.2) > 0.01
+    );
+    const distance = Math.hypot(dx, dy) || 1;
+    const next = moveWithCollision(merchant, dx / distance * 2.8 * delta, dy / distance * 2.8 * delta,
+      (x, y, radius) => isPositionBlocked(this.world, x, y, radius, obstacles), 0.075);
+    merchant.x = next.x; merchant.y = next.y;
+    if (merchant.y >= targetY - 0.08 && Math.abs(merchant.x - targetX) < 0.25) {
       this.entities.entities = this.entities.entities.filter(entity => entity !== merchant);
       this.enemyBrains = this.enemyBrains.filter(brain => brain.entity !== merchant);
       merchant.alive = false;
