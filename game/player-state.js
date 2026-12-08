@@ -1,7 +1,8 @@
 // Versioned, transport-safe player state shared by local and future network hosts.
 // Keep this module independent of DOM, Canvas, browser input and rendering.
 
-export const PLAYER_STATE_SCHEMA_VERSION = 1;
+export const PLAYER_STATE_SCHEMA_VERSION = 2;
+import { createRpgState, validateRpgState } from "./rpg.js";
 
 export function serializePlayerState(player, { id = "local-player" } = {}) {
   if (!player || typeof player !== "object") {
@@ -19,6 +20,7 @@ export function serializePlayerState(player, { id = "local-player" } = {}) {
     alive: player.alive,
     faction: player.faction,
     kind: player.kind,
+    rpg: createRpgState(player.rpg || {}),
   };
 
   validatePlayerState(state);
@@ -51,6 +53,7 @@ export function validatePlayerState(state) {
     throw new TypeError("Player state faction and kind must be strings");
   }
 
+  validateRpgState(state.rpg);
   return true;
 }
 
@@ -63,5 +66,6 @@ export function applyPlayerState(player, state) {
   for (const key of ["x", "y", "health", "maxHealth", "radius", "alive", "faction", "kind"]) {
     player[key] = state[key];
   }
+  player.rpg = createRpgState(state.rpg);
   return player;
 }
