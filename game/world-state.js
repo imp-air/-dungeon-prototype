@@ -28,7 +28,7 @@ export function serializeWorldState({
       grid: copyGrid(world, "world"),
       rooms: copyRooms(rooms, "rooms"),
       mapBounds: copyBounds(mapBounds),
-      explored: copyGrid(explored, "explored", true),
+      explored: copyGrid(sceneMode === "dungeon" ? explored : [], "explored", true),
       props: (sceneMode === "dungeon" ? dungeonProps : []).map(copyObstacle),
     },
     dungeonGate: copyPoint(dungeonGate, "dungeonGate"),
