@@ -160,7 +160,7 @@ let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
 let gameRuntime=null,pendingAttack=null,worldSnapshotAccumulator=0;
-const previousRenderPositions=new Map();let renderAlpha=0;
+const previousRenderPositions=new Map();let renderAlpha=0,previousAttackAnimation=0,renderAttackAnimation=0,previousAttackFacing={x:0,y:1},renderAttackFacing={x:0,y:1};
 let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
 const BOW={cooldown:.52,damage:16,speed:16.875,life:1.1};
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
@@ -324,7 +324,7 @@ function drawArrows(){
   ctx.fillStyle="#dce1e8";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.strokeStyle="#a94d43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-5,0);ctx.lineTo(-8,2);ctx.stroke();ctx.restore();
  }
 }
-function drawBowAim(){if(aimPointer===null)return;const position=getRenderPosition(player),p=screenPoint(position.x,position.y),q=screenPoint(position.x+facing.x*4,position.y+facing.y*4);ctx.save();ctx.strokeStyle=weaponMode==="bow"?"rgba(255,220,165,.75)":"rgba(210,220,245,.5)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
+function drawBowAim(){if(aimPointer===null||weaponMode!=="bow"||!aimVector)return;const position=getRenderPosition(player),p=screenPoint(position.x,position.y),q=screenPoint(position.x+aimVector.x*4,position.y+aimVector.y*4);ctx.save();ctx.strokeStyle="rgba(255,220,165,.75)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
  resolveMeleeTargets({
@@ -351,10 +351,10 @@ function drawEnemy(enemy,brain){
  if(brain?.state==="chase"){ctx.fillStyle="#e4b46c";ctx.fillRect(x-1,y-20,2,2);}
 }
 function drawAttackEffect(){
- if(attackAnimation<=0)return;
+ if(renderAttackAnimation<=0)return;
  const position=getRenderPosition(player),p=screenPoint(position.x,position.y);
  // Use the direction captured from the attack joystick, not movement facing.
- const angle=Math.atan2(attackFacing.y,attackFacing.x);
+ const angle=Math.atan2(renderAttackFacing.y,renderAttackFacing.x);
  // Draw in world space, using the dungeon's isometric transform.
  // The visible edge shows actual attack reach; target body radius is
  // handled separately by collision detection and is not added here.
@@ -616,14 +616,20 @@ window.addEventListener("unhandledrejection",e=>{captureGameError(e.reason,{game
 const updateSimulationStep=(stepDelta)=>{
  if(!gameRuntime)return;
  previousRenderPositions.clear();
+ previousAttackAnimation=attackAnimation;previousAttackFacing={...attackFacing};
  previousRenderPositions.set(player,{x:player.x,y:player.y});
  for(const entity of entityManager.entities)previousRenderPositions.set(entity,{x:entity.x,y:entity.y});
  gameRuntime.setInput({x:joy.x,y:joy.y,attack:pendingAttack,weapon:weaponMode});
  pendingAttack=null;
  gameRuntime.step(stepDelta);
+ // The runtime replaces its entity array when dead enemies are removed. Keep the renderer on the new array.
+ entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;
  facing=gameRuntime.facing;
  attackFacing=gameRuntime.attackFacing;
  attackAnimation=gameRuntime.attackAnimation;
+ renderAttackAnimation=previousAttackAnimation+(attackAnimation-previousAttackAnimation)*renderAlpha;
+ const attackDirectionLength=Math.hypot(previousAttackFacing.x+(attackFacing.x-previousAttackFacing.x)*renderAlpha,previousAttackFacing.y+(attackFacing.y-previousAttackFacing.y)*renderAlpha)||1;
+ renderAttackFacing={x:(previousAttackFacing.x+(attackFacing.x-previousAttackFacing.x)*renderAlpha)/attackDirectionLength,y:(previousAttackFacing.y+(attackFacing.y-previousAttackFacing.y)*renderAlpha)/attackDirectionLength};
  attackWindow=gameRuntime.attackWindow;
  attackCooldown=gameRuntime.attackCooldown;
  bowCooldown=gameRuntime.bowCooldown;
