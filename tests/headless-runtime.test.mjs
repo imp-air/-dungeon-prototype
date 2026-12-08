@@ -229,20 +229,60 @@ test("merchant refuses purchases without funds, stock or inventory space", () =>
 });
 
 
-test("camp merchant becomes hostile after the first hit and attacks the player", () => {
+test("attacking the merchant triggers both guards while the merchant flees without fighting", () => {
   const runtime = makeRuntime();
-  runtime.setScene({ world: makeWorld(), obstacles: [], sceneMode: "camp" });
+  runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
   runtime.entities.clear();
   runtime.enemyBrains = [];
   const merchant = runtime.ensureCampMerchant({ x: 4, y: 3 });
+  const guards = runtime.ensureCampGuards();
+  assert.equal(guards.length, 2);
+  assert.deepEqual(guards.map(guard => guard.weapon), ["sword", "bow"]);
+  runtime.damageEnemy(merchant, 1);
   assert.equal(merchant.hostile, false);
-  runtime.setInput({ attack: { x: 1, y: 0 } });
+  assert.equal(merchant.fleeing, true);
+  assert.ok(guards.every(guard => guard.hostile));
+  assert.equal(runtime.rpg.experience, 0);
+  for (let i = 0; i < 300; i++) runtime.step(1 / 30);
+  assert.equal(runtime.campMerchant, null, "merchant should leave through the camp edge");
+  assert.equal(runtime.campMerchantDeparted, true);
+  assert.equal(runtime.rpg.experience, 0, "fleeing is not a kill");
+});
+
+test("camp guards deal 50 damage and stop pursuing after returning to the dungeon", () => {
+  const runtime = makeRuntime();
+  runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  runtime.player.x = 6.1; runtime.player.y = 9.1;
+  runtime.ensureCampMerchant();
+  const guards = runtime.ensureCampGuards();
+  runtime.activateCampAlert();
+  const melee = guards.find(guard => guard.weapon === "sword");
+  melee.x = runtime.player.x + melee.radius + runtime.player.radius;
+  melee.y = runtime.player.y;
   runtime.step(1 / 30);
-  assert.equal(merchant.hostile, true);
-  assert.equal(merchant.health, 46);
-  for (let i = 0; i < 50; i++) runtime.step(1 / 30);
-  assert.ok(merchant.x < 4, "hostile merchant should chase the player");
-  assert.ok(runtime.player.health < 100, "hostile merchant should attack at contact range");
+  assert.equal(runtime.player.health, 50);
+  runtime.setScene({ world: makeWorld(), obstacles: [], sceneMode: "dungeon" });
+  assert.equal(guards.every(guard => !guard.hostile), true);
+  const x = melee.x, y = melee.y;
+  runtime.player.x = 2; runtime.player.y = 2;
+  for (let i = 0; i < 30; i++) runtime.step(1 / 30);
+  assert.equal(melee.x, x);
+  assert.equal(melee.y, y);
+});
+
+test("camp archer fires hostile projectiles for 50 damage", () => {
+  const runtime = makeRuntime();
+  runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  runtime.player.x = 8.9; runtime.player.y = 6.2;
+  runtime.ensureCampMerchant();
+  const guards = runtime.ensureCampGuards();
+  runtime.activateCampAlert();
+  runtime.step(1 / 30);
+  assert.ok(runtime.projectiles.some(projectile => projectile.damage === 50));
 });
 
 test("camp combat does not let the player damage dungeon enemies", () => {
