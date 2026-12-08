@@ -204,6 +204,9 @@ export class HeadlessGameRuntime {
     const nextEnemies = [...enemies];
     this.entities.clear();
     this.campMerchant = null;
+    this.campGuards = [];
+    this.campAlert = false;
+    this.campMerchantDeparted = false;
     for (const enemy of nextEnemies) this.entities.add(enemy);
     this.enemyBrains = this.entities.entities.map(enemy => new EnemyAI(enemy, {
       patrolPoints: enemy.patrolPoints || [],
