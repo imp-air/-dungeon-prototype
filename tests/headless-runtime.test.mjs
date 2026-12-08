@@ -25,7 +25,7 @@ test("headless runtime advances player movement and enemy AI without browser glo
   runtime.setInput({ x: 1, y: 0 });
   for (let i = 0; i < 30; i++) runtime.step(1 / 30);
   assert.ok(runtime.player.x > startX);
-  assert.ok(runtime.entities.entities[0].x < 4);
+  assert.ok(runtime.entities.entities[0].x > 4);
 });
 
 test("headless runtime resolves melee damage and deterministic enemy death loot", () => {

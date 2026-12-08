@@ -178,6 +178,7 @@ export class HeadlessGameRuntime {
     }
 
     this.movePlayer(delta);
+    if (this.input.attack) this.startAttack(this.input.attack);
     if (this.sceneMode === "dungeon") {
       this.updateLoot();
       this.updateMelee();
@@ -201,7 +202,6 @@ export class HeadlessGameRuntime {
     this.player.updateTimers?.(delta);
     this.entities.updateTimers(delta);
 
-    if (this.input.attack) this.startAttack(this.input.attack);
     this.input.attack = null;
     return this.getSnapshot();
   }
