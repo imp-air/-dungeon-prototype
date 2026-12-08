@@ -264,8 +264,10 @@ function updateInteractionUI(){
  const nearVendor=sceneMode==="camp"&&gameRuntime?.campMerchant?.alive&&!gameRuntime.campMerchant.hostile&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;
  const nearby=!!loot||nearExit||nearGate||nearVendor;
  interactButton.classList.toggle("visible",nearby);
+ if(!nearby){interactButton.textContent="";return;}
  if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
- else interactButton.textContent=sceneMode==="dungeon"?(nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ"):(nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ");
+ else if(sceneMode==="dungeon")interactButton.textContent=nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ";
+ else interactButton.textContent=nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("inventoryToggle").style.display="";
  document.getElementById("floorHud").style.display=sceneMode==="dungeon"?"":"none";
@@ -305,7 +307,7 @@ function refreshRpgUI(){
  set("inventoryCoinValue",gameRuntime?.coins??coins);
 }
 function updateFloorUI(){document.getElementById("floorValue").textContent=floorLevel;document.getElementById("inventoryCoinValue").textContent=coins;document.getElementById("mapTitle").textContent="КАРТА ПОДЗЕМЕЛЬЯ · ЭТАЖ "+floorLevel;refreshRpgUI();}
-function revealMap(){const r=5;for(let y=Math.max(0,Math.floor(player.y-r));y<=Math.min(ROWS-1,Math.ceil(player.y+r));y++)for(let x=Math.max(0,Math.floor(player.x-r));x<=Math.min(COLS-1,Math.ceil(player.x+r));x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<=r&&world[y][x])explored[y][x]=true;}
+function revealMap(){if(sceneMode!=="dungeon"||!Array.isArray(world)||!Array.isArray(explored))return;const r=5;for(let y=Math.max(0,Math.floor(player.y-r));y<=Math.min(world.length-1,Math.ceil(player.y+r));y++){if(!Array.isArray(world[y])||!Array.isArray(explored[y]))continue;for(let x=Math.max(0,Math.floor(player.x-r));x<=Math.min((world[y]?.length||0)-1,Math.ceil(player.x+r));x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<=r&&world[y][x])explored[y][x]=true;}}
 function buildDungeonProps(first,last){const a=[];rooms.forEach((room,i)=>{if(room===first||room===last)return;const pts=[{x:room.x+1.4,y:room.y+1.4},{x:room.x+room.w-1.4,y:room.y+1.4},{x:room.x+1.4,y:room.y+room.h-1.4},{x:room.x+room.w-1.4,y:room.y+room.h-1.4}];for(let n=0;n<1+(i%3===0?1:0);n++){const q=pts[(i+n*2)%4],type=(i+n)%3===0?"crate":(i+n)%3===1?"barrel":"pillar";a.push({...q,type,r:type==="pillar"?.34:.27});}});return a;}
 function drawDungeonProps(){for(const o of dungeonProps){const p=screenPoint(o.x,o.y),x=p.x,y=p.y;ctx.fillStyle="#090b12aa";ctx.beginPath();ctx.ellipse(x,y+3,10,5,0,0,Math.PI*2);ctx.fill();if(o.type==="crate"){ctx.fillStyle="#765337";ctx.fillRect(x-9,y-12,18,14);ctx.strokeStyle="#b18a5c";ctx.lineWidth=2;ctx.strokeRect(x-8,y-11,16,12);ctx.beginPath();ctx.moveTo(x-7,y-10);ctx.lineTo(x+7,y+1);ctx.moveTo(x+7,y-10);ctx.lineTo(x-7,y+1);ctx.stroke();}else if(o.type==="barrel"){ctx.fillStyle="#70472f";ctx.beginPath();ctx.ellipse(x,y-5,8,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b18a5c";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-5,8,9,0,0,Math.PI*2);ctx.moveTo(x-7,y-9);ctx.lineTo(x+7,y-9);ctx.moveTo(x-7,y-1);ctx.lineTo(x+7,y-1);ctx.stroke();}else{ctx.fillStyle="#777d82";ctx.fillRect(x-7,y-17,14,18);ctx.fillStyle="#a5a9a6";ctx.fillRect(x-9,y-19,18,4);ctx.fillRect(x-9,y-2,18,4);}}}
 function campHash(x,y,n=0){let v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v);}
