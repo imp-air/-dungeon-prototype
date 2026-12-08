@@ -52,3 +52,9 @@ test("enemy death always drops a coin and has a configurable heart chance", asyn
   ]);
   const rolls=[0.9,0.4];assert.deepEqual(createEnemyLootDrops(enemy,()=>rolls.shift()).map(d=>d.type),["coin","monster_essence"]);
 });
+
+test("monster essence pickup is delivered to the inventory callback",()=>{
+ const item={x:1,y:1,type:"monster_essence",itemId:"monster_essence"};const picked=[];
+ const remaining=collectNearbyLoot({player:{x:1,y:1},lootDrops:[item],onItem:drop=>picked.push(drop)});
+ assert.deepEqual(picked,[item]);assert.deepEqual(remaining,[]);
+});
