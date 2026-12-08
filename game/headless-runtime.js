@@ -228,7 +228,7 @@ export class HeadlessGameRuntime {
     for (const drop of this.lootDrops) {
       if (!["coin", "gold_bag", "monster_essence"].includes(drop.type)) continue;
       const distance = Math.hypot(this.player.x - drop.x, this.player.y - drop.y);
-      if (distance <= nearestDistance) { nearest = drop; nearestDistance = distance; }
+      if (distance < nearestDistance) { nearest = drop; nearestDistance = distance; }
     }
     return nearest ? { ...nearest, distance: nearestDistance } : null;
   }
@@ -248,7 +248,8 @@ export class HeadlessGameRuntime {
   }
 
   addGold(amount = 1) {
-    if (!Number.isSafeInteger(amount) || amount < 1) throw new RangeError("Gold amount must be a positive safe integer");
+    if (!Number.isSafeInteger(amount) || amount < 0) throw new RangeError("Gold amount must be a non-negative safe integer");
+    if (amount === 0) return 0;
     let remaining = amount;
     for (const bag of this.rpg.inventory.filter(item => item.id === "gold_bag" && item.amount < 100)) {
       const moved = Math.min(100 - bag.amount, remaining);
