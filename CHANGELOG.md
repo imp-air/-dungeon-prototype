@@ -3,6 +3,7 @@
 - Added `game/world-state.js` to serialize and validate a transport-safe snapshot of the active scene, dungeon grid, rooms, explored cells, props, loot, enemies and enemy AI state.
 - The snapshot preserves the suspended dungeon and return position while the player is in camp.
 - Added stable IDs to runtime entities and publish the world snapshot into `LocalHostSession` alongside the player snapshot.
+- Capture world snapshots at 15 Hz rather than every rendered frame to limit serialization overhead on mobile devices.
 - Extended automated tests for dungeon/camp snapshots, malformed grids and detached session copies.
 - The browser runtime still owns gameplay decisions and the animation loop; this milestone establishes a real world-state boundary, not the shared simulation or multiplayer server.
 
