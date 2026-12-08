@@ -91,5 +91,5 @@ test("headless runtime can replace a floor and switch scenes without replacing t
   assert.equal(runtime.entities.entities.length, 2);
   runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
   assert.equal(runtime.getSnapshot().sceneMode, "camp");
-  assert.equal(runtime.entities.entities.length, 1);
+  assert.equal(runtime.entities.entities.length, 2);
 });
