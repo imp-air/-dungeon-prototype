@@ -117,3 +117,17 @@ test("enemy defeat awards experience and each level grants one attribute point",
  assert.equal(r.rpg.level,2);assert.equal(r.rpg.unspentAttributePoints,1);
  assert.equal(r.spendAttributePoint("strength"),true);assert.equal(r.rpg.strength,1);
 });
+
+test("temporary debug overrides set gold and attributes without spending level-up points", () => {
+  const runtime = makeRuntime();
+  runtime.rpg.unspentAttributePoints = 2;
+  const snapshot = runtime.applyDebugOverrides({ coins: 750, strength: 8, agility: 12 });
+  assert.equal(runtime.coins, 750);
+  assert.equal(runtime.rpg.strength, 8);
+  assert.equal(runtime.rpg.agility, 12);
+  assert.equal(runtime.rpg.unspentAttributePoints, 2);
+  assert.equal(snapshot.coins, 750);
+  assert.equal(snapshot.rpg.strength, 8);
+  assert.throws(() => runtime.applyDebugOverrides({ coins: -1 }), /non-negative/);
+  assert.throws(() => runtime.applyDebugOverrides({ strength: 1.5 }), /non-negative/);
+});

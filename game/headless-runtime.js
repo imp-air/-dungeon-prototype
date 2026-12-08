@@ -8,7 +8,7 @@ import { isPositionBlocked } from "./collision.js";
 import { moveWithCollision } from "./movement.js";
 import { updateProjectiles, resolveMeleeTargets, normalizeDirection } from "./combat.js";
 import { collectNearbyLoot, createEnemyLootDrops } from "./loot.js";
-import { createRpgState, awardExperience, spendAttributePoint, getDerivedPlayerStats } from "./rpg.js";
+import { createRpgState, awardExperience, spendAttributePoint, getDerivedPlayerStats, validateRpgState } from "./rpg.js";
 
 const PLAYER_RADIUS = 0.24;
 const ENEMY_DAMAGE = 9;
@@ -218,6 +218,22 @@ export class HeadlessGameRuntime {
   }
 
   addInventoryItem(itemId) { const stack=this.rpg.inventory.find(item=>item.id===itemId); if(stack)stack.quantity++; else this.rpg.inventory.push({id:itemId,quantity:1}); }
+  applyDebugOverrides({ coins, strength, agility } = {}) {
+    if (coins !== undefined) {
+      if (!Number.isSafeInteger(coins) || coins < 0) throw new RangeError("Debug coins must be a non-negative safe integer");
+      this.coins = coins;
+    }
+    for (const [attribute, value] of [["strength", strength], ["agility", agility]]) {
+      if (value === undefined) continue;
+      if (!Number.isSafeInteger(value) || value < 0) {
+        throw new RangeError("Debug " + attribute + " must be a non-negative safe integer");
+      }
+      this.rpg[attribute] = value;
+    }
+    validateRpgState(this.rpg);
+    return this.getSnapshot();
+  }
+
   spendAttributePoint(attribute) { return spendAttributePoint(this.rpg,attribute); }
 
   step(delta) {
