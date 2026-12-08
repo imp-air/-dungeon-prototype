@@ -6,7 +6,7 @@ import { moveWithCollision } from "../game/movement.js";
 import { serializePlayerState, validatePlayerState, applyPlayerState } from "../game/player-state.js";
 import { LocalHostSession } from "../game/local-session.js";
 import { serializeWorldState, validateWorldState } from "../game/world-state.js";
-import { createFixedStepClock } from "../game/fixed-step.js";
+import { createFixedStepClock, getFrameDelta } from "../game/fixed-step.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
   const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
@@ -256,4 +256,20 @@ test("fixed-step clock can reset its accumulated partial tick", () => {
   const result = clock.advance(0.04, () => {});
   assert.equal(result.steps, 0);
   assert.ok(Math.abs(result.alpha - 0.4) < 1e-12);
+});
+
+
+test("frame delta treats the first animation frame as zero", () => {
+  assert.equal(getFrameDelta(16.2, null), 0);
+});
+
+test("frame delta clamps backwards timestamps and caps long frames", () => {
+  assert.equal(getFrameDelta(15, 16), 0);
+  assert.equal(getFrameDelta(500, 100), 0.1);
+  assert.ok(Number.isFinite(getFrameDelta(120, 100)));
+});
+
+test("frame delta rejects invalid timestamps", () => {
+  assert.throws(() => getFrameDelta(NaN, 10), /timestamp must be finite/);
+  assert.throws(() => getFrameDelta(10, Infinity), /previousTimestamp/);
 });
