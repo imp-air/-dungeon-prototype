@@ -2,7 +2,7 @@
 export class Entity {
   constructor({id=null,x=0,y=0,maxHealth=100,radius=0.22,faction="neutral",kind="entity"}={}) {
     this.id=id;
-    this.x= this.y=y; this.maxHealth=maxHealth; this.health=maxHealth;
+    this.x=x; this.y=y; this.maxHealth=maxHealth; this.health=maxHealth;
     this.radius=radius; this.faction=faction; this.kind=kind; this.alive=true; this.hitFlash=0;
   }
   takeDamage(amount) {
