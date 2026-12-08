@@ -196,7 +196,11 @@ export class HeadlessGameRuntime {
     if (enemy?.kind === "camp_merchant") this.activateMerchantHostility(enemy);
     applyDamage(enemy, amount, {
       onDeath: killed => {
-        this.lootDrops.push(...createEnemyLootDrops(killed, this.random));
+        // Camp merchants are NPCs, not dungeon enemies: they must not use the
+        // standard enemy loot table or leave drops behind during scene changes.
+        if (killed.kind !== "camp_merchant") {
+          this.lootDrops.push(...createEnemyLootDrops(killed, this.random));
+        }
         awardExperience(this.rpg, Number.isInteger(killed.experienceReward) && killed.experienceReward > 0 ? killed.experienceReward : 25);
       },
     });
