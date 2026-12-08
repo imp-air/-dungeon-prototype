@@ -45,8 +45,10 @@ test("enemy death always drops a coin and has a configurable heart chance", asyn
   assert.deepEqual(createEnemyLootDrops(enemy, () => 0.1), [
     { x: 4, y: 7, type: "coin" },
     { x: 4.18, y: 7.12, type: "heart" },
+    { x: 3.82, y: 6.88, type: "monster_essence", itemId: "monster_essence" },
   ]);
   assert.deepEqual(createEnemyLootDrops(enemy, () => 0.9), [
     { x: 4, y: 7, type: "coin" },
   ]);
+  const rolls=[0.9,0.4];assert.deepEqual(createEnemyLootDrops(enemy,()=>rolls.shift()).map(d=>d.type),["coin","monster_essence"]);
 });
