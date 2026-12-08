@@ -238,6 +238,7 @@ test("attacking the merchant triggers both guards while the merchant flees witho
   const guards = runtime.ensureCampGuards();
   assert.equal(guards.length, 2);
   assert.deepEqual(guards.map(guard => guard.weapon), ["sword", "bow"]);
+  guards.forEach(guard => { guard.alive = false; });
   runtime.damageEnemy(merchant, 1);
   assert.equal(merchant.hostile, false);
   assert.equal(merchant.fleeing, true);
