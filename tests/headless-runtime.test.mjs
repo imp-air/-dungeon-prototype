@@ -289,7 +289,7 @@ test("camp guards are level-50 veterans with role-based attributes and faster mo
   const meleeBrain = runtime.enemyBrains.find(brain => brain.entity === melee);
   assert.ok(meleeBrain.chaseSpeed > 1.35);
   const archerStartX = archer.x;
-  runtime.player.x = 12; runtime.player.y = 9.7;
+  runtime.player.x = 16; runtime.player.y = 9.7;
   for (let i = 0; i < 10; i++) runtime.step(1 / 30);
   assert.ok(Math.abs(archer.x - archerStartX) > 0.1, "archer should close distance faster");
 });
