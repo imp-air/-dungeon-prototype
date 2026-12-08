@@ -64,6 +64,12 @@
 
 # Changelog
 
+## 2026-12-08 — Fixed-step startup timing fix
+- Fixed the first `requestAnimationFrame` callback occasionally producing a negative elapsed time when the previous timestamp was initialized with `performance.now()`.
+- Added safe frame-delta normalization: first frame is zero, backwards timestamps clamp to zero, and long frames remain capped.
+- Added regression tests for startup, backwards timestamps, long frames, and invalid timestamp inputs.
+
+
 ## 2026-12-07 — Longer active swing and edge collision
 
 - Separated attack hit-window timing from the visual slash animation: the hit window now lasts 0.42 seconds while the animation remains 0.28 seconds.
