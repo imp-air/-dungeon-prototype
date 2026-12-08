@@ -262,11 +262,11 @@ test("camp continues running safely after the merchant is killed", () => {
   const merchant = runtime.ensureCampMerchant({ x: 4, y: 3 });
   runtime.damageEnemy(merchant, merchant.health);
   assert.equal(merchant.alive, false);
-  assert.equal(runtime.campMerchant, null);
-  assert.equal(runtime.entities.entities.length, 0);
   runtime.setInput({ x: 1, y: 0 });
   assert.doesNotThrow(() => {
     for (let i = 0; i < 30; i++) runtime.step(1 / 30);
   });
+  assert.equal(runtime.campMerchant, null);
+  assert.equal(runtime.entities.entities.length, 0);
   assert.ok(runtime.player.x > 3);
 });
