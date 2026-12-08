@@ -37,7 +37,8 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [x] Add Node-based automated tests and GitHub Actions test workflow for Game Core modules.
 - [x] Extract a versioned serializable player-state slice and publish it into the local session snapshot.
 - [x] Extract a versioned world-state snapshot, including active/suspended scenes, map data, props, loot, enemies and AI state.
-- [ ] Extract the shared gameplay simulation and fixed tick from index.html into Game Core used by local and network hosts.
+- [x] Add a fixed 30 Hz simulation clock independent of rendering.
+- [ ] Extract the authoritative gameplay update logic from index.html into a shared Game Core simulation used by local and network hosts.
 - [ ] Add session teardown/restart handling and visible session diagnostics.
 - [ ] Only after the shared core exists, attach a real host runtime and LAN transport.
 
