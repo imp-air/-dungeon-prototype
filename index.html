@@ -129,6 +129,7 @@ import { isPositionBlocked } from "./game/collision.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
+import { createFixedStepClock } from "./game/fixed-step.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -238,7 +239,9 @@ function move(dx,dy){
  const next=moveWithCollision(player,dx*speed*dt,dy*speed*dt,(x,y,r)=>solid(x,y,r),.08);
  player.x=next.x;player.y=next.y;
 }
-let dt=0,worldSnapshotAccumulator=0;
+const FIXED_STEP=1/30;
+let dt=FIXED_STEP,worldSnapshotAccumulator=0;
+const fixedStepClock=createFixedStepClock({step:FIXED_STEP,maxFrameDelta:.1,maxSteps:5});
 
 // ENTITY SYSTEM: common health/lifecycle primitives are in entities.js;
 // this file only connects them to world collision, rendering and combat.
@@ -589,8 +592,8 @@ function showRuntimeError(message,details=""){
 }
 window.addEventListener("error",e=>showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||"")));
 window.addEventListener("unhandledrejection",e=>showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||"")));
-function frame(t){
- dt=Math.min((t-last)/1000||0,.04);last=t;
+function updateSimulationStep(stepDelta){
+ dt=stepDelta;
  if(!player.alive){deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;}
  else{
   move(joy.x,joy.y);if(sceneMode==="dungeon"){revealMap();updateLoot();}
@@ -614,7 +617,12 @@ function frame(t){
    }));
   }
  }
- const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
+}
+function frame(t){
+ const frameDelta=Math.min((t-last)/1000||0,.1);last=t;
+ fixedStepClock.advance(frameDelta,updateSimulationStep);
+ const renderDelta=frameDelta;
+ const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,renderDelta*7);cam.y+=(pp.y-cam.y)*Math.min(1,renderDelta*7);
  ctx.clearRect(0,0,W,H);
  if(sceneMode==="camp"){
   ctx.fillStyle="#7da965";ctx.fillRect(0,0,W,H);
