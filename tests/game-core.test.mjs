@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { generateDungeon } from "../game/dungeon-generator.js";
 import { isPositionBlocked } from "../game/collision.js";
 import { moveWithCollision } from "../game/movement.js";
+import { serializePlayerState, validatePlayerState, applyPlayerState } from "../game/player-state.js";
+import { LocalHostSession } from "../game/local-session.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
   const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
@@ -67,4 +69,62 @@ test("movement subdivides long displacements to avoid tunnelling", () => {
 
   assert.ok(Math.abs(next.x - 2) < 1e-10);
   assert.ok(collisionChecks >= 40);
+});
+
+
+test("player state serializes only versioned plain gameplay fields", () => {
+  const entity = {
+    x: 2.5, y: 3.5, health: 75, maxHealth: 100, radius: 0.24,
+    alive: true, faction: "player", kind: "player", hitFlash: 0.1,
+    canvas: {},
+  };
+  const state = serializePlayerState(entity, { id: "local-player" });
+
+  assert.deepEqual(state, {
+    schemaVersion: 1, id: "local-player", x: 2.5, y: 3.5,
+    health: 75, maxHealth: 100, radius: 0.24,
+    alive: true, faction: "player", kind: "player",
+  });
+  assert.equal(validatePlayerState(state), true);
+  assert.equal("hitFlash" in state, false);
+  assert.equal("canvas" in state, false);
+});
+
+test("player state rejects unsupported versions and invalid values", () => {
+  const state = serializePlayerState({
+    x: 1, y: 1, health: 100, maxHealth: 100, radius: 0.2,
+    alive: true, faction: "player", kind: "player",
+  });
+  assert.throws(() => validatePlayerState({ ...state, schemaVersion: 99 }), /schema version/);
+  assert.throws(() => validatePlayerState({ ...state, x: Infinity }), /finite/);
+  assert.throws(() => validatePlayerState({ ...state, health: 101 }), /invalid health/);
+});
+
+test("player state can be applied to a runtime entity", () => {
+  const state = {
+    schemaVersion: 1, id: "local-player", x: 4, y: 5,
+    health: 60, maxHealth: 100, radius: 0.24,
+    alive: true, faction: "player", kind: "player",
+  };
+  const entity = { x: 0, y: 0, health: 100, maxHealth: 100, radius: 0.2, alive: true };
+  applyPlayerState(entity, state);
+  assert.equal(entity.x, 4);
+  assert.equal(entity.y, 5);
+  assert.equal(entity.health, 60);
+});
+
+test("local session retains a detached serializable player snapshot", () => {
+  const session = new LocalHostSession();
+  session.start();
+  const state = serializePlayerState({
+    x: 2, y: 3, health: 90, maxHealth: 100, radius: 0.24,
+    alive: true, faction: "player", kind: "player",
+  });
+  session.updatePlayerState("local-player", state);
+  state.x = 999;
+
+  const snapshot = session.getSnapshot();
+  assert.equal(snapshot.schemaVersion, 1);
+  assert.equal(snapshot.players[0].state.x, 2);
+  assert.equal(session.getPlayerState("local-player").health, 90);
 });
