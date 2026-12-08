@@ -74,3 +74,18 @@ test("headless runtime does not mutate the supplied world grid", () => {
   runtime.world[2][2] = 0;
   assert.equal(world[2][2], 1);
 });
+
+
+test("headless runtime can replace a floor and switch scenes without replacing the player", () => {
+  const runtime = makeRuntime();
+  const player = runtime.player;
+  const nextWorld = makeWorld(8);
+  const nextEnemy = new Entity({ id: "e2", x: 5, y: 5, maxHealth: 45, faction: "enemy" });
+  runtime.setWorld({ world: nextWorld, enemies: [nextEnemy], obstacles: [], sceneMode: "dungeon" });
+  assert.equal(runtime.player, player);
+  assert.equal(runtime.entities.entities.length, 1);
+  assert.equal(runtime.entities.entities[0].id, "e2");
+  runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
+  assert.equal(runtime.getSnapshot().sceneMode, "camp");
+  assert.equal(runtime.entities.entities.length, 1);
+});

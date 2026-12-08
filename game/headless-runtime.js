@@ -75,6 +75,40 @@ export class HeadlessGameRuntime {
     }
   }
 
+  setScene({ world, obstacles = [], sceneMode = this.sceneMode } = {}) {
+    if (!Array.isArray(world) || world.length === 0 || !["dungeon", "camp"].includes(sceneMode)) {
+      throw new TypeError("Runtime scene requires a world grid and supported scene mode");
+    }
+    this.world = world.map(row => row.slice());
+    this.obstacles = obstacles.map(item => ({ ...item }));
+    this.sceneMode = sceneMode;
+  }
+
+  setWorld({ world, enemies = [], obstacles = [], sceneMode = "dungeon", lootDrops = [], coins = 0 } = {}) {
+    this.setScene({ world, obstacles, sceneMode });
+    if (!Array.isArray(enemies) || !Array.isArray(lootDrops) || !Number.isFinite(coins) || coins < 0) {
+      throw new TypeError("Runtime world requires valid enemy, loot and coin collections");
+    }
+    this.entities.clear();
+    for (const enemy of enemies) this.entities.add(enemy);
+    this.enemyBrains = this.entities.entities.map(enemy => new EnemyAI(enemy, {
+      patrolPoints: enemy.patrolPoints || [],
+      move: (entity, dx, dy, delta, speed) => this.moveEntity(entity, dx, dy, delta, speed),
+      onAttack: () => this.enemyAttack(),
+    }));
+    this.lootDrops = lootDrops.map(drop => ({ ...drop }));
+    this.coins = coins;
+    this.projectiles = [];
+    this.attackHitTargets.clear();
+    this.attackCooldown = 0;
+    this.attackWindow = 0;
+    this.attackAnimation = 0;
+    this.bowCooldown = 0;
+    this.playerInvulnerability = 0;
+    this.deathNotified = false;
+    this.input = { x: 0, y: 0, attack: null, weapon: "sword" };
+  }
+
   setInput({ x = this.input.x, y = this.input.y, attack = null, weapon = this.input.weapon } = {}) {
     if (![x, y].every(Number.isFinite)) throw new TypeError("Movement input must be finite");
     if (!["sword", "bow"].includes(weapon)) throw new TypeError("Unsupported weapon");

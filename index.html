@@ -138,7 +138,7 @@ import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
 import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
-import { createSimulationStep } from "./game/simulation.js";
+import { HeadlessGameRuntime } from "./game/headless-runtime.js";
 import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js";
 import { initializeTelemetry, captureGameEvent, captureGameError } from "./game/telemetry.js";
 initializeTelemetry({ version: GAME_VERSION, buildId: BUILD_ID, channel: BUILD_CHANNEL });
@@ -159,6 +159,7 @@ let gameRandom=createSeededRandom(1);
 let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[];
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
+let gameRuntime=null,pendingAttack=null,worldSnapshotAccumulator=0;
 let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
 const BOW={cooldown:.52,damage:16,speed:16.875,life:1.1};
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
@@ -175,7 +176,16 @@ function generate(nextFloor=false){
  player.x=first.cx+.5;player.y=first.cy+.5;
  if(!nextFloor){player.health=player.maxHealth;player.alive=true;coins=0;lootDrops=[];}
  playerInvulnerability=0;attackCooldown=0;bowCooldown=0;attackAnimation=0;attackWindow=0;attackHitTargets.clear();arrows=[];weaponMode="sword";facing={x:0,y:1};
- roomsLabel.textContent=rooms.length;explored=Array.from({length:ROWS},()=>Array(COLS).fill(false));dungeonProps=buildDungeonProps(first,farthest);lootDrops=[];spawnEnemies();updateFloorUI();
+ roomsLabel.textContent=rooms.length;explored=Array.from({length:ROWS},()=>Array(COLS).fill(false));dungeonProps=buildDungeonProps(first,farthest);lootDrops=[];spawnEnemies();
+ if(gameRuntime){
+  gameRuntime.setWorld({world,enemies:entityManager.entities,obstacles:dungeonProps,sceneMode:"dungeon",lootDrops,coins});
+ }else{
+  gameRuntime=new HeadlessGameRuntime({world,player,enemies:entityManager.entities,obstacles:dungeonProps,sceneMode:"dungeon",random:gameRandom,
+   onPlayerDeath:()=>{deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;},
+   onCoin:()=>updateFloorUI(),onLootCollected:()=>updateFloorUI()
+  });
+ }
+ entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;arrows=gameRuntime.projectiles;lootDrops=gameRuntime.lootDrops;updateFloorUI();
 }
 function enterCamp(){
  if(sceneMode!=="dungeon")return;
@@ -183,6 +193,7 @@ function enterCamp(){
  sceneMode="camp";
  captureGameEvent("game_scene_entered",{scene:"camp",floor:floorLevel});
  world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
+ gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
  player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
@@ -191,7 +202,7 @@ function enterCamp(){
 function returnToDungeon(){
  if(sceneMode!=="camp"||!dungeonState)return;
  world=dungeonState.world;rooms=dungeonState.rooms;mapBounds=dungeonState.mapBounds;dungeonProps=dungeonState.dungeonProps;explored=dungeonState.explored;
- player.x=dungeonState.playerX;player.y=dungeonState.playerY;dungeonState=null;sceneMode="dungeon";captureGameEvent("game_scene_entered",{scene:"dungeon",floor:floorLevel});
+ player.x=dungeonState.playerX;player.y=dungeonState.playerY;dungeonState=null;sceneMode="dungeon";gameRuntime?.setScene({world,obstacles:dungeonProps,sceneMode:"dungeon"});captureGameEvent("game_scene_entered",{scene:"dungeon",floor:floorLevel});
  joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
@@ -293,19 +304,8 @@ function updateLoot(){
 function drawLoot(){for(const d of lootDrops){const p=screenPoint(d.x,d.y);if(d.type==="coin"){ctx.fillStyle="#f2c75c";ctx.beginPath();ctx.arc(p.x,p.y-4,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff0a5";ctx.stroke();}else{ctx.fillStyle="#d94e62";ctx.beginPath();ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x-10,p.y-4);ctx.arc(p.x-5,p.y-5,5,Math.PI,0);ctx.arc(p.x+5,p.y-5,5,Math.PI,0);ctx.closePath();ctx.fill();}}}
 function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
 function performAttack(direction=aimVector||facing){
- if(!player.alive)return;
- const attackDirection=normalizeDirection(direction);
- if(weaponMode==="bow"){
-  if(bowCooldown>0)return;
-  bowCooldown=BOW.cooldown;
-  attackFacing=attackDirection;
-  const fx=attackDirection.x,fy=attackDirection.y;
-  arrows.push({x:player.x+fx*.34,y:player.y+fy*.34,vx:fx*BOW.speed,vy:fy*BOW.speed,damage:BOW.damage,life:BOW.life});
-  return;
- }
- if(attackCooldown>0)return;
- attackFacing=attackDirection;
- attackCooldown=.42;attackAnimation=ATTACK_DURATION;attackWindow=ATTACK_WINDOW_DURATION;attackHitTargets.clear();
+ if(!player.alive||sceneMode!=="dungeon")return;
+ pendingAttack=normalizeDirection(direction);
 }
 function updateArrows(){
  arrows=updateProjectiles({
@@ -607,36 +607,38 @@ function showRuntimeError(message,details=""){
 }
 window.addEventListener("error",e=>{const error=e.error||new Error(e.message||"Неизвестная ошибка");captureGameError(error,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||""));});
 window.addEventListener("unhandledrejection",e=>{captureGameError(e.reason,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||""));});
-const updateSimulationStep=createSimulationStep({
- getPlayer:()=>player,
- getSceneMode:()=>sceneMode,
- setDelta:value=>{dt=value;},
- onPlayerDeath:()=>{deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;},
- movePlayer:()=>move(joy.x,joy.y),
- revealMap,
- updateLoot,
- updateCombatTimers:stepDelta=>{
-  playerInvulnerability=Math.max(0,playerInvulnerability-stepDelta);
-  attackCooldown=Math.max(0,attackCooldown-stepDelta);
-  bowCooldown=Math.max(0,bowCooldown-stepDelta);
-  if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-stepDelta);}
- },
- updateArrows,
- updateAttackAnimation:stepDelta=>{attackAnimation=Math.max(0,attackAnimation-stepDelta);},
- updateEntityTimers:stepDelta=>{player.updateTimers(stepDelta);entityManager.updateTimers(stepDelta);},
- updateEnemyBrains:stepDelta=>enemyBrains.forEach(brain=>brain.update(stepDelta,player)),
- removeDeadEntities:()=>entityManager.removeDead(),
- updateCombatUI,
- updateInteractionUI,
- isHostRunning:()=>localHostSession?.status==="running",
- publishPlayerState:()=>localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"})),
- publishWorldState:()=>localHostSession.updateWorldState(serializeWorldState({
-  world,rooms,sceneMode,floorLevel,coins,dungeonGate,floorExit,campGate,mapBounds,explored,
-  dungeonProps,lootDrops,
-  enemies:entityManager.entities.map(entity=>({entity,ai:enemyBrains.find(brain=>brain.entity===entity)||null})),
-  dungeonState
- }))
-});
+const updateSimulationStep=(stepDelta)=>{
+ if(!gameRuntime)return;
+ gameRuntime.setInput({x:joy.x,y:joy.y,attack:pendingAttack,weapon:weaponMode});
+ pendingAttack=null;
+ gameRuntime.step(stepDelta);
+ facing=gameRuntime.facing;
+ attackFacing=gameRuntime.attackFacing;
+ attackAnimation=gameRuntime.attackAnimation;
+ attackWindow=gameRuntime.attackWindow;
+ attackCooldown=gameRuntime.attackCooldown;
+ bowCooldown=gameRuntime.bowCooldown;
+ playerInvulnerability=gameRuntime.playerInvulnerability;
+ arrows=gameRuntime.projectiles;
+ lootDrops=gameRuntime.lootDrops;
+ coins=gameRuntime.coins;
+ revealMap();
+ updateCombatUI();
+ updateInteractionUI();
+ if(localHostSession?.status==="running"){
+  localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"}));
+  worldSnapshotAccumulator+=stepDelta;
+  if(worldSnapshotAccumulator>=1/15){
+   worldSnapshotAccumulator%=1/15;
+   localHostSession.updateWorldState(serializeWorldState({
+    world,rooms,sceneMode,floorLevel,coins,dungeonGate,floorExit,campGate,mapBounds,explored,
+    dungeonProps,lootDrops,
+    enemies:entityManager.entities.map(entity=>({entity,ai:enemyBrains.find(brain=>brain.entity===entity)||null})),
+    dungeonState
+   }));
+  }
+ }
+};
 function frame(t){
  const frameDelta=getFrameDelta(t,last,.1);last=t;
  fixedStepClock.advance(frameDelta,updateSimulationStep);
