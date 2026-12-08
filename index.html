@@ -128,6 +128,7 @@ import { EnemyAI } from "./enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { isPositionBlocked } from "./game/collision.js";
+import { normalizeDirection, isTargetInMeleeArc, getProjectileSubsteps, isProjectileHit } from "./game/combat.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
@@ -274,8 +275,7 @@ function drawLoot(){for(const d of lootDrops){const p=screenPoint(d.x,d.y);if(d.
 function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
 function performAttack(direction=aimVector||facing){
  if(!player.alive)return;
- const directionLength=Math.hypot(direction?.x||0,direction?.y||0)||1;
- const attackDirection={x:(direction?.x||0)/directionLength,y:(direction?.y||0)/directionLength};
+ const attackDirection=normalizeDirection(direction);
  if(weaponMode==="bow"){
   if(bowCooldown>0)return;
   bowCooldown=BOW.cooldown;
@@ -290,11 +290,11 @@ function performAttack(direction=aimVector||facing){
 }
 function updateArrows(){
  for(const a of arrows){
-  const steps=Math.max(1,Math.ceil(Math.hypot(a.vx,a.vy)*dt/.12));
+  const steps=getProjectileSubsteps(a.vx,a.vy,dt);
   for(let i=0;i<steps&&!a.dead;i++){
    a.x+=a.vx*dt/steps;a.y+=a.vy*dt/steps;
    if(solid(a.x,a.y,.035)){a.dead=true;continue;}
-   entityManager.forEach(enemy=>{if(a.dead||!enemy.alive)return;if(Math.hypot(enemy.x-a.x,enemy.y-a.y)<enemy.radius+.13){damageEnemy(enemy,a.damage);a.dead=true;}});
+   entityManager.forEach(enemy=>{if(a.dead||!enemy.alive)return;if(isProjectileHit(a,enemy)){damageEnemy(enemy,a.damage);a.dead=true;}});
   }
   a.life-=dt;if(a.life<=0)a.dead=true;
  }
@@ -313,15 +313,7 @@ function updateAttackHits(){
  entityManager.forEach(enemy=>{
   if(!enemy.alive||attackHitTargets.has(enemy))return;
   const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
-  // Target radius extends collision reach; the visible sector shows
-  // only the player's actual attack reach.
-  if(distance>ATTACK_RANGE+enemy.radius)return;
-  const dot=(dx*fx+dy*fy)/(distance||1);
-  // Treat the enemy as a circle, not a point: its body can overlap the
-  // 60-degree sector even when its centre sits just beyond an angular edge.
-  const angularPadding=Math.asin(Math.min(1,enemy.radius/Math.max(distance,.0001)));
-  const effectiveHalfAngle=Math.PI/6+angularPadding;
-  if(dot>=Math.cos(effectiveHalfAngle)){
+  if(isTargetInMeleeArc({origin:player,target:enemy,direction:attackFacing,range:ATTACK_RANGE})){
    attackHitTargets.add(enemy);
    damageEnemy(enemy,24);
    const push=distance>0.001?0.32:0;

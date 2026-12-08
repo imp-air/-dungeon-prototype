@@ -1,3 +1,10 @@
+## 2026-12-08 — Combat rules extraction
+
+- Moved attack-direction normalization, melee-cone target checks, projectile substep calculation and projectile hit geometry into the browser-independent `game/combat.js` module.
+- Kept damage application, loot drops, collision-world queries, projectile lifecycle and rendering in the runtime adapter; these still depend on the active game world.
+- Added automated tests for direction normalization, melee reach and angular overlap, projectile collision padding and substep calculation.
+- No intended combat balance or timing changes.
+
 ## 2026-12-08 — Simulation orchestration extraction
 
 - Moved fixed-tick gameplay update ordering and 15 Hz host snapshot scheduling into `game/simulation.js`.
