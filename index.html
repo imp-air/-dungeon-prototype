@@ -448,7 +448,7 @@ function drawPlayer(){
   ctx.fillStyle='#20283a';ctx.fillRect(x-5,y+5,4,5);ctx.fillRect(x+2,y+5,4,5);
   ctx.fillStyle='#f0d7b4';ctx.fillRect(x-3,y-13,2,2);ctx.fillRect(x+2,y-13,2,2);
  }
- if(weaponMode==='bow'){const angle=Math.atan2(facing.y+facing.x*.5,facing.x-facing.y);ctx.save();ctx.translate(x,y-7);ctx.rotate(angle);ctx.strokeStyle='#8c6038';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(2,-11);ctx.quadraticCurveTo(14,0,2,11);ctx.stroke();ctx.strokeStyle='#e2d5b9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(2,-11);ctx.lineTo(2,11);ctx.stroke();ctx.strokeStyle='#d8c49b';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(16,0);ctx.stroke();ctx.restore();}
+ // Bow visuals are intentionally omitted until weapon poses are integrated into character animation.
 }
 // Light sources use world coordinates so scenery lights can be added later.
 const LIGHT_SOURCES=[];
