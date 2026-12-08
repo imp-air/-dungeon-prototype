@@ -10,6 +10,22 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - Real-time exploration and combat, with the player acting as a light source.
 - Keep gameplay systems modular as they grow; avoid turning every feature into one large script.
 
+## Immediate next step — browser playtest (2026-12-09)
+
+**Do this before starting another feature:** run the published build on the target phone in landscape using [BROWSER_TEST_CHECKLIST.md](BROWSER_TEST_CHECKLIST.md).
+
+In addition to the general checklist, explicitly verify the latest camp-combat regression:
+- Start a local session and enter the camp.
+- Attack the merchant once: the merchant should flee, both guards should become hostile, and the game must not show an error panel or freeze.
+- Attack the melee guard and confirm it deals damage without crashing.
+- Let the archer guard attack and confirm projectile damage without crashing.
+- Enter the dungeon: camp guards must stop pursuing.
+- Return to the camp and verify the scene still works.
+
+Current published build recorded in `game/build-info.js`: `2026.12.09.01`.
+
+After the test, report passed steps and any failed step with a screenshot/video if possible. Fix reproducible issues before adding new gameplay systems. Automated tests and a successful deployment do not replace this phone/browser test.
+
 ## Current state
 
 ### Implemented prototype foundation
