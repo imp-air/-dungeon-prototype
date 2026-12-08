@@ -20,7 +20,7 @@ This document records the intended multiplayer architecture and the current migr
 3. The current game loop generates and runs the world on the same device.
 4. The existing Canvas, touch controls, combat, camp and enemy AI remain active.
 
-**Current extraction:** dungeon generation, collision, movement and versioned player-state serialization now live in DOM-free Game Core modules. The local runtime writes the player's plain-data snapshot into its LocalHostSession. `index.html` still owns the live player entity, world state, combat, enemy updates and frame loop; there is not yet a shared authoritative simulation or fixed tick. This is a first state boundary, not a complete network snapshot.
+**Current extraction:** dungeon generation, collision, movement, versioned player state and versioned world-state serialization now live in DOM-free Game Core modules. The local runtime publishes detached player and world snapshots into its LocalHostSession, including the active map, suspended dungeon while in camp, props, loot, enemies and enemy AI state. `index.html` still owns the live runtime objects, combat decisions, enemy updates and animation loop; there is not yet a shared authoritative simulation or fixed tick. The snapshot boundary is real and tested, but the simulation itself has not yet moved out of the browser runtime.
 
 ### Network mode — planned, not implemented
 
@@ -44,14 +44,15 @@ The exact module split will be introduced incrementally. Do not duplicate the cu
 2. Extract pure dungeon layout generation into game/dungeon-generator.js. **Done.**
 3. Extract pure world collision rules into game/collision.js. **Done.**
 4. Extract collision-aware movement into game/movement.js. **Done.**
-5. Establish versioned serializable player state and store it in the local session. **Player slice done; world state and simulation pending.**
-6. Extract serializable world state and simulation from index.html while preserving gameplay.
-7. Move rendering and input into client modules.
-8. Implement a real host runtime and WebSocket transport.
-9. Connect two clients over LAN and verify authoritative movement.
-10. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
-11. Load-test up to eight players and assess dedicated-host hardware.
-12. Package the Android client; evaluate Android hosting separately.
+5. Establish versioned serializable player state and store it in the local session. **Done.**
+6. Establish versioned serializable world state, including active/suspended scenes, enemies and AI state. **World snapshot slice done; simulation extraction pending.**
+7. Extract shared gameplay simulation and a deterministic fixed tick from index.html while preserving gameplay.
+8. Move rendering and input into client modules.
+9. Implement a real host runtime and WebSocket transport.
+10. Connect two clients over LAN and verify authoritative movement.
+11. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
+12. Load-test up to eight players and assess dedicated-host hardware.
+13. Package the Android client; evaluate Android hosting separately.
 
 ## Automated checks
 
