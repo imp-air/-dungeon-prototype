@@ -321,3 +321,29 @@ test("camp continues running safely after the merchant is killed", () => {
   assert.equal(runtime.entities.entities.length, 0);
   assert.ok(runtime.player.x > 3);
 });
+
+test("camp guard AI snapshots serialize when custom brains omit patrol fields", async () => {
+  const { serializeWorldState } = await import("../game/world-state.js");
+  const guard = new Entity({ id: "camp-guard-archer", x: 8, y: 9, maxHealth: 120, radius: 0.24, faction: "enemy", kind: "camp_guard" });
+  const state = serializeWorldState({
+    world: makeWorld(12),
+    rooms: [],
+    sceneMode: "camp",
+    floorLevel: 1,
+    coins: 0,
+    dungeonGate: { x: 2, y: 2 },
+    floorExit: { x: 3, y: 3 },
+    campGate: { x: 4, y: 4 },
+    explored: [],
+    dungeonProps: [],
+    lootDrops: [],
+    enemies: [{ entity: guard, ai: { cooldown: 0 } }],
+    dungeonState: {
+      world: makeWorld(12), rooms: [], mapBounds: null,
+      playerX: 3, playerY: 3, explored: [], dungeonProps: [],
+    },
+  });
+  assert.equal(state.enemies[0].ai.patrolIndex, 0);
+  assert.equal(state.enemies[0].ai.state, "patrol");
+  assert.deepEqual(state.enemies[0].ai.patrolPoints, []);
+});
