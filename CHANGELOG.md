@@ -1,3 +1,10 @@
+## 2026-12-08 — Combat runtime extraction
+
+- Moved projectile stepping, wall and enemy collision checks, projectile expiry, melee target selection, hit-once tracking and knockback decisions into the browser-independent combat module.
+- The browser runtime now supplies world collision, damage application, entity collections and cleanup callbacks; Canvas rendering remains outside the core.
+- Added runtime tests for projectile hits, wall blocking, expiry, melee damage and knockback.
+- Preserved the original zero-vector attack-direction behavior and existing combat values.
+
 ## 2026-12-08 — Combat rules extraction
 
 - Moved attack-direction normalization, melee-cone target checks, projectile substep calculation and projectile hit geometry into the browser-independent `game/combat.js` module.

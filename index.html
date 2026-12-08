@@ -128,7 +128,7 @@ import { EnemyAI } from "./enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { isPositionBlocked } from "./game/collision.js";
-import { normalizeDirection, isTargetInMeleeArc, getProjectileSubsteps, isProjectileHit } from "./game/combat.js";
+import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
@@ -289,16 +289,14 @@ function performAttack(direction=aimVector||facing){
  attackCooldown=.42;attackAnimation=ATTACK_DURATION;attackWindow=ATTACK_WINDOW_DURATION;attackHitTargets.clear();
 }
 function updateArrows(){
- for(const a of arrows){
-  const steps=getProjectileSubsteps(a.vx,a.vy,dt);
-  for(let i=0;i<steps&&!a.dead;i++){
-   a.x+=a.vx*dt/steps;a.y+=a.vy*dt/steps;
-   if(solid(a.x,a.y,.035)){a.dead=true;continue;}
-   entityManager.forEach(enemy=>{if(a.dead||!enemy.alive)return;if(isProjectileHit(a,enemy)){damageEnemy(enemy,a.damage);a.dead=true;}});
-  }
-  a.life-=dt;if(a.life<=0)a.dead=true;
- }
- arrows=arrows.filter(a=>!a.dead);entityManager.removeDead();
+ arrows=updateProjectiles({
+  projectiles:arrows,
+  delta:dt,
+  isBlocked:(x,y,radius)=>solid(x,y,radius),
+  targets:entityManager.entities,
+  onHit:(enemy,damage)=>damageEnemy(enemy,damage),
+  removeDeadTargets:()=>entityManager.removeDead()
+ });
 }
 function drawArrows(){
  for(const a of arrows){const p=screenPoint(a.x,a.y),q=screenPoint(a.x+a.vx*.08,a.y+a.vy*.08),angle=Math.atan2(q.y-p.y,q.x-p.x);
@@ -309,18 +307,17 @@ function drawArrows(){
 function drawBowAim(){if(aimPointer===null)return;const p=screenPoint(player.x,player.y),q=screenPoint(player.x+facing.x*4,player.y+facing.y*4);ctx.save();ctx.strokeStyle=weaponMode==="bow"?"rgba(255,220,165,.75)":"rgba(210,220,245,.5)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
- const fx=attackFacing.x,fy=attackFacing.y;
- entityManager.forEach(enemy=>{
-  if(!enemy.alive||attackHitTargets.has(enemy))return;
-  const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
-  if(isTargetInMeleeArc({origin:player,target:enemy,direction:attackFacing,range:ATTACK_RANGE})){
-   attackHitTargets.add(enemy);
-   damageEnemy(enemy,24);
-   const push=distance>0.001?0.32:0;
-   if(push)moveEntity(enemy,dx/distance,dy/distance,1,push);
-  }
+ resolveMeleeTargets({
+  origin:player,
+  direction:attackFacing,
+  targets:entityManager.entities,
+  range:ATTACK_RANGE,
+  damage:24,
+  hitTargets:attackHitTargets,
+  onHit:(enemy,damage)=>damageEnemy(enemy,damage),
+  onKnockback:(enemy,dx,dy,push)=>moveEntity(enemy,dx,dy,1,push),
+  removeDeadTargets:()=>entityManager.removeDead()
  });
- entityManager.removeDead();
 }
 function drawEnemy(enemy,brain){
  const p=screenPoint(enemy.x,enemy.y),x=p.x,y=p.y;
