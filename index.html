@@ -238,7 +238,7 @@ function move(dx,dy){
  const next=moveWithCollision(player,dx*speed*dt,dy*speed*dt,(x,y,r)=>solid(x,y,r),.08);
  player.x=next.x;player.y=next.y;
 }
-let dt=0;
+let dt=0,worldSnapshotAccumulator=0;
 
 // ENTITY SYSTEM: common health/lifecycle primitives are in entities.js;
 // this file only connects them to world collision, rendering and combat.
@@ -603,12 +603,16 @@ function frame(t){
  }
  if(localHostSession?.status==="running"){
   localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"}));
-  localHostSession.updateWorldState(serializeWorldState({
-   world,rooms,sceneMode,floorLevel,coins,dungeonGate,floorExit,campGate,mapBounds,explored,
-   dungeonProps,lootDrops,
-   enemies:entityManager.entities.map(entity=>({entity,ai:enemyBrains.find(brain=>brain.entity===entity)||null})),
-   dungeonState
-  }));
+  worldSnapshotAccumulator+=dt;
+  if(worldSnapshotAccumulator>=1/15){
+   worldSnapshotAccumulator%=1/15;
+   localHostSession.updateWorldState(serializeWorldState({
+    world,rooms,sceneMode,floorLevel,coins,dungeonGate,floorExit,campGate,mapBounds,explored,
+    dungeonProps,lootDrops,
+    enemies:entityManager.entities.map(entity=>({entity,ai:enemyBrains.find(brain=>brain.entity===entity)||null})),
+    dungeonState
+   }));
+  }
  }
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
  ctx.clearRect(0,0,W,H);
