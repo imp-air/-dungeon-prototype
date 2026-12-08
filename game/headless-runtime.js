@@ -233,7 +233,7 @@ export class HeadlessGameRuntime {
       origin: this.player,
       direction: this.attackFacing,
       targets: this.sceneMode === "camp"
-        ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant" && enemy.hostile)
+        ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant")
         : this.entities.entities.filter(enemy => enemy.kind !== "camp_merchant"),
       range: MELEE_RANGE,
       damage: getDerivedPlayerStats(this.rpg).meleeDamage,
@@ -434,9 +434,9 @@ export class HeadlessGameRuntime {
 
     this.movePlayer(delta);
     if (this.input.attack) this.startAttack(this.input.attack);
-    const hostileMerchantActive = this.sceneMode === "camp" &&
-      this.entities.entities.some(enemy => enemy.kind === "camp_merchant" && enemy.hostile && enemy.alive);
-    if (this.sceneMode === "dungeon" || hostileMerchantActive) {
+    const campMerchantPresent = this.sceneMode === "camp" &&
+      this.entities.entities.some(enemy => enemy.kind === "camp_merchant" && enemy.alive);
+    if (this.sceneMode === "dungeon" || campMerchantPresent) {
       if (this.sceneMode === "dungeon") this.updateLoot();
       this.updateMelee();
       this.projectiles = updateProjectiles({
@@ -444,7 +444,7 @@ export class HeadlessGameRuntime {
         delta,
         isBlocked: (x, y, radius) => this.isBlocked(x, y, radius),
         targets: this.sceneMode === "camp"
-          ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant" && enemy.hostile)
+          ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant")
           : this.entities.entities.filter(enemy => enemy.kind !== "camp_merchant"),
         onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
         removeDeadTargets: () => this.entities.removeDead(),
