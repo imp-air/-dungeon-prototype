@@ -1,3 +1,11 @@
+## 2026-12-08 — Browser runtime integration and scene-transition hardening
+
+- Connected the browser client directly to `game/headless-runtime.js`: the client sends movement/attack intent and renders the runtime-owned player, enemies, projectiles and loot.
+- Gameplay now runs through the DOM-free runtime on a fixed 30 Hz tick; the local session receives player snapshots at 30 Hz and world snapshots at 15 Hz.
+- Scene changes now discard projectiles and buffered attacks from the previous scene; added a regression test for this boundary.
+- Updated the architecture, roadmap, launch checklist and recovery guide to reflect the actual implementation.
+- GitHub Actions passed the runtime test suite and Pages build/deployment for the integration commit. Real-device visual/gameplay testing remains outstanding; no LAN multiplayer is claimed.
+
 ## 2026-12-08 — Standalone headless gameplay runtime
 
 - Added a DOM- and Canvas-free runtime that owns player movement, enemy AI, melee and projectile combat, health transitions, enemy death drops, pickup collection and player-death notification.

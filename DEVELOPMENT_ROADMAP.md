@@ -38,11 +38,13 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [x] Extract a versioned serializable player-state slice and publish it into the local session snapshot.
 - [x] Extract a versioned world-state snapshot, including active/suspended scenes, map data, props, loot, enemies and AI state.
 - [x] Add a fixed 30 Hz simulation clock independent of rendering.
-- [ ] Extract the authoritative gameplay update logic from index.html into a shared Game Core simulation used by local and network hosts.
+- [x] Implement a DOM- and Canvas-free authoritative gameplay runtime for player movement, enemy AI, melee/projectile combat, damage, death and loot.
+- [x] Connect the browser client to that runtime through input intent and render its live entity state.
+- [x] Cover scene changes and floor replacement with runtime tests; clear scene-bound projectiles and buffered attacks on transitions.
 - [ ] Add session teardown/restart handling and visible session diagnostics.
 - [ ] Only after the shared core exists, attach a real host runtime and LAN transport.
 
-The current local host is a transitional session wrapper. It does not yet run a separate simulation process and does not provide network multiplayer.
+The local host still runs in the browser tab and does not provide network multiplayer. However, the gameplay simulation itself is now a reusable DOM-free runtime; the next substantial milestone is running it in a real host process and connecting clients over LAN.
 
 ## Planned work — recommended order
 

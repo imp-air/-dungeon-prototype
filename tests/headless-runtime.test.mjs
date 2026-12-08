@@ -93,3 +93,18 @@ test("headless runtime can replace a floor and switch scenes without replacing t
   assert.equal(runtime.getSnapshot().sceneMode, "camp");
   assert.equal(runtime.entities.entities.length, 2);
 });
+
+
+test("scene transitions discard projectiles and buffered attacks from the previous scene", () => {
+  const runtime = makeRuntime();
+  runtime.setInput({ weapon: "bow", attack: { x: 1, y: 0 } });
+  runtime.step(1 / 30);
+  assert.equal(runtime.projectiles.length, 1);
+
+  runtime.setInput({ weapon: "bow", attack: { x: 0, y: 1 } });
+  runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
+  assert.equal(runtime.projectiles.length, 0);
+  assert.equal(runtime.attackWindow, 0);
+  runtime.step(1 / 30);
+  assert.equal(runtime.projectiles.length, 0);
+});

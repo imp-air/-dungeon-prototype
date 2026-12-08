@@ -79,9 +79,18 @@ export class HeadlessGameRuntime {
     if (!Array.isArray(world) || world.length === 0 || !["dungeon", "camp"].includes(sceneMode)) {
       throw new TypeError("Runtime scene requires a world grid and supported scene mode");
     }
+    const sceneChanged = sceneMode !== this.sceneMode;
     this.world = world.map(row => row.slice());
     this.obstacles = obstacles.map(item => ({ ...item }));
     this.sceneMode = sceneMode;
+    if (sceneChanged) {
+      // Projectiles and buffered attacks belong to the scene they were created in.
+      this.projectiles = [];
+      this.input.attack = null;
+      this.attackWindow = 0;
+      this.attackAnimation = 0;
+      this.attackHitTargets.clear();
+    }
   }
 
   setWorld({ world, enemies = [], obstacles = [], sceneMode = "dungeon", lootDrops = [], coins = 0 } = {}) {

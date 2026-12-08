@@ -20,7 +20,7 @@ This document records the intended multiplayer architecture and the current migr
 3. The current game loop generates and runs the world on the same device.
 4. The existing Canvas, touch controls, combat, camp and enemy AI remain active.
 
-**Current extraction:** dungeon generation, collision, movement, fixed-step timing, versioned player state and versioned world-state serialization now live in DOM-free Game Core modules. The local runtime publishes detached player and world snapshots into its LocalHostSession; world snapshots are captured at 15 Hz to avoid copying the map every rendered frame. They include the active map, suspended dungeon while in camp, props, loot, enemies and enemy AI state. `index.html` still owns the live runtime objects, combat decisions, enemy updates and animation loop; the browser now advances gameplay at a fixed 30 Hz tick, independently of render frame rate. The update callback still lives in `index.html`; extracting the gameplay decisions themselves into the shared simulation module remains the next step. The snapshot boundary is real and tested, but the simulation itself has not yet moved out of the browser runtime.
+**Current extraction:** the DOM-free `game/headless-runtime.js` now owns the live gameplay simulation: player movement, enemy AI, melee and projectile combat, damage, loot, health transitions and scene-aware stepping. The browser passes movement/attack intent into this runtime on a fixed 30 Hz tick and renders its mutable entities. Dungeon generation, collision, movement, combat geometry, damage, loot, seeded randomness and player/world serialization are also shared modules. The local session stores detached player snapshots at 30 Hz and world snapshots at 15 Hz. This completes the first reusable authoritative gameplay runtime, but it is still hosted inside the same browser tab; it is not a separate process and does not provide network multiplayer.
 
 ### Network mode — planned, not implemented
 
@@ -46,10 +46,10 @@ The exact module split will be introduced incrementally. Do not duplicate the cu
 4. Extract collision-aware movement into game/movement.js. **Done.**
 5. Establish versioned serializable player state and store it in the local session. **Done.**
 6. Establish versioned serializable world state, including active/suspended scenes, enemies and AI state. **Done.**
-7. Introduce a 30 Hz fixed-step clock, independent of rendering. **Done; update logic extraction pending.**
-8. Extract shared gameplay simulation and its authoritative update function from index.html while preserving gameplay.
-9. Move rendering and input into client modules.
-10. Implement a real host runtime and WebSocket transport.
+7. Introduce a 30 Hz fixed-step clock, independent of rendering. **Done.**
+8. **Done:** extract and connect the shared DOM-free gameplay runtime; browser input now feeds it and rendering consumes its live entities.
+9. Move browser rendering and input into client modules only as needed for a separate server host; avoid another broad refactor without a concrete integration requirement.
+10. Implement a real host process and WebSocket transport.
 11. Connect two clients over LAN and verify authoritative movement.
 12. Add shared enemies, combat, camp flow and agreed loot/death/reconnect rules.
 13. Load-test up to eight players and assess dedicated-host hardware.

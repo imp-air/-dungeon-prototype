@@ -12,7 +12,8 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 - The start menu offers local and network modes.
 - Local mode creates a same-device host session and registers the local player as host (1/8).
-- The browser runtime publishes versioned player snapshots each frame and world snapshots at 15 Hz into the local session. Gameplay updates now run on a fixed 30 Hz tick, independent of rendering; the authoritative update logic is still in `index.html` and is the next extraction step.
+- The browser client sends movement and attack intent to `game/headless-runtime.js`, which owns the live gameplay simulation at a fixed 30 Hz. The local session receives versioned player snapshots at 30 Hz and world snapshots at 15 Hz.
+- The same DOM-free runtime is designed to be reused by a future server host. This is still a same-device local session: there is no LAN listener, WebSocket transport or remote player connection.
 - Network create/join actions are visible as planned options but remain disabled until a real LAN host exists.
 
 ## Current features
@@ -45,6 +46,8 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 - `game/collision.js` — pure world collision checks for circular entities against tiles and scene obstacles.
 - `game/movement.js` — collision-aware world movement shared by player and enemy simulation.
 - `game/fixed-step.js` — fixed-step clock that advances gameplay at 30 ticks per second regardless of render frame rate.
+- `game/headless-runtime.js` — DOM- and Canvas-free authoritative gameplay runtime for movement, enemy AI, combat, projectiles, damage, loot and scene state.
+- `tests/headless-runtime.test.mjs` — automated runtime tests, including scene-transition cleanup.
 - `tests/game-core.test.mjs` — automated Node tests for generation, collision, movement, fixed-step timing, player state, world snapshots and session snapshots.
 - `package.json` — Node.js test command (`npm test`).
 - `ARCHITECTURE.md` — confirmed co-op direction and staged migration boundaries.
