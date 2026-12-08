@@ -89,8 +89,10 @@ export class HeadlessGameRuntime {
     if (!Array.isArray(enemies) || !Array.isArray(lootDrops) || !Number.isFinite(coins) || coins < 0) {
       throw new TypeError("Runtime world requires valid enemy, loot and coin collections");
     }
+    // Copy first: browser adapters may pass the same backing array owned by this manager.
+    const nextEnemies = [...enemies];
     this.entities.clear();
-    for (const enemy of enemies) this.entities.add(enemy);
+    for (const enemy of nextEnemies) this.entities.add(enemy);
     this.enemyBrains = this.entities.entities.map(enemy => new EnemyAI(enemy, {
       patrolPoints: enemy.patrolPoints || [],
       move: (entity, dx, dy, delta, speed) => this.moveEntity(entity, dx, dy, delta, speed),
