@@ -1,3 +1,10 @@
+## 2026-12-08 — Versioned player state and browser test checklist
+
+- Added `game/player-state.js` with schema-versioned serialization, validation and application of gameplay-only player fields.
+- The local runtime now publishes a detached player snapshot into `LocalHostSession`; render-only/runtime fields are excluded.
+- Added `BROWSER_TEST_CHECKLIST.md` with concrete phone launch steps and expected results, and linked it from the README and project guide.
+- This does not yet extract the world state, enemy simulation or authoritative fixed tick. Browser/device testing is still required.
+
 ## 2026-12-08 — Third Game Core extraction: shared movement and automated tests
 
 - Added `game/movement.js` with collision-aware, sub-stepped axis movement; the player and enemies now use the same implementation.
