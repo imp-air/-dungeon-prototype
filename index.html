@@ -228,6 +228,8 @@ function enterCamp(){
  captureGameEvent("game_scene_entered",{scene:"camp",floor:floorLevel});
  world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
  gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
+ gameRuntime?.ensureCampMerchant({x:7.5,y:9.7});
+ if(gameRuntime){entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;}
  player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
@@ -252,22 +254,23 @@ function interact(){
   }
   if(Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4){floorLevel++;captureGameEvent("game_floor_entered",{floor:floorLevel});generate(true);return;}
   if(Math.hypot(player.x-dungeonGate.x,player.y-dungeonGate.y)<=1.35){enterCamp();return;}
- }else if(Math.hypot(player.x-7.5,player.y-9.7)<=1.65){openShop();}else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();
+ }else if(gameRuntime?.campMerchant?.alive&&!gameRuntime.campMerchant.hostile&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65){openShop();}else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();
 }
 function updateInteractionUI(){
  const gate=sceneMode==="dungeon"?dungeonGate:campGate;
  const nearExit=sceneMode==="dungeon"&&Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4;
  const nearGate=Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;
  const loot=sceneMode==="dungeon"?gameRuntime?.getNearbyLoot():null;
- const nearVendor=sceneMode==="camp"&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;
+ const nearVendor=sceneMode==="camp"&&gameRuntime?.campMerchant?.alive&&!gameRuntime.campMerchant.hostile&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;
  const nearby=!!loot||nearExit||nearGate||nearVendor;
  interactButton.classList.toggle("visible",nearby);
  if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
  else interactButton.textContent=sceneMode==="dungeon"?(nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ"):(nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ");
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
- document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("inventoryToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("floorHud").style.display=sceneMode==="dungeon"?"":"none";
- attackStick.style.display=sceneMode==="dungeon"?"":"none";
- document.getElementById("weaponButton").style.display=sceneMode==="dungeon"?"":"none";
+ document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("inventoryToggle").style.display="";
+ document.getElementById("floorHud").style.display=sceneMode==="dungeon"?"":"none";
+ attackStick.style.display="";
+ document.getElementById("weaponButton").style.display="";
  document.getElementById("weaponButton").textContent=weaponMode==="sword"?"МЕЧ":"ЛУК";
 
 }
@@ -324,19 +327,23 @@ function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++
 function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:9.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
 function drawCampVendor(){
- const p=screenPoint(7.5,9.7),x=p.x,y=p.y;
- // Wooden stall counter, awning and a traveller in a muted burgundy coat.
+ const stall=screenPoint(7.5,9.7),x=stall.x,y=stall.y;
+ // Counter and awning remain in place even if the merchant leaves his post.
  ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(x,y+5,28,10,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#68462e";ctx.fillRect(x-25,y-22,50,24);ctx.fillStyle="#9a7046";ctx.fillRect(x-27,y-25,54,6);
  ctx.strokeStyle="#3b291e";ctx.lineWidth=2;ctx.strokeRect(x-24,y-21,48,22);
  ctx.fillStyle="#b58a54";ctx.fillRect(x-18,y-18,3,17);ctx.fillRect(x+14,y-18,3,17);
  ctx.fillStyle="#6e3540";ctx.fillRect(x-23,y-34,46,9);ctx.fillStyle="#a65a50";ctx.fillRect(x-20,y-34,9,9);ctx.fillRect(x+2,y-34,9,9);
- // Merchant: same compact pixel silhouette as the player, with a different palette.
- ctx.fillStyle="#20283a";ctx.fillRect(x-6,y-49,5,8);ctx.fillRect(x+2,y-49,5,8);
- ctx.fillStyle="#7a4650";ctx.fillRect(x-9,y-68,18,21);ctx.fillStyle="#d0ad78";ctx.fillRect(x-5,y-80,10,12);
- ctx.fillStyle="#302b2a";ctx.fillRect(x-5,y-81,10,4);ctx.fillRect(x-3,y-74,2,2);ctx.fillRect(x+2,y-74,2,2);
- // A few goods on the counter.
  for(const [ox,oy,color] of [[-13,-31,"#8bd7d1"],[0,-33,"#9c8acb"],[13,-31,"#c79b62"]]){ctx.fillStyle=color;ctx.fillRect(x+ox-3,y+oy,7,7);ctx.fillStyle="#fff8";ctx.fillRect(x+ox-1,y+oy+1,2,2);}
+ const merchant=gameRuntime?.campMerchant;
+ if(!merchant?.alive)return;
+ const pos=getRenderPosition(merchant),p=screenPoint(pos.x,pos.y),mx=p.x,my=p.y,hostile=!!merchant.hostile;
+ ctx.fillStyle="#11131b88";ctx.beginPath();ctx.ellipse(mx,my+7,10,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#20283a";ctx.fillRect(mx-6,my+5,5,7);ctx.fillRect(mx+2,my+5,5,7);
+ ctx.fillStyle=hostile?"#8e3439":"#7a4650";ctx.fillRect(mx-9,my-17,18,21);
+ ctx.fillStyle="#d0ad78";ctx.fillRect(mx-5,my-29,10,12);
+ ctx.fillStyle="#302b2a";ctx.fillRect(mx-5,my-30,10,4);ctx.fillRect(mx-3,my-23,2,2);ctx.fillRect(mx+2,my-23,2,2);
+ if(hostile){ctx.fillStyle="#f1c0a1";ctx.fillRect(mx-1,my-39,3,5);ctx.fillRect(mx-1,my-32,3,3);ctx.fillStyle="#321e27";ctx.fillRect(mx-12,my-45,24,3);ctx.fillStyle="#b95b62";ctx.fillRect(mx-12,my-45,24*(merchant.health/merchant.maxHealth),3);}
 }
 function drawCampDecor(){for(const t of getCampTrees())drawCampTree(t.x,t.y);drawCampRock(6.5,6.5);drawCampRock(12.5,6.5);drawCampTent(4.5,11.5);drawCampTent(14.5,11.5);drawCampfire(9.5,10.2);for(const [x,y] of [[3.5,12.5],[15.5,12.5]]){const p=screenPoint(x,y);ctx.fillStyle="#5a4833";ctx.fillRect(p.x-2,p.y-13,4,14);ctx.fillStyle="#f5c46e";ctx.fillRect(p.x-3,p.y-14,6,5);ctx.fillStyle="#ffdf91";ctx.fillRect(p.x-1,p.y-13,2,3);}}
 function drawGate(x,y){
@@ -403,7 +410,7 @@ function updateLoot(){
 function drawLoot(){for(const d of lootDrops){const p=screenPoint(d.x,d.y);if(d.type==="coin"||d.type==="gold_bag"){ctx.fillStyle="#f2c75c";ctx.fillRect(p.x-6,p.y-9,12,10);ctx.strokeStyle="#fff0a5";ctx.strokeRect(p.x-6,p.y-9,12,10);ctx.fillStyle="#6b4a1f";ctx.font="8px system-ui";ctx.fillText(d.type==="gold_bag"?"100":"1",p.x-5,p.y-1);}else if(d.type==="heart"){ctx.fillStyle="#d94e62";ctx.beginPath();ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x-10,p.y-4);ctx.arc(p.x-5,p.y-5,5,Math.PI,0);ctx.arc(p.x+5,p.y-5,5,Math.PI,0);ctx.closePath();ctx.fill();}else if(d.type==="monster_essence"){ctx.fillStyle="#8bd7d1";ctx.strokeStyle="#d6fff5";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y-11);ctx.lineTo(p.x+7,p.y-3);ctx.lineTo(p.x+4,p.y+7);ctx.lineTo(p.x-4,p.y+7);ctx.lineTo(p.x-7,p.y-3);ctx.closePath();ctx.fill();ctx.stroke();}}}
 function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
 function performAttack(direction=aimVector||facing){
- if(!player.alive||sceneMode!=="dungeon")return;
+ if(!player.alive)return;
  pendingAttack=normalizeDirection(direction);
 }
 function updateArrows(){
@@ -511,7 +518,18 @@ function screenPoint(x,y){
  const p=iso(x,y);return {x:p.x-cam.x+W/2,y:p.y-cam.y+H/2};
 }
 // Temporary placeholder deliberately matches the simple character shown in inventory.
-function drawPlayer(){const p=getRenderPosition(player),{x,y}=screenPoint(p.x,p.y);ctx.fillStyle="#11131b88";ctx.beginPath();ctx.ellipse(x,y+7,10,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#20283a";ctx.fillRect(x-6,y+5,5,7);ctx.fillRect(x+2,y+5,5,7);ctx.fillStyle="#547dbd";ctx.fillRect(x-8,y-17,16,22);ctx.fillStyle="#d5b17b";ctx.fillRect(x-5,y-29,10,12);ctx.fillStyle="#20283a";ctx.fillRect(x-5,y-30,10,4);ctx.fillRect(x-3,y-23,2,2);ctx.fillRect(x+2,y-23,2,2);}
+function drawPlayer(){
+ const p=getRenderPosition(player),{x,y}=screenPoint(p.x,p.y),moving=Math.hypot(joy.x,joy.y)>.08;
+ const phase=moving?Math.sin(performance.now()/105)*2.2:0;
+ const dx=joy.x-joy.y,dy=(joy.x+joy.y)*.5,length=Math.hypot(dx,dy)||1;
+ const stepX=dx/length*phase,stepY=dy/length*phase;
+ ctx.fillStyle="#11131b88";ctx.beginPath();ctx.ellipse(x,y+7,10,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#20283a";
+ ctx.fillRect(x-6-stepX,y+5-stepY,5,7);ctx.fillRect(x+2+stepX,y+5+stepY,5,7);
+ ctx.fillStyle="#547dbd";ctx.fillRect(x-8,y-17,16,22);
+ ctx.fillStyle="#d5b17b";ctx.fillRect(x-5,y-29,10,12);
+ ctx.fillStyle="#20283a";ctx.fillRect(x-5,y-30,10,4);ctx.fillRect(x-3,y-23,2,2);ctx.fillRect(x+2,y-23,2,2);
+}
 // Light sources use world coordinates so scenery lights can be added later.
 const LIGHT_SOURCES=[];
 
@@ -686,6 +704,7 @@ const updateSimulationStep=(stepDelta)=>{
  gameRuntime.step(stepDelta);
  // The runtime replaces its entity array when dead enemies are removed. Keep the renderer on the new array.
  entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;
+ if(gameRuntime.campMerchant?.hostile&&shopOverlay?.classList.contains("open"))closeShop();
  facing=gameRuntime.facing;
  attackFacing=gameRuntime.attackFacing;
  attackAnimation=gameRuntime.attackAnimation;
@@ -734,9 +753,9 @@ function frame(t){
   // Draw dungeon tiles in diagonal order so walls overlap naturally.
   for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawTile(x,y)}
   drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);drawDungeonProps();drawLoot();
-  entityManager.forEach(enemy=>drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy)));
+  entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
- drawPlayer();if(sceneMode==="dungeon"){drawArrows();drawAttackEffect();drawBowAim();drawLighting();drawMinimap();}
+ drawPlayer();drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
@@ -758,7 +777,7 @@ function setAttackAim(e){
  if(len>9){const wx=vx/(2*TILE)+vy/TILE,wy=-vx/(2*TILE)+vy/TILE,wl=Math.hypot(wx,wy)||1;facing={x:wx/wl,y:wy/wl};aimVector={x:wx/wl,y:wy/wl};}
 }
 attackStick.addEventListener('pointerdown',e=>{
- if(sceneMode!=="dungeon"||aimPointer!==null)return;
+ if(aimPointer!==null)return;
  e.preventDefault();aimPointer=e.pointerId;aimVector=null;attackStick.classList.add("active");
  try{attackStick.setPointerCapture(e.pointerId)}catch(_){}
  setAttackAim(e);
@@ -794,14 +813,14 @@ document.getElementById("inventoryClose").addEventListener("click",()=>inventory
 statsToggle.addEventListener("click",()=>{const show=statsPanel.hidden;statsPanel.hidden=!show;inventoryLayout.hidden=show;statsToggle.textContent=show?"Назад к инвентарю":"Характеристики";refreshRpgUI();});
 const shopOverlay=document.getElementById("shopOverlay");
 let selectedShopItemId=null,selectedShopInventoryIndex=-1;
-function openShop(){if(sceneMode!=="camp")return;refreshShopUI();shopOverlay.classList.add("open");}
+function openShop(){if(sceneMode!=="camp"||!gameRuntime?.campMerchant?.alive||gameRuntime.campMerchant.hostile)return;refreshShopUI();shopOverlay.classList.add("open");}
 function closeShop(){shopOverlay.classList.remove("open");selectedShopItemId=null;selectedShopInventoryIndex=-1;}
 function refreshShopUI(message="Выберите предмет или товар."){
  const inv=gameRuntime?.rpg?.inventory||[],stock=gameRuntime?.shopStock||[];
  const invGrid=document.getElementById("shopBackpackGrid"),itemsGrid=document.getElementById("shopItemsGrid");
  invGrid.replaceChildren();itemsGrid.replaceChildren();
- inv.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="shopCell filled"+(selectedShopInventoryIndex===index?" selected":"");const name=item.id==="gold_bag"?"Мешок золота":item.id==="monster_essence"?"Эссенция":item.id;b.textContent=name+(item.id==="gold_bag"?" · "+item.amount:item.quantity>1?" ×"+item.quantity:"");b.addEventListener("click",()=>{selectedShopInventoryIndex=index;selectedShopItemId=null;refreshShopUI(name+" · цена продажи: "+(gameRuntime.shopStock.find(x=>x.id===item.id)?.sellPrice??2)+" за штуку.");});invGrid.append(b);});
- stock.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="shopCell"+(selectedShopItemId===item.id?" selected":"");b.textContent=item.name+"\n"+item.buyPrice+" зол. · "+item.stock+" шт.";b.disabled=item.stock<=0;b.addEventListener("click",()=>{selectedShopItemId=item.id;selectedShopInventoryIndex=-1;refreshShopUI(item.description+" Цена: "+item.buyPrice+" золота. Остаток: "+item.stock+".");});itemsGrid.append(b);});
+ inv.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="shopCell filled"+(selectedShopInventoryIndex===index?" selected":"");const name=item.id==="gold_bag"?"Мешок золота":(gameRuntime.shopStock.find(entry=>entry.id===item.id)?.name||(item.id==="monster_essence"?"Эссенция":item.id));b.textContent=name+(item.id==="gold_bag"?" · "+item.amount:item.quantity>1?" ×"+item.quantity:"");b.addEventListener("click",()=>{selectedShopInventoryIndex=index;selectedShopItemId=null;refreshShopUI(name+" · цена продажи: "+(gameRuntime.shopStock.find(x=>x.id===item.id)?.sellPrice??2)+" за штуку.");});invGrid.append(b);});
+ stock.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="shopCell"+(selectedShopItemId===item.id?" selected":"");b.textContent=item.name+"\n"+item.buyPrice+" зол. · На складе: "+item.stock;b.disabled=item.stock<=0;b.addEventListener("click",()=>{selectedShopItemId=item.id;selectedShopInventoryIndex=-1;refreshShopUI(item.description+" Цена за штуку: "+item.buyPrice+" золота. Остаток на складе: "+item.stock+".");});itemsGrid.append(b);});
  document.getElementById("shopDescription").textContent=message;
  document.getElementById("shopGold").textContent=gameRuntime?.coins??0;
  document.getElementById("shopSell").disabled=selectedShopInventoryIndex<0||!inv[selectedShopInventoryIndex]||inv[selectedShopInventoryIndex].id==="gold_bag";
