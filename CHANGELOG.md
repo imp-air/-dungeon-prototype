@@ -1,3 +1,11 @@
+## 2026-12-08 — PostHog game telemetry foundation
+
+- Added privacy-conscious telemetry for application startup, local game-session starts and uncaught runtime errors.
+- Telemetry is disabled safely when the project token is not configured; no session replay or automatic click recording is enabled.
+- Added a GitHub Pages deployment workflow that injects the PostHog project token from the `POSTHOG_PROJECT_TOKEN` repository variable at build time, keeping it out of tracked source files.
+- PostHog receives only technical metadata, build identity and error diagnostics; no account details or player-generated text are collected.
+- The Pages workflow requires GitHub Pages to use the GitHub Actions deployment source and the repository variable to be configured.
+
 ## 2026-12-08 — Runtime build identification
 
 - Added a shared build-info module with a human-readable game version, unique deployment build ID and release channel.
