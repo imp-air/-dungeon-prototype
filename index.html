@@ -258,7 +258,8 @@ function updateInteractionUI(){
  const nearExit=sceneMode==="dungeon"&&Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4;
  const nearGate=Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;
  const loot=sceneMode==="dungeon"?gameRuntime?.getNearbyLoot():null;
- const nearVendor=sceneMode==="camp"&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;\n const nearby=!!loot||nearExit||nearGate||nearVendor;
+ const nearVendor=sceneMode==="camp"&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;
+ const nearby=!!loot||nearExit||nearGate||nearVendor;
  interactButton.classList.toggle("visible",nearby);
  if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
  else interactButton.textContent=sceneMode==="dungeon"?(nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ"):(nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ");
@@ -725,6 +726,7 @@ function frame(t){
   ctx.fillStyle="#7da965";ctx.fillRect(0,0,W,H);
   for(let sum=0;sum<36;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawCampTile(x,y)}
   drawCampDecor();
+  drawCampVendor();
   drawGate(campGate.x,campGate.y);
  }else{
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
