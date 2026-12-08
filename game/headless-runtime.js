@@ -144,7 +144,7 @@ export class HeadlessGameRuntime {
             } else if (brain.cooldown <= 0) {
               const nx = dx / distance, ny = dy / distance;
               this.projectiles.push({ x: guard.x + nx * 0.32, y: guard.y + ny * 0.32,
-                vx: nx * 10, vy: ny * 10, damage: 50, life: 1.4 });
+                vx: nx * 10, vy: ny * 10, damage: 50, life: 1.4, faction: "enemy" });
               brain.cooldown = 1.35;
             }
           },
@@ -529,8 +529,10 @@ export class HeadlessGameRuntime {
     if (this.sceneMode === "dungeon" || campActorsPresent) {
       if (this.sceneMode === "dungeon") this.updateLoot();
       this.updateMelee();
-      this.projectiles = updateProjectiles({
-        projectiles: this.projectiles,
+      const enemyShots = this.projectiles.filter(projectile => projectile.faction === "enemy");
+      const playerShots = this.projectiles.filter(projectile => projectile.faction !== "enemy");
+      const updatedPlayerShots = updateProjectiles({
+        projectiles: playerShots,
         delta,
         isBlocked: (x, y, radius) => this.isBlocked(x, y, radius),
         targets: this.sceneMode === "camp"
@@ -539,6 +541,15 @@ export class HeadlessGameRuntime {
         onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
         removeDeadTargets: () => this.entities.removeDead(),
       });
+      const updatedEnemyShots = updateProjectiles({
+        projectiles: enemyShots,
+        delta,
+        isBlocked: (x, y, radius) => this.isBlocked(x, y, radius),
+        targets: [this.player],
+        onHit: (_player, amount) => this.enemyAttack(amount),
+        removeDeadTargets: () => {},
+      });
+      this.projectiles = [...updatedPlayerShots, ...updatedEnemyShots];
       this.enemyBrains.forEach(brain => {
         if (this.sceneMode === "dungeon"
           ? brain.entity.kind !== "camp_merchant" && brain.entity.kind !== "camp_guard"
