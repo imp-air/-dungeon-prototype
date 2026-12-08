@@ -129,7 +129,7 @@ import { isPositionBlocked } from "./game/collision.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
-import { createFixedStepClock } from "./game/fixed-step.js";
+import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -142,7 +142,7 @@ const roomsLabel=document.getElementById('rooms');
 const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
 const interactButton=document.getElementById("interactButton");
 const deathOverlay=document.getElementById("deathOverlay");
-let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=0;
+let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=null;
 let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[];
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
@@ -619,7 +619,7 @@ function updateSimulationStep(stepDelta){
  }
 }
 function frame(t){
- const frameDelta=Math.min((t-last)/1000||0,.1);last=t;
+ const frameDelta=getFrameDelta(t,last,.1);last=t;
  fixedStepClock.advance(frameDelta,updateSimulationStep);
  const renderDelta=frameDelta;
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,renderDelta*7);cam.y+=(pp.y-cam.y)*Math.min(1,renderDelta*7);
@@ -716,7 +716,7 @@ document.getElementById("localModeButton").addEventListener("click",()=>{
   modeMenu.classList.add("hidden");
   document.getElementById("hint").textContent="ЛОКАЛЬНЫЙ ХОСТ · ИГРОК 1/8 · СЕССИЯ "+sessionInfo.id.slice(0,8);
   generate();
-  last=performance.now();
+  last=null;
   requestAnimationFrame(frame);
  }catch(error){
   console.error("Не удалось запустить локальную сессию",error);
