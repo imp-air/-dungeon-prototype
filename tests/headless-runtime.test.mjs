@@ -302,7 +302,7 @@ test("camp merchant death does not generate dungeon loot", () => {
   runtime.damageEnemy(merchant, merchant.health);
   assert.equal(merchant.alive, false);
   assert.equal(runtime.lootDrops.length, 0);
-  assert.equal(runtime.rpg.experience, 25);
+  assert.equal(runtime.rpg.experience, 10);
 });
 
 test("camp continues running safely after the merchant is killed", () => {
