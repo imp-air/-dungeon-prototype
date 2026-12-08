@@ -26,7 +26,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 ## Current implementation
 
 - Modular browser application using native JavaScript ES modules; no bundler or build step.
-- `index.html` owns live runtime objects, input, rendering, combat integration and the current animation loop; it publishes player/world snapshots through the extracted Game Core modules.
+- `index.html` owns live runtime objects, input, rendering, combat integration and the render loop; gameplay updates are advanced through `game/fixed-step.js` at 30 Hz and it publishes player/world snapshots through the extracted Game Core modules.
 - `entities.js` contains reusable entity health/damage/lifecycle primitives and the entity collection.
 - `enemy-ai.js` contains the first enemy brain, isolated from rendering and health logic.
 - Dungeon generation: game/dungeon-generator.js is a DOM/Canvas-independent Game Core module. It returns the 48 x 48 logical grid, up to 14 randomly placed rooms, two-cell-wide corridors, start/exit locations and map bounds. The random source can be injected. Player reset, dungeon props and enemy spawning remain in index.html.
@@ -35,7 +35,8 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - Player state: `game/player-state.js` serializes and validates a versioned player snapshot without render-only fields.
 - World state: `game/world-state.js` serializes and validates a versioned snapshot of the active map, rooms, obstacles, exploration grid, loot, enemies and their AI state. While in camp, it also retains the suspended dungeon and its player return position.
 - Local session: `game/local-session.js` stores detached player and world snapshots and exposes them through `getSnapshot()`; it validates world snapshots before accepting them.
-- Automated tests: `tests/game-core.test.mjs` covers generation, collision, movement, player serialization, world snapshots and detached session snapshots. Run with `npm test` (Node.js 22+). GitHub Actions runs the suite on pushes to main and pull requests.
+- Fixed-step timing: `game/fixed-step.js` accumulates render-frame time and invokes gameplay updates in constant 1/30-second ticks, with bounded catch-up after long stalls.
+- Automated tests: `tests/game-core.test.mjs` covers generation, collision, movement, fixed-step timing, player serialization, world snapshots and detached session snapshots. Run with `npm test` (Node.js 22+). GitHub Actions runs the suite on pushes to main and pull requests.
 - Rendering: isometric tiles drawn in diagonal order; low wall faces are drawn on exposed edges. `TILE=32` sets the closer camera framing. The player's screen-space light radius is 263px to preserve approximately the same world-space coverage after zooming in. Camera zoom should eventually become a player-facing setting; see `SETTINGS_ROADMAP.md`.
 - Player: simple pixel-art character; camera follows the player. The player is an `Entity` with 100 health.
 - Entity system: shared `Entity` class supports health, damage, healing, death state and hit flash. `EntityManager` stores enemies and removes defeated entities.
@@ -52,7 +53,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - The page opens at the mode-selection menu; the game loop does not start until the player chooses Local Game.
 - Network mode currently displays disabled create/connect placeholders and does not open a socket.
 - Selecting Local Game creates a LocalHostSession from game/local-session.js, registers local-player as both host and player, then starts the existing game loop.
-- Dungeon layout generation, collision decisions, collision-aware movement, player serialization and world snapshot serialization now live in DOM-free Game Core modules under `game/`. `index.html` still owns the live player/world objects, input, Canvas rendering, combat, enemy AI updates and animation loop. The local session receives player snapshots each frame and validated world snapshots at 15 Hz. This is intentionally transitional: the next step is to move authoritative simulation into a shared module before adding a second network implementation.
+- Dungeon layout generation, collision decisions, collision-aware movement, fixed-step timing, player serialization and world snapshot serialization now live in DOM-free Game Core modules under `game/`. `index.html` still owns the live player/world objects, input, Canvas rendering, combat, enemy AI updates and animation loop. The local session receives player snapshots each frame and validated world snapshots at 15 Hz. This is intentionally transitional: the next step is to move authoritative simulation into a shared module before adding a second network implementation.
 - The current local session supports up to eight player slots as a target record, but only one local player is registered. This is not a multiplayer test yet.
 
 ## Code map
