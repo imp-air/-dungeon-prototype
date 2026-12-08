@@ -133,6 +133,8 @@ import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
 import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
 import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js";
+import { initializeTelemetry, captureGameEvent, captureGameError } from "./game/telemetry.js";
+initializeTelemetry({ version: GAME_VERSION, buildId: BUILD_ID, channel: BUILD_CHANNEL });
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -594,7 +596,7 @@ function showRuntimeError(message,details=""){
  panel.textContent="ОШИБКА ИГРЫ\nВерсия: "+GAME_VERSION+"\nСборка: "+BUILD_ID+" ("+BUILD_CHANNEL+")\n"+message+"\n"+details+"\nЭтаж: "+floorLevel+" | Сущности: "+entityManager.entities.length+" | Добыча: "+lootDrops.length+"\nИгрок: "+player.x.toFixed(2)+", "+player.y.toFixed(2)+" | Сцена: "+sceneMode;
 }
 window.addEventListener("error",e=>showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||"")));
-window.addEventListener("unhandledrejection",e=>showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||"")));
+window.addEventListener("unhandledrejection",e=>{captureGameError(e.reason,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||""));});
 function updateSimulationStep(stepDelta){
  dt=stepDelta;
  if(!player.alive){deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;}
@@ -716,6 +718,7 @@ document.getElementById("localModeButton").addEventListener("click",()=>{
  try{
   localHostSession=new LocalHostSession({maxPlayers:8});
   const sessionInfo=localHostSession.start();
+  captureGameEvent("game_session_started",{game_version:GAME_VERSION,build_id:BUILD_ID,mode:"local",max_players:8});
   document.body.classList.add("game-active");
   modeMenu.classList.add("hidden");
   document.getElementById("hint").textContent="ЛОКАЛЬНЫЙ ХОСТ · ИГРОК 1/8 · СЕССИЯ "+sessionInfo.id.slice(0,8);
