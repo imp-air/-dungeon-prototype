@@ -254,6 +254,17 @@ test("camp combat does not let the player damage dungeon enemies", () => {
 });
 
 
+test("camp merchant death does not generate dungeon loot", () => {
+  const runtime = makeRuntime({ sceneMode: "camp" });
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  const merchant = runtime.ensureCampMerchant({ x: 4, y: 3 });
+  runtime.damageEnemy(merchant, merchant.health);
+  assert.equal(merchant.alive, false);
+  assert.equal(runtime.lootDrops.length, 0);
+  assert.equal(runtime.rpg.experience, 25);
+});
+
 test("camp continues running safely after the merchant is killed", () => {
   const runtime = makeRuntime();
   runtime.setScene({ world: makeWorld(), obstacles: [], sceneMode: "camp" });
