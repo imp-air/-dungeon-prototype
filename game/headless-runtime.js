@@ -8,8 +8,8 @@ import { isPositionBlocked } from "./collision.js";
 import { moveWithCollision } from "./movement.js";
 import { updateProjectiles, resolveMeleeTargets, normalizeDirection } from "./combat.js";
 import { collectNearbyLoot, createEnemyLootDrops } from "./loot.js";
+import { createRpgState, awardExperience, spendAttributePoint, getDerivedPlayerStats } from "./rpg.js";
 
-const PLAYER_SPEED = 3.1;
 const PLAYER_RADIUS = 0.24;
 const ENEMY_DAMAGE = 9;
 const PLAYER_INVULNERABILITY = 0.72;
@@ -17,7 +17,6 @@ const MELEE_COOLDOWN = 0.42;
 const MELEE_WINDOW = 0.42;
 const MELEE_DURATION = 0.28;
 const MELEE_RANGE = 1.18;
-const MELEE_DAMAGE = 24;
 const BOW = Object.freeze({ cooldown: 0.52, damage: 16, speed: 16.875, life: 1.1 });
 
 export class HeadlessGameRuntime {
@@ -45,6 +44,8 @@ export class HeadlessGameRuntime {
     }
     this.world = world.map(row => row.slice());
     this.player = player;
+    this.rpg = createRpgState(player.rpg || {});
+    player.rpg = this.rpg;
     this.obstacles = obstacles.map(item => ({ ...item }));
     this.sceneMode = sceneMode;
     this.random = random;
@@ -146,7 +147,7 @@ export class HeadlessGameRuntime {
     if (this.input.attack === null && Math.hypot(x, y) > 0.08) {
       this.facing = normalizeDirection({ x, y });
     }
-    this.moveEntity(this.player, x, y, delta, PLAYER_SPEED);
+    this.moveEntity(this.player, x, y, delta, getDerivedPlayerStats(this.rpg).moveSpeed);
   }
 
   enemyAttack() {
@@ -158,7 +159,10 @@ export class HeadlessGameRuntime {
 
   damageEnemy(enemy, amount) {
     applyDamage(enemy, amount, {
-      onDeath: killed => this.lootDrops.push(...createEnemyLootDrops(killed, this.random)),
+      onDeath: killed => {
+        this.lootDrops.push(...createEnemyLootDrops(killed, this.random));
+        awardExperience(this.rpg, Number.isInteger(killed.experienceReward) && killed.experienceReward > 0 ? killed.experienceReward : 25);
+      },
     });
   }
 
@@ -194,7 +198,7 @@ export class HeadlessGameRuntime {
       direction: this.attackFacing,
       targets: this.entities.entities,
       range: MELEE_RANGE,
-      damage: MELEE_DAMAGE,
+      damage: getDerivedPlayerStats(this.rpg).meleeDamage,
       hitTargets: this.attackHitTargets,
       onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
       onKnockback: (enemy, dx, dy, push) => this.moveEntity(enemy, dx, dy, 1, push),
@@ -208,9 +212,13 @@ export class HeadlessGameRuntime {
       lootDrops: this.lootDrops,
       onCoin: drop => { this.coins += 1; this.callbacks.onCoin(drop, this.coins); },
       onHeal: amount => this.player.heal(amount),
+      onItem: drop => this.addInventoryItem(drop.itemId || drop.type),
       onChange: drop => this.callbacks.onLootCollected(drop),
     });
   }
+
+  addInventoryItem(itemId) { const stack=this.rpg.inventory.find(item=>item.id===itemId); if(stack)stack.quantity++; else this.rpg.inventory.push({id:itemId,quantity:1}); }
+  spendAttributePoint(attribute) { return spendAttributePoint(this.rpg,attribute); }
 
   step(delta) {
     if (!Number.isFinite(delta) || delta < 0) throw new RangeError("Step delta must be non-negative and finite");
@@ -255,6 +263,7 @@ export class HeadlessGameRuntime {
     return {
       sceneMode: this.sceneMode,
       coins: this.coins,
+      rpg: { ...this.rpg, inventory: this.rpg.inventory.map(item => ({ ...item })) },
       player: {
         id: this.player.id,
         x: this.player.x, y: this.player.y,
