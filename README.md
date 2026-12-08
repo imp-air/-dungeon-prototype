@@ -6,7 +6,7 @@ A small browser-playable isometric dungeon prototype. The game uses native JavaS
 
 GitHub Pages: https://imp-air.github.io/-dungeon-prototype/
 
-Open on a phone in landscape orientation. The browser version asks you to rotate the phone; it does not force orientation itself.
+Open on a phone in landscape orientation. The browser version asks you to rotate the phone; it does not force orientation itself. After each development update, use the [Browser Launch Test Checklist](BROWSER_TEST_CHECKLIST.md) to check the published build.
 
 ## Startup modes
 
