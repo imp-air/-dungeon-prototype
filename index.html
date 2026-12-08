@@ -160,6 +160,7 @@ let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
 let gameRuntime=null,pendingAttack=null,worldSnapshotAccumulator=0;
+const previousRenderPositions=new Map();let renderAlpha=0;
 let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
 const BOW={cooldown:.52,damage:16,speed:16.875,life:1.1};
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
@@ -323,7 +324,7 @@ function drawArrows(){
   ctx.fillStyle="#dce1e8";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.strokeStyle="#a94d43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-5,0);ctx.lineTo(-8,2);ctx.stroke();ctx.restore();
  }
 }
-function drawBowAim(){if(aimPointer===null)return;const p=screenPoint(player.x,player.y),q=screenPoint(player.x+facing.x*4,player.y+facing.y*4);ctx.save();ctx.strokeStyle=weaponMode==="bow"?"rgba(255,220,165,.75)":"rgba(210,220,245,.5)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
+function drawBowAim(){if(aimPointer===null)return;const position=getRenderPosition(player),p=screenPoint(position.x,position.y),q=screenPoint(position.x+facing.x*4,position.y+facing.y*4);ctx.save();ctx.strokeStyle=weaponMode==="bow"?"rgba(255,220,165,.75)":"rgba(210,220,245,.5)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
  resolveMeleeTargets({
@@ -339,7 +340,7 @@ function updateAttackHits(){
  });
 }
 function drawEnemy(enemy,brain){
- const p=screenPoint(enemy.x,enemy.y),x=p.x,y=p.y;
+ const position=getRenderPosition(enemy),p=screenPoint(position.x,position.y),x=p.x,y=p.y;
  ctx.fillStyle="#090b12aa";ctx.beginPath();ctx.ellipse(x,y+5,9,5,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=enemy.hitFlash>0?"#f0d7c8":"#9298a5";
  ctx.beginPath();ctx.ellipse(x,y-3,8,7,0,0,Math.PI*2);ctx.fill();
@@ -351,7 +352,7 @@ function drawEnemy(enemy,brain){
 }
 function drawAttackEffect(){
  if(attackAnimation<=0)return;
- const p=screenPoint(player.x,player.y);
+ const position=getRenderPosition(player),p=screenPoint(position.x,position.y);
  // Use the direction captured from the attack joystick, not movement facing.
  const angle=Math.atan2(attackFacing.y,attackFacing.x);
  // Draw in world space, using the dungeon's isometric transform.
@@ -403,6 +404,11 @@ function drawTile(x,y){
  if(wallCell(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill();ctx.strokeStyle='#343d52';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx-TILE+5,sy+TILE*.5+4);ctx.lineTo(sx-3,sy+TILE+4);ctx.stroke();if(campHash(x,y,61)>.62){ctx.fillStyle='#42495a';ctx.fillRect(sx-TILE+8,sy+TILE*.5+3,4,2);}}
  if(wallCell(x-1,y)){ctx.beginPath();ctx.moveTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx+TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#282e40';ctx.fill();ctx.strokeStyle='#41495b';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx+TILE-5,sy+TILE*.5+4);ctx.lineTo(sx+3,sy+TILE+4);ctx.stroke();if(campHash(x,y,62)>.65){ctx.fillStyle='#4b5262';ctx.fillRect(sx+TILE-12,sy+TILE*.5+4,4,2);}}
 }
+function getRenderPosition(entity){
+ const previous=previousRenderPositions.get(entity);
+ if(!previous)return {x:entity.x,y:entity.y};
+ return {x:previous.x+(entity.x-previous.x)*renderAlpha,y:previous.y+(entity.y-previous.y)*renderAlpha};
+}
 function screenPoint(x,y){
  const p=iso(x,y);return {x:p.x-cam.x+W/2,y:p.y-cam.y+H/2};
 }
@@ -415,7 +421,7 @@ const playerRunSprites=Array.from({length:10},(_,i)=>{
  return img;
 });
 function drawPlayer(){
- const {x,y}=screenPoint(player.x,player.y);
+ const position=getRenderPosition(player),{x,y}=screenPoint(position.x,position.y);
  ctx.fillStyle='#11131b88';ctx.beginPath();ctx.ellipse(x,y+7,10,5,0,0,Math.PI*2);ctx.fill();
  const moving=Math.hypot(joy.x,joy.y)>.08;
  const direction=(Math.round((Math.atan2(facing.y,facing.x)+Math.PI)/(Math.PI/4))+8)%8;
@@ -505,7 +511,7 @@ function drawLighting(){
  // The darkness mask and warm glow are deliberately separate layers.
  // destination-out is used ONLY on the mask canvas; it must never erase
  // the dungeon or the player drawn on the main canvas.
- const hero=screenPoint(player.x,player.y);
+ const position=getRenderPosition(player),hero=screenPoint(position.x,position.y);
  const lights=[{x:hero.x,y:hero.y,radius:263,warmth:.48},...LIGHT_SOURCES.map(l=>{
   const p=screenPoint(l.x,l.y);return {x:p.x,y:p.y,radius:l.radius||150,warmth:l.warmth??.35};
  })];
@@ -609,6 +615,8 @@ window.addEventListener("error",e=>{const error=e.error||new Error(e.message||"�
 window.addEventListener("unhandledrejection",e=>{captureGameError(e.reason,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||""));});
 const updateSimulationStep=(stepDelta)=>{
  if(!gameRuntime)return;
+ previousRenderPositions.set(player,{x:player.x,y:player.y});
+ for(const entity of entityManager.entities)previousRenderPositions.set(entity,{x:entity.x,y:entity.y});
  gameRuntime.setInput({x:joy.x,y:joy.y,attack:pendingAttack,weapon:weaponMode});
  pendingAttack=null;
  gameRuntime.step(stepDelta);
@@ -642,9 +650,9 @@ const updateSimulationStep=(stepDelta)=>{
 };
 function frame(t){
  const frameDelta=getFrameDelta(t,last,.1);last=t;
- fixedStepClock.advance(frameDelta,updateSimulationStep);
- const renderDelta=frameDelta;
- const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,renderDelta*7);cam.y+=(pp.y-cam.y)*Math.min(1,renderDelta*7);
+ const clockState=fixedStepClock.advance(frameDelta,updateSimulationStep);
+ renderAlpha=clockState.alpha;
+ const renderPlayer=getRenderPosition(player),pp=iso(renderPlayer.x,renderPlayer.y);cam.x=pp.x;cam.y=pp.y;
  ctx.clearRect(0,0,W,H);
  if(sceneMode==="camp"){
   ctx.fillStyle="#7da965";ctx.fillRect(0,0,W,H);
