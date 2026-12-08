@@ -229,6 +229,7 @@ function enterCamp(){
  world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
  gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
  gameRuntime?.ensureCampMerchant({x:7.5,y:9.7});
+ gameRuntime?.ensureCampGuards();
  if(gameRuntime){entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;}
  player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
@@ -243,19 +244,23 @@ function returnToDungeon(){
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
 }
-let campInteractionTarget=null;
+let campInteractionTarget=null,campExitNoticeUntil=0;
+const campExit={x:9.5,y:16.65};
 function resolveCampInteractionTarget(){
  if(sceneMode!=="camp"){campInteractionTarget=null;return null;}
  const gateDistance=Math.hypot(player.x-campGate.x,player.y-campGate.y);
+ const exitDistance=Math.hypot(player.x-campExit.x,player.y-campExit.y);
  const merchant=gameRuntime?.campMerchant;
- const vendorAvailable=!!merchant?.alive&&!merchant.hostile;
- const vendorDistance=Math.hypot(player.x-7.5,player.y-9.7);
+ const vendorAvailable=!!merchant?.alive&&!merchant.hostile&&!merchant.fleeing;
+ const vendorDistance=merchant?Math.hypot(player.x-merchant.x,player.y-merchant.y):Infinity;
  // Separate enter/leave radii prevent the interaction prompt from flickering
  // when collision and movement place the player on the edge of its range.
  if(campInteractionTarget==="vendor"&&vendorAvailable&&vendorDistance<=1.9)return "vendor";
  if(campInteractionTarget==="gate"&&gateDistance<=1.65)return "gate";
+ if(campInteractionTarget==="exit"&&exitDistance<=1.5)return "exit";
  if(vendorAvailable&&vendorDistance<=1.5){campInteractionTarget="vendor";return "vendor";}
  if(gateDistance<=1.2){campInteractionTarget="gate";return "gate";}
+ if(exitDistance<=1.15){campInteractionTarget="exit";return "exit";}
  campInteractionTarget=null;
  return null;
 }
@@ -274,6 +279,7 @@ function interact(){
   const target=resolveCampInteractionTarget();
   if(target==="vendor"){openShop();return;}
   if(target==="gate"){returnToDungeon();return;}
+  if(target==="exit"){campExitNoticeUntil=performance.now()+2600;updateInteractionUI();return;}
  }
 }
 function updateInteractionUI(){
@@ -283,13 +289,15 @@ function updateInteractionUI(){
  const nearGate=sceneMode==="dungeon"
   ?Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35
   :campTarget==="gate";
+ const nearCampExit=campTarget==="exit";
  const loot=sceneMode==="dungeon"?gameRuntime?.getNearbyLoot():null;
  const nearVendor=campTarget==="vendor";
- const nearby=!!loot||nearExit||nearGate||nearVendor;
+ const nearby=!!loot||nearExit||nearGate||nearVendor||nearCampExit;
  interactButton.classList.toggle("visible",nearby);
  if(!nearby)interactButton.textContent="";
  else if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
  else if(sceneMode==="dungeon")interactButton.textContent=nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ";
+ else if(nearCampExit)interactButton.textContent=performance.now()<campExitNoticeUntil?"ВЫХОД ПОЯВИТСЯ В БУДУЩИХ ОБНОВЛЕНИЯХ":"ПОКИНУТЬ ЛАГЕРЬ · СКОРО";
  else interactButton.textContent=nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("inventoryToggle").style.display="";
@@ -338,7 +346,7 @@ function drawCampTile(x,y){
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
  if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
- const path=(x===9||x===10)&&y>=7&&y<=14,clearing=Math.hypot(x-9.5,y-12.5)<2.4,shade=(x*7+y*13)%4;
+ const path=(x===9||x===10)&&y>=7&&y<=17,clearing=Math.hypot(x-9.5,y-12.5)<2.4,shade=(x*7+y*13)%4;
  ctx.fillStyle=path||clearing?["#9a8059","#a58a61","#927752"][shade%3]:["#79a95f","#80b366","#75a45a","#84b86a"][shade];ctx.fill();
  ctx.strokeStyle=path||clearing?"#806b4e":"#638c50";ctx.lineWidth=.55;ctx.stroke();
  if(!path&&!clearing){for(let i=0;i<3;i++){const r=campHash(x,y,i),a=campHash(y,x,i+9);ctx.strokeStyle=r>.5?"#527f43":"#9ac878";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(sx+(r-.5)*18,sy+TILE*.5+a*5);ctx.lineTo(sx+(r-.5)*18+(a-.5)*5,sy+TILE*.5-3-r*4);ctx.stroke();}if(campHash(x,y,20)>.91){ctx.fillStyle="#e5d28a";ctx.fillRect(sx+(campHash(x,y,21)-.5)*22,sy+TILE*.5+campHash(y,x,22)*5,2,2);}}
@@ -348,7 +356,7 @@ function drawCampTree(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle=
 function drawCampTent(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle="#0007";ctx.beginPath();ctx.ellipse(sx,sy+3,19,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#6b4935";ctx.beginPath();ctx.moveTo(sx-18,sy);ctx.lineTo(sx,sy-26);ctx.lineTo(sx+18,sy);ctx.closePath();ctx.fill();ctx.fillStyle="#9a7650";ctx.beginPath();ctx.moveTo(sx-13,sy-2);ctx.lineTo(sx,sy-23);ctx.lineTo(sx+2,sy-2);ctx.closePath();ctx.fill();ctx.fillStyle="#30251f";ctx.beginPath();ctx.moveTo(sx-3,sy);ctx.lineTo(sx,sy-13);ctx.lineTo(sx+8,sy);ctx.closePath();ctx.fill();}
 function drawCampRock(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(sx,sy+3,17,7,0,0,Math.PI*2);ctx.fill();for(const [ox,oy,rx,ry,c] of [[-8,-4,8,7,"#777d78"],[1,-8,10,9,"#969b91"],[9,-3,7,6,"#666e6a"]]){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(sx+ox,sy+oy,rx,ry,-.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b1b5a7";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sx+ox-3,sy+oy-3);ctx.lineTo(sx+ox+1,sy+oy-5);ctx.stroke();}}
 function drawCampfire(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y,flick=Math.sin(performance.now()*.012)*2;ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(sx,sy+3,15,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#62432d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx-10,sy-3);ctx.lineTo(sx+10,sy+2);ctx.moveTo(sx-9,sy+3);ctx.lineTo(sx+8,sy-4);ctx.stroke();ctx.fillStyle="#e85d24";ctx.beginPath();ctx.moveTo(sx-6,sy-3);ctx.quadraticCurveTo(sx-10,sy-17-flick,sx,sy-20-flick);ctx.quadraticCurveTo(sx+11,sy-11,sx+5,sy-3);ctx.closePath();ctx.fill();ctx.fillStyle="#ffc15b";ctx.beginPath();ctx.moveTo(sx-3,sy-3);ctx.quadraticCurveTo(sx-3,sy-13-flick,sx+2,sy-15-flick);ctx.quadraticCurveTo(sx+8,sy-7,sx+3,sy-3);ctx.closePath();ctx.fill();}
-function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++){const edge=Math.min(x,y,17-x,17-y),scatter=campHash(x,y,7)>.91;if((edge<=1||(edge===2&&campHash(x,y,8)>.48)||scatter)&&!(x>=7&&x<=12&&y>=6&&y<=14))trees.push({x:x+.5,y:y+.5});}trees.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return trees;}
+function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++){const edge=Math.min(x,y,17-x,17-y),scatter=campHash(x,y,7)>.91;if((edge<=1||(edge===2&&campHash(x,y,8)>.48)||scatter)&&!(x>=7&&x<=12&&y>=6&&y<=17))trees.push({x:x+.5,y:y+.5});}trees.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return trees;}
 function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:9.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
 function drawCampVendor(){
@@ -368,7 +376,27 @@ function drawCampVendor(){
  ctx.fillStyle=hostile?"#8e3439":"#7a4650";ctx.fillRect(mx-9,my-17,18,21);
  ctx.fillStyle="#d0ad78";ctx.fillRect(mx-5,my-29,10,12);
  ctx.fillStyle="#302b2a";ctx.fillRect(mx-5,my-30,10,4);ctx.fillRect(mx-3,my-23,2,2);ctx.fillRect(mx+2,my-23,2,2);
- if(hostile){ctx.fillStyle="#f1c0a1";ctx.fillRect(mx-1,my-39,3,5);ctx.fillRect(mx-1,my-32,3,3);ctx.fillStyle="#321e27";ctx.fillRect(mx-12,my-45,24,3);ctx.fillStyle="#b95b62";ctx.fillRect(mx-12,my-45,24*(merchant.health/merchant.maxHealth),3);}
+ if(merchant.fleeing||merchant.hitFlash>0){ctx.fillStyle="#321e27";ctx.fillRect(mx-12,my-45,24,3);ctx.fillStyle="#b95b62";ctx.fillRect(mx-12,my-45,24*(merchant.health/merchant.maxHealth),3);}
+}
+function drawCampGuards(){
+ for(const guard of (gameRuntime?.campGuards||[])){
+  if(!guard?.alive)continue;
+  const pos=getRenderPosition(guard),p=screenPoint(pos.x,pos.y),x=p.x,y=p.y;
+  ctx.fillStyle="#11131b88";ctx.beginPath();ctx.ellipse(x,y+7,10,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#20283a";ctx.fillRect(x-6,y+5,5,7);ctx.fillRect(x+2,y+5,5,7);
+  ctx.fillStyle=guard.hitFlash>0?"#f0d7c8":"#737d86";ctx.fillRect(x-9,y-17,18,21);
+  ctx.fillStyle="#aeb8bf";ctx.fillRect(x-8,y-15,16,4);ctx.fillRect(x-10,y-5,20,3);
+  ctx.fillStyle="#c9b28d";ctx.fillRect(x-5,y-29,10,12);
+  ctx.fillStyle="#8b969e";ctx.fillRect(x-7,y-32,14,5);ctx.fillRect(x-9,y-28,3,7);ctx.fillRect(x+6,y-28,3,7);
+  if(guard.weapon==="bow"){
+   ctx.strokeStyle="#76543a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+10,y-9,8,-Math.PI/2,Math.PI/2);ctx.stroke();
+   ctx.strokeStyle="#d8c49b";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+10,y-17);ctx.lineTo(x+10,y-1);ctx.stroke();
+  }else{
+   ctx.strokeStyle="#c5ccd1";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+9,y-8);ctx.lineTo(x+15,y-28);ctx.stroke();
+   ctx.strokeStyle="#6b5541";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+5,y-8);ctx.lineTo(x+12,y-10);ctx.stroke();
+  }
+  if(guard.hostile||guard.hitFlash>0){ctx.fillStyle="#321e27";ctx.fillRect(x-12,y-45,24,3);ctx.fillStyle="#b95b62";ctx.fillRect(x-12,y-45,24*(guard.health/guard.maxHealth),3);}
+ }
 }
 function drawCampDecor(){for(const t of getCampTrees())drawCampTree(t.x,t.y);drawCampRock(6.5,6.5);drawCampRock(12.5,6.5);drawCampTent(4.5,11.5);drawCampTent(14.5,11.5);drawCampfire(9.5,10.2);for(const [x,y] of [[3.5,12.5],[15.5,12.5]]){const p=screenPoint(x,y);ctx.fillStyle="#5a4833";ctx.fillRect(p.x-2,p.y-13,4,14);ctx.fillStyle="#f5c46e";ctx.fillRect(p.x-3,p.y-14,6,5);ctx.fillStyle="#ffdf91";ctx.fillRect(p.x-1,p.y-13,2,3);}}
 function drawGate(x,y){
@@ -772,6 +800,7 @@ function frame(t){
   for(let sum=0;sum<36;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawCampTile(x,y)}
   drawCampDecor();
   drawCampVendor();
+  drawCampGuards();
   drawGate(campGate.x,campGate.y);
  }else{
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
@@ -838,7 +867,7 @@ document.getElementById("inventoryClose").addEventListener("click",()=>inventory
 statsToggle.addEventListener("click",()=>{const show=statsPanel.hidden;statsPanel.hidden=!show;inventoryLayout.hidden=show;statsToggle.textContent=show?"Назад к инвентарю":"Характеристики";refreshRpgUI();});
 const shopOverlay=document.getElementById("shopOverlay");
 let selectedShopItemId=null,selectedShopInventoryIndex=-1;
-function openShop(){if(sceneMode!=="camp"||!gameRuntime?.campMerchant?.alive||gameRuntime.campMerchant.hostile)return;refreshShopUI();shopOverlay.classList.add("open");}
+function openShop(){if(sceneMode!=="camp"||!gameRuntime?.campMerchant?.alive||gameRuntime.campMerchant.hostile||gameRuntime.campMerchant.fleeing)return;refreshShopUI();shopOverlay.classList.add("open");}
 function closeShop(){shopOverlay.classList.remove("open");selectedShopItemId=null;selectedShopInventoryIndex=-1;}
 function refreshShopUI(message="Выберите предмет или товар."){
  const inv=gameRuntime?.rpg?.inventory||[],stock=gameRuntime?.shopStock||[];
