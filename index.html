@@ -58,7 +58,30 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .cheatRow input{width:100%;min-width:0;padding:8px;border:1px solid #596078;border-radius:6px;background:#080d18;color:#fff;font:13px ui-monospace,monospace}
 .cheatRow button{padding:8px 10px;border:1px solid #8a795e;border-radius:6px;background:#493522;color:#fff1d7;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s}.cheatRow button.applied{background:#315c45;border-color:#83c9a0;box-shadow:0 0 0 3px #83c9a033;transform:scale(1.04)}
 #cheatNote{min-height:16px;margin:10px 0 0;color:#aab1c5;font-size:10px;line-height:1.4}
-@media (orientation:portrait){#rotate{display:flex}#hud{display:none}canvas{visibility:hidden}}
+ 
+#shopOverlay{display:none;position:fixed;inset:0;z-index:1004;align-items:center;justify-content:center;padding:12px;background:#05070ddd;pointer-events:auto}
+#shopOverlay.open{display:flex}
+#shopPanel{width:min(96vw,860px);max-height:92vh;overflow:auto;padding:14px;border:1px solid #9a8059;border-radius:14px;background:linear-gradient(145deg,#1b211f,#101722 55%,#191a1d);box-shadow:0 18px 70px #000c}
+#shopHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#f0d7a8;font-size:14px;letter-spacing:.1em}
+#shopClose{border:1px solid #786348;background:#302a22;color:#f5e6ca;border-radius:8px;padding:8px 12px}
+#shopColumns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shopSection{min-width:0;padding:10px;border:1px solid #74634788;border-radius:9px;background:#080d18aa}
+.shopLabel{margin-bottom:8px;color:#cdb78f;font-size:10px;letter-spacing:.12em}
+#shopBackpackGrid,#shopItemsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.shopCell{min-width:0;min-height:56px;padding:6px;border:1px solid #596078;border-radius:7px;background:#1a2232;color:#d9deeb;font-size:10px;text-align:center;overflow-wrap:anywhere}
+.shopCell.filled{border-color:#9b8058;background:#302a22;color:#f3d9a5}
+.shopCell.selected{outline:2px solid #d5b17b;outline-offset:1px}
+#shopDescription{min-height:38px;margin-top:10px;color:#b8c0cf;font-size:11px;line-height:1.45}
+#shopActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#shopQuantity{width:72px;padding:8px;border:1px solid #75634b;border-radius:6px;background:#080d18;color:#fff;font:13px ui-monospace,monospace}
+#shopBuy,#shopSell{padding:8px 12px;border:1px solid #9a8059;border-radius:7px;background:#60462d;color:#fff0d3}
+#shopSell{background:#344a3c;border-color:#688b70}
+#shopBuy:disabled,#shopSell:disabled{opacity:.35}
+#shopBalance{margin-top:10px;color:#f2d18a;font-size:11px}
+#inventoryContext input{width:64px;margin-left:8px;padding:6px;border:1px solid #75634b;border-radius:6px;background:#080d18;color:#fff}
+#inventoryContext button:disabled{opacity:.35}
+@media(max-width:620px){#shopColumns{grid-template-columns:1fr}#shopBackpackGrid,#shopItemsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+\n@media (orientation:portrait){#rotate{display:flex}#hud{display:none}canvas{visibility:hidden}}
 #deathOverlay{display:none;position:fixed;inset:0;z-index:1100;align-items:center;justify-content:center;padding:24px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 34%,rgba(0,0,0,.78) 100%),rgba(170,0,22,.80)}
 #deathOverlay.open{display:flex}
 #deathCard{width:min(360px,90vw);padding:28px 24px;text-align:center;border:1px solid #ff9a9a88;border-radius:14px;background:rgba(28,5,10,.78);box-shadow:0 18px 60px #0009}
@@ -130,7 +153,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
    <canvas id="minimap" width="632" height="448"></canvas>
   </div>
  </div>
- <div id="inventoryOverlay"><div id="inventoryPanel"><div id="inventoryHeader"><span>ИНВЕНТАРЬ</span><div style="display:flex;gap:6px"><button id="statsToggle">Характеристики</button><button id="inventoryClose">Закрыть ✕</button></div></div><div id="inventoryLayout"><section id="characterPanel"><div class="inventoryLabel">ПЕРСОНАЖ И СНАРЯЖЕНИЕ</div><div id="characterPreview"><div class="inventoryHero"><i></i></div></div><div id="equipmentSlots"><div class="equipmentSlot">Голова</div><div class="equipmentSlot">Амулет</div><div class="equipmentSlot">Плащ</div><div class="equipmentSlot">Оружие</div><div class="equipmentSlot">Броня</div><div class="equipmentSlot">Щит</div><div class="equipmentSlot">Перчатки</div><div class="equipmentSlot">Пояс</div><div class="equipmentSlot">Обувь</div></div></section><section id="backpackPanel"><div class="inventoryLabel">РЮКЗАК</div><div id="backpackGrid"></div><div id="inventoryContext">Выберите предмет, чтобы открыть действия.</div><div id="inventoryCoinTotal">Всего монет: <span id="inventoryCoinValue">0</span></div></section></div><section id="statsPanel" hidden><h3>ХАРАКТЕРИСТИКИ ПЕРСОНАЖА</h3><div class="statRow"><span>Уровень</span><strong id="rpgLevel">1</strong></div><div id="statsMeta">Опыт: <span id="rpgXp">0 / 100</span></div><div id="statsProgress"><div id="statsProgressFill"></div></div><div class="statRow"><span>Свободные очки</span><strong id="rpgPoints">0</strong></div><div class="statRow"><span>Сила · урон ближнего боя</span><span><strong id="strengthValue">0</strong> <button id="strengthAdd" type="button">+</button></span></div><div class="statRow"><span>Ловкость · скорость движения</span><span><strong id="agilityValue">0</strong> <button id="agilityAdd" type="button">+</button></span></div><div id="statsMeta">Сила не влияет на урон лука. Каждое очко ловкости увеличивает скорость на 5%, каждое очко силы добавляет 3 единицы урона ближнего боя.</div></section></div></div></div><div id="cheatOverlay" role="dialog" aria-modal="true" aria-labelledby="cheatTitle"><div id="cheatPanel"><div id="cheatHeader"><span id="cheatTitle">ВРЕМЕННЫЕ ЧИТЫ</span><button id="cheatClose" type="button">Закрыть ✕</button></div><div class="cheatRow"><label for="cheatGold">Золото</label><input id="cheatGold" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatGoldApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatStrength">Сила</label><input id="cheatStrength" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatStrengthApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatAgility">Ловкость</label><input id="cheatAgility" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatAgilityApply" type="button">Установить</button></div><p id="cheatNote">Значения устанавливаются напрямую. Очки прокачки не расходуются.</p></div></div><div id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div id="deathCard"><h1 id="deathTitle">ВЫ ПОГИБЛИ</h1><p id="deathText">Подземелье оказалось сильнее.</p><button id="deathReturn">вы дед</button></div></div>
+ <div id="inventoryOverlay"><div id="inventoryPanel"><div id="inventoryHeader"><span>ИНВЕНТАРЬ</span><div style="display:flex;gap:6px"><button id="statsToggle">Характеристики</button><button id="inventoryClose">Закрыть ✕</button></div></div><div id="inventoryLayout"><section id="characterPanel"><div class="inventoryLabel">ПЕРСОНАЖ И СНАРЯЖЕНИЕ</div><div id="characterPreview"><div class="inventoryHero"><i></i></div></div><div id="equipmentSlots"><div class="equipmentSlot">Голова</div><div class="equipmentSlot">Амулет</div><div class="equipmentSlot">Плащ</div><div class="equipmentSlot">Оружие</div><div class="equipmentSlot">Броня</div><div class="equipmentSlot">Щит</div><div class="equipmentSlot">Перчатки</div><div class="equipmentSlot">Пояс</div><div class="equipmentSlot">Обувь</div></div></section><section id="backpackPanel"><div class="inventoryLabel">РЮКЗАК</div><div id="backpackGrid"></div><div id="inventoryContext">Выберите предмет, чтобы открыть действия.</div><div id="inventoryCoinTotal">Всего монет: <span id="inventoryCoinValue">0</span></div></section></div><section id="statsPanel" hidden><h3>ХАРАКТЕРИСТИКИ ПЕРСОНАЖА</h3><div class="statRow"><span>Уровень</span><strong id="rpgLevel">1</strong></div><div id="statsMeta">Опыт: <span id="rpgXp">0 / 100</span></div><div id="statsProgress"><div id="statsProgressFill"></div></div><div class="statRow"><span>Свободные очки</span><strong id="rpgPoints">0</strong></div><div class="statRow"><span>Сила · урон ближнего боя</span><span><strong id="strengthValue">0</strong> <button id="strengthAdd" type="button">+</button></span></div><div class="statRow"><span>Ловкость · скорость движения</span><span><strong id="agilityValue">0</strong> <button id="agilityAdd" type="button">+</button></span></div><div id="statsMeta">Сила не влияет на урон лука. Каждое очко ловкости увеличивает скорость на 5%, каждое очко силы добавляет 3 единицы урона ближнего боя.</div></section></div></div></div><div id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div id="shopPanel"><div id="shopHeader"><span id="shopTitle">ЛАВКА ПУТНИКА</span><button id="shopClose" type="button">Закрыть ✕</button></div><div id="shopColumns"><section class="shopSection"><div class="shopLabel">ВАШ РЮКЗАК · ВЫБЕРИТЕ ПРЕДМЕТ ДЛЯ ПРОДАЖИ</div><div id="shopBackpackGrid"></div><div id="shopDescription">Выберите предмет или товар.</div><div id="shopActions"><label for="shopQuantity" class="shopLabel">Количество</label><input id="shopQuantity" type="number" min="1" step="1" value="1"><button id="shopSell" type="button" disabled>Продать</button><button id="shopBuy" type="button" disabled>Купить</button></div><div id="shopBalance">Золото: <span id="shopGold">0</span></div></section><section class="shopSection"><div class="shopLabel">ТОВАРЫ ТОРГОВЦА</div><div id="shopItemsGrid"></div></section></div></div></div><div id="cheatOverlay" role="dialog" aria-modal="true" aria-labelledby="cheatTitle"><div id="cheatPanel"><div id="cheatHeader"><span id="cheatTitle">ВРЕМЕННЫЕ ЧИТЫ</span><button id="cheatClose" type="button">Закрыть ✕</button></div><div class="cheatRow"><label for="cheatGold">Золото</label><input id="cheatGold" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatGoldApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatStrength">Сила</label><input id="cheatStrength" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatStrengthApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatAgility">Ловкость</label><input id="cheatAgility" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatAgilityApply" type="button">Установить</button></div><p id="cheatNote">Значения устанавливаются напрямую. Очки прокачки не расходуются.</p></div></div><div id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div id="deathCard"><h1 id="deathTitle">ВЫ ПОГИБЛИ</h1><p id="deathText">Подземелье оказалось сильнее.</p><button id="deathReturn">вы дед</button></div></div>
 <script type="module">
 import { Entity, EntityManager } from "./entities.js";
 import { createSeededRandom } from "./game/random.js";
@@ -228,17 +251,17 @@ function interact(){
   }
   if(Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4){floorLevel++;captureGameEvent("game_floor_entered",{floor:floorLevel});generate(true);return;}
   if(Math.hypot(player.x-dungeonGate.x,player.y-dungeonGate.y)<=1.35){enterCamp();return;}
- }else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();
+ }else if(Math.hypot(player.x-7.5,player.y-9.7)<=1.65){openShop();}else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();
 }
 function updateInteractionUI(){
  const gate=sceneMode==="dungeon"?dungeonGate:campGate;
  const nearExit=sceneMode==="dungeon"&&Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4;
  const nearGate=Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;
  const loot=sceneMode==="dungeon"?gameRuntime?.getNearbyLoot():null;
- const nearby=!!loot||nearExit||nearGate;
+ const nearVendor=sceneMode==="camp"&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;\n const nearby=!!loot||nearExit||nearGate||nearVendor;
  interactButton.classList.toggle("visible",nearby);
  if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
- else interactButton.textContent=sceneMode==="dungeon"?(nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ"):"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
+ else interactButton.textContent=sceneMode==="dungeon"?(nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ"):(nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ");
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("inventoryToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("floorHud").style.display=sceneMode==="dungeon"?"":"none";
  attackStick.style.display=sceneMode==="dungeon"?"":"none";
@@ -296,8 +319,23 @@ function drawCampTent(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle=
 function drawCampRock(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(sx,sy+3,17,7,0,0,Math.PI*2);ctx.fill();for(const [ox,oy,rx,ry,c] of [[-8,-4,8,7,"#777d78"],[1,-8,10,9,"#969b91"],[9,-3,7,6,"#666e6a"]]){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(sx+ox,sy+oy,rx,ry,-.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b1b5a7";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sx+ox-3,sy+oy-3);ctx.lineTo(sx+ox+1,sy+oy-5);ctx.stroke();}}
 function drawCampfire(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y,flick=Math.sin(performance.now()*.012)*2;ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(sx,sy+3,15,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#62432d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx-10,sy-3);ctx.lineTo(sx+10,sy+2);ctx.moveTo(sx-9,sy+3);ctx.lineTo(sx+8,sy-4);ctx.stroke();ctx.fillStyle="#e85d24";ctx.beginPath();ctx.moveTo(sx-6,sy-3);ctx.quadraticCurveTo(sx-10,sy-17-flick,sx,sy-20-flick);ctx.quadraticCurveTo(sx+11,sy-11,sx+5,sy-3);ctx.closePath();ctx.fill();ctx.fillStyle="#ffc15b";ctx.beginPath();ctx.moveTo(sx-3,sy-3);ctx.quadraticCurveTo(sx-3,sy-13-flick,sx+2,sy-15-flick);ctx.quadraticCurveTo(sx+8,sy-7,sx+3,sy-3);ctx.closePath();ctx.fill();}
 function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++){const edge=Math.min(x,y,17-x,17-y),scatter=campHash(x,y,7)>.91;if((edge<=1||(edge===2&&campHash(x,y,8)>.48)||scatter)&&!(x>=7&&x<=12&&y>=6&&y<=14))trees.push({x:x+.5,y:y+.5});}trees.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return trees;}
-function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:9.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3}];}
+function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:9.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
+function drawCampVendor(){
+ const p=screenPoint(7.5,9.7),x=p.x,y=p.y;
+ // Wooden stall counter, awning and a traveller in a muted burgundy coat.
+ ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(x,y+5,28,10,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#68462e";ctx.fillRect(x-25,y-22,50,24);ctx.fillStyle="#9a7046";ctx.fillRect(x-27,y-25,54,6);
+ ctx.strokeStyle="#3b291e";ctx.lineWidth=2;ctx.strokeRect(x-24,y-21,48,22);
+ ctx.fillStyle="#b58a54";ctx.fillRect(x-18,y-18,3,17);ctx.fillRect(x+14,y-18,3,17);
+ ctx.fillStyle="#6e3540";ctx.fillRect(x-23,y-34,46,9);ctx.fillStyle="#a65a50";ctx.fillRect(x-20,y-34,9,9);ctx.fillRect(x+2,y-34,9,9);
+ // Merchant: same compact pixel silhouette as the player, with a different palette.
+ ctx.fillStyle="#20283a";ctx.fillRect(x-6,y-49,5,8);ctx.fillRect(x+2,y-49,5,8);
+ ctx.fillStyle="#7a4650";ctx.fillRect(x-9,y-68,18,21);ctx.fillStyle="#d0ad78";ctx.fillRect(x-5,y-80,10,12);
+ ctx.fillStyle="#302b2a";ctx.fillRect(x-5,y-81,10,4);ctx.fillRect(x-3,y-74,2,2);ctx.fillRect(x+2,y-74,2,2);
+ // A few goods on the counter.
+ for(const [ox,oy,color] of [[-13,-31,"#8bd7d1"],[0,-33,"#9c8acb"],[13,-31,"#c79b62"]]){ctx.fillStyle=color;ctx.fillRect(x+ox-3,y+oy,7,7);ctx.fillStyle="#fff8";ctx.fillRect(x+ox-1,y+oy+1,2,2);}
+}
 function drawCampDecor(){for(const t of getCampTrees())drawCampTree(t.x,t.y);drawCampRock(6.5,6.5);drawCampRock(12.5,6.5);drawCampTent(4.5,11.5);drawCampTent(14.5,11.5);drawCampfire(9.5,10.2);for(const [x,y] of [[3.5,12.5],[15.5,12.5]]){const p=screenPoint(x,y);ctx.fillStyle="#5a4833";ctx.fillRect(p.x-2,p.y-13,4,14);ctx.fillStyle="#f5c46e";ctx.fillRect(p.x-3,p.y-14,6,5);ctx.fillStyle="#ffdf91";ctx.fillRect(p.x-1,p.y-13,2,3);}}
 function drawGate(x,y){
  const p=screenPoint(x,y),gx=p.x,gy=p.y;
@@ -751,6 +789,26 @@ mapToggle.addEventListener('click',()=>setMapOpen(!mapOverlay.classList.contains
 document.getElementById("inventoryToggle").addEventListener("click",()=>{refreshRpgUI();inventoryOverlay.classList.add("open");});
 document.getElementById("inventoryClose").addEventListener("click",()=>inventoryOverlay.classList.remove("open"));
 statsToggle.addEventListener("click",()=>{const show=statsPanel.hidden;statsPanel.hidden=!show;inventoryLayout.hidden=show;statsToggle.textContent=show?"Назад к инвентарю":"Характеристики";refreshRpgUI();});
+const shopOverlay=document.getElementById("shopOverlay");
+let selectedShopItemId=null,selectedShopInventoryIndex=-1;
+function openShop(){if(sceneMode!=="camp")return;refreshShopUI();shopOverlay.classList.add("open");}
+function closeShop(){shopOverlay.classList.remove("open");selectedShopItemId=null;selectedShopInventoryIndex=-1;}
+function refreshShopUI(message="Выберите предмет или товар."){
+ const inv=gameRuntime?.rpg?.inventory||[],stock=gameRuntime?.shopStock||[];
+ const invGrid=document.getElementById("shopBackpackGrid"),itemsGrid=document.getElementById("shopItemsGrid");
+ invGrid.replaceChildren();itemsGrid.replaceChildren();
+ inv.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="shopCell filled"+(selectedShopInventoryIndex===index?" selected":"");const name=item.id==="gold_bag"?"Мешок золота":item.id==="monster_essence"?"Эссенция":item.id;b.textContent=name+(item.id==="gold_bag"?" · "+item.amount:item.quantity>1?" ×"+item.quantity:"");b.addEventListener("click",()=>{selectedShopInventoryIndex=index;selectedShopItemId=null;refreshShopUI(name+" · цена продажи: "+(gameRuntime.shopStock.find(x=>x.id===item.id)?.sellPrice??2)+" за штуку.");});invGrid.append(b);});
+ stock.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="shopCell"+(selectedShopItemId===item.id?" selected":"");b.textContent=item.name+"\n"+item.buyPrice+" зол. · "+item.stock+" шт.";b.disabled=item.stock<=0;b.addEventListener("click",()=>{selectedShopItemId=item.id;selectedShopInventoryIndex=-1;refreshShopUI(item.description+" Цена: "+item.buyPrice+" золота. Остаток: "+item.stock+".");});itemsGrid.append(b);});
+ document.getElementById("shopDescription").textContent=message;
+ document.getElementById("shopGold").textContent=gameRuntime?.coins??0;
+ document.getElementById("shopSell").disabled=selectedShopInventoryIndex<0||!inv[selectedShopInventoryIndex]||inv[selectedShopInventoryIndex].id==="gold_bag";
+ document.getElementById("shopBuy").disabled=!selectedShopItemId;
+}
+function shopQuantity(){const n=Number(document.getElementById("shopQuantity").value);return Number.isSafeInteger(n)&&n>0?n:0;}
+document.getElementById("shopClose").addEventListener("click",closeShop);
+shopOverlay.addEventListener("click",e=>{if(e.target===shopOverlay)closeShop();});
+document.getElementById("shopBuy").addEventListener("click",()=>{const q=shopQuantity();if(!q){refreshShopUI("Укажите корректное количество.");return;}const r=gameRuntime.buyShopItem(selectedShopItemId,q);const messages={stock:"У торговца недостаточно товара.",inventory_full:"В рюкзаке нет свободного места.",not_enough_gold:"Недостаточно золота.",quantity:"Некорректное количество."};if(!r.ok){refreshShopUI(messages[r.reason]||"Покупка не выполнена.");return;}refreshRpgUI();refreshShopUI("Покупка выполнена: "+r.quantity+" шт. за "+r.total+" золота.");updateFloorUI();});
+document.getElementById("shopSell").addEventListener("click",()=>{const q=shopQuantity();if(!q){refreshShopUI("Укажите корректное количество.");return;}const r=gameRuntime.sellInventoryItem(selectedShopInventoryIndex,q);const messages={item:"Выберите предмет для продажи.",quantity:"Недостаточно предметов в стопке.",inventory_full:"Не удалось разместить полученное золото."};if(!r.ok){refreshShopUI(messages[r.reason]||"Продажа не выполнена.");return;}selectedShopInventoryIndex=-1;refreshRpgUI();refreshShopUI("Продано: "+r.quantity+" шт. Получено "+r.total+" золота.");updateFloorUI();});
 const cheatOverlay=document.getElementById("cheatOverlay"),cheatNote=document.getElementById("cheatNote");
 document.getElementById("cheatToggle").addEventListener("click",()=>{cheatOverlay.classList.add("open");cheatNote.textContent="Значения устанавливаются напрямую. Очки прокачки не расходуются.";});
 document.getElementById("cheatClose").addEventListener("click",()=>cheatOverlay.classList.remove("open"));
