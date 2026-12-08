@@ -81,4 +81,4 @@ If the page looks unchanged immediately after a commit, wait for GitHub Pages to
 
 ## What this build changed internally
 
-The local runtime now serializes the player's gameplay state into a versioned, plain-data snapshot held by the local session. Rendering-only fields are excluded. This is a first player-state boundary for a future host/network snapshot; the world state, enemy simulation and authoritative tick are **not** extracted yet.
+The local runtime now publishes versioned, plain-data player and world snapshots into the local session. The world snapshot includes the active map, rooms, exploration cells, props, loot, enemies and their AI state; when the player enters camp, the suspended dungeon and return position are retained. Runtime-only rendering fields are excluded. These snapshots are covered by automated tests, but the live gameplay decisions, enemy updates and animation loop still run in `index.html`; the shared authoritative simulation and fixed tick are **not** extracted yet. No visual changes are intended in this build.
