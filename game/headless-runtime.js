@@ -9,6 +9,7 @@ import { moveWithCollision } from "./movement.js";
 import { updateProjectiles, resolveMeleeTargets, normalizeDirection } from "./combat.js";
 import { createEnemyLootDrops } from "./loot.js";
 import { createRpgState, awardExperience, spendAttributePoint, getDerivedPlayerStats, validateRpgState } from "./rpg.js";
+import { createShopStock } from "./shop-catalog.js";
 
 const PLAYER_RADIUS = 0.24;
 const ENEMY_DAMAGE = 9;
@@ -57,6 +58,7 @@ export class HeadlessGameRuntime {
     this.projectiles = [];
     this.coins = 0;
     this.inventoryCapacity = 20;
+    this.shopStock = createShopStock();
     this.input = { x: 0, y: 0, attack: null, weapon: "sword" };
     this.facing = { x: 0, y: 1 };
     this.playerInvulnerability = 0;
@@ -293,18 +295,76 @@ export class HeadlessGameRuntime {
     return { collected: true, drop, coins: this.coins };
   }
 
-  dropInventoryItem(index) {
-    if (!Number.isInteger(index) || index < 0 || index >= this.rpg.inventory.length) return false;
+  removeInventoryItem(index, quantity = 1) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.rpg.inventory.length ||
+        !Number.isInteger(quantity) || quantity < 1) return false;
+    const item = this.rpg.inventory[index];
+    if (item.id === "gold_bag" || quantity > item.quantity) return false;
+    if (quantity === item.quantity) this.rpg.inventory.splice(index, 1);
+    else item.quantity -= quantity;
+    return true;
+  }
+
+  spendGold(amount) {
+    if (!Number.isSafeInteger(amount) || amount < 0 || amount > this.coins) return false;
+    let remaining = amount;
+    for (let i = this.rpg.inventory.length - 1; i >= 0 && remaining > 0; i--) {
+      const bag = this.rpg.inventory[i];
+      if (bag.id !== "gold_bag") continue;
+      const spent = Math.min(bag.amount, remaining);
+      bag.amount -= spent;
+      remaining -= spent;
+      if (bag.amount === 0) this.rpg.inventory.splice(i, 1);
+    }
+    this.coins = this.rpg.inventory.filter(item => item.id === "gold_bag").reduce((sum, bag) => sum + bag.amount, 0);
+    return remaining === 0;
+  }
+
+  buyShopItem(itemId, quantity = 1) {
+    if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, reason: "quantity" };
+    const stock = this.shopStock.find(item => item.id === itemId);
+    if (!stock || stock.stock < quantity) return { ok: false, reason: "stock" };
+    const existing = this.rpg.inventory.find(item => item.id === itemId && item.id !== "gold_bag");
+    if (!existing && this.rpg.inventory.length >= this.inventoryCapacity) return { ok: false, reason: "inventory_full" };
+    const total = stock.buyPrice * quantity;
+    if (!Number.isSafeInteger(total) || this.coins < total) return { ok: false, reason: "not_enough_gold" };
+    if (!this.spendGold(total)) return { ok: false, reason: "not_enough_gold" };
+    if (existing) existing.quantity += quantity;
+    else this.rpg.inventory.push({ id: itemId, quantity });
+    stock.stock -= quantity;
+    return { ok: true, item: { ...stock }, quantity, total, coins: this.coins };
+  }
+
+  sellInventoryItem(index, quantity = 1) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.rpg.inventory.length ||
+        !Number.isInteger(quantity) || quantity < 1) return { ok: false, reason: "item" };
+    const item = this.rpg.inventory[index];
+    if (item.id === "gold_bag" || quantity > item.quantity) return { ok: false, reason: "quantity" };
+    const catalogue = this.shopStock.find(entry => entry.id === item.id);
+    const unitPrice = catalogue?.sellPrice ?? 2;
+    const total = unitPrice * quantity;
+    if (!Number.isSafeInteger(total) || !this.canStoreGold(total)) return { ok: false, reason: "inventory_full" };
+    this.removeInventoryItem(index, quantity);
+    this.addGold(total);
+    return { ok: true, itemId: item.id, quantity, total, coins: this.coins };
+  }
+
+  dropInventoryItem(index, quantity = 1) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.rpg.inventory.length ||
+        !Number.isInteger(quantity) || quantity < 1) return false;
     const item = this.rpg.inventory[index];
     let dropped;
     if (item.id === "gold_bag") {
-      dropped = { x: this.player.x, y: this.player.y, type: "gold_bag", amount: item.amount };
+      if (quantity > item.amount) return false;
+      dropped = { x: this.player.x, y: this.player.y, type: "gold_bag", amount: quantity };
+      item.amount -= quantity;
+      if (item.amount === 0) this.rpg.inventory.splice(index, 1);
     } else {
-      dropped = { x: this.player.x, y: this.player.y, type: item.id, itemId: item.id };
-      if (item.quantity > 1) item.quantity--;
-      else this.rpg.inventory.splice(index, 1);
+      if (quantity > item.quantity) return false;
+      dropped = { x: this.player.x, y: this.player.y, type: item.id, itemId: item.id, quantity };
+      if (item.quantity === quantity) this.rpg.inventory.splice(index, 1);
+      else item.quantity -= quantity;
     }
-    if (item.id === "gold_bag") this.rpg.inventory.splice(index, 1);
     this.lootDrops.push(dropped);
     this.coins = this.rpg.inventory.filter(entry => entry.id === "gold_bag").reduce((sum, bag) => sum + bag.amount, 0);
     return true;
