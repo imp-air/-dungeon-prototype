@@ -127,6 +127,7 @@ import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { isPositionBlocked } from "./game/collision.js";
 import { moveWithCollision } from "./game/movement.js";
+import { serializePlayerState } from "./game/player-state.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -598,6 +599,9 @@ function frame(t){
   attackAnimation=Math.max(0,attackAnimation-dt);
   player.updateTimers(dt);entityManager.updateTimers(dt);
   if(sceneMode==="dungeon"){enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();}updateCombatUI();updateInteractionUI();
+ }
+ if(localHostSession?.status==="running"){
+  localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"}));
  }
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
  ctx.clearRect(0,0,W,H);
