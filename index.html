@@ -264,8 +264,8 @@ function updateInteractionUI(){
  const nearVendor=sceneMode==="camp"&&gameRuntime?.campMerchant?.alive&&!gameRuntime.campMerchant.hostile&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;
  const nearby=!!loot||nearExit||nearGate||nearVendor;
  interactButton.classList.toggle("visible",nearby);
- if(!nearby){interactButton.textContent="";return;}
- if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
+ if(!nearby)interactButton.textContent="";
+ else if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
  else if(sceneMode==="dungeon")interactButton.textContent=nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ";
  else interactButton.textContent=nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
