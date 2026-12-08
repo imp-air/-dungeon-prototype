@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #inventoryLayout{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}#characterPanel,#backpackPanel{padding:10px;border:1px solid #59607888;border-radius:10px;background:#080d18aa}
 .inventoryLabel{font-size:10px;color:#aab1c5;margin-bottom:8px}
 #characterPreview{height:130px;display:flex;align-items:center;justify-content:center;background:#202b3d;border-radius:8px;margin-bottom:10px}
-.inventoryHero{position:relative;width:38px;height:76px}.inventoryHero:before{content:"";position:absolute;left:12px;top:2px;width:14px;height:15px;background:#d5b17b;box-shadow:0 4px 0 #20283a}.inventoryHero:after{content:"";position:absolute;left:7px;top:19px;width:24px;height:30px;background:#547dbd;box-shadow:-3px 29px 0 -7px #20283a,10px 29px 0 -7px #20283a}.inventoryHero i{position:absolute;left:11px;top:3px;width:3px;height:3px;background:#20283a;box-shadow:9px 0 #20283a;z-index:2}
+.inventoryHero{position:relative;width:38px;height:76px}.inventoryHero:before{content:"";position:absolute;left:12px;top:2px;width:14px;height:15px;background:#d5b17b;box-shadow:0 4px 0 #20283a}.inventoryHero:after{content:"";position:absolute;left:7px;top:19px;width:24px;height:30px;background:#547dbd;box-shadow:-3px 29px 0 -7px #101522,10px 29px 0 -7px #101522}.inventoryHero i{position:absolute;left:11px;top:3px;width:3px;height:3px;background:#20283a;box-shadow:9px 0 #20283a;z-index:2}
 #equipmentSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.equipmentSlot,.bagSlot{min-height:44px;border:1px solid #596078;border-radius:6px;background:#1a2232;display:flex;align-items:center;justify-content:center;color:#8f9ab0;font-size:9px;text-align:center;padding:4px}
 #backpackGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bagSlot{cursor:pointer;min-height:54px;flex-direction:column;gap:3px}.bagSlot.filled{border-color:#9b8058;background:#302a22;color:#f3d9a5}.bagSlot.selected{outline:2px solid #d5b17b;outline-offset:1px}#inventoryContext{min-height:38px;margin-top:10px;padding:8px;border:1px solid #59607888;border-radius:7px;color:#cbd2e2;font-size:11px}#inventoryContext button{margin-left:8px;padding:6px 10px;border:1px solid #8a795e;border-radius:6px;background:#493522;color:#fff1d7}#inventoryCoinTotal{margin-top:8px;color:#f2d18a;font-size:11px}@media(max-width:520px){#inventoryLayout{grid-template-columns:1fr}}
 #mapClose{border:1px solid #596078;background:#242a3b;color:#fff;border-radius:8px;padding:7px 12px;font-size:12px}
@@ -243,6 +243,22 @@ function returnToDungeon(){
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
 }
+let campInteractionTarget=null;
+function resolveCampInteractionTarget(){
+ if(sceneMode!=="camp"){campInteractionTarget=null;return null;}
+ const gateDistance=Math.hypot(player.x-campGate.x,player.y-campGate.y);
+ const merchant=gameRuntime?.campMerchant;
+ const vendorAvailable=!!merchant?.alive&&!merchant.hostile;
+ const vendorDistance=Math.hypot(player.x-7.5,player.y-9.7);
+ // Separate enter/leave radii prevent the interaction prompt from flickering
+ // when collision and movement place the player on the edge of its range.
+ if(campInteractionTarget==="vendor"&&vendorAvailable&&vendorDistance<=1.9)return "vendor";
+ if(campInteractionTarget==="gate"&&gateDistance<=1.65)return "gate";
+ if(vendorAvailable&&vendorDistance<=1.5){campInteractionTarget="vendor";return "vendor";}
+ if(gateDistance<=1.2){campInteractionTarget="gate";return "gate";}
+ campInteractionTarget=null;
+ return null;
+}
 function interact(){
  if(sceneMode==="dungeon"){
   const loot=gameRuntime?.getNearbyLoot();
@@ -254,14 +270,21 @@ function interact(){
   }
   if(Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4){floorLevel++;captureGameEvent("game_floor_entered",{floor:floorLevel});generate(true);return;}
   if(Math.hypot(player.x-dungeonGate.x,player.y-dungeonGate.y)<=1.35){enterCamp();return;}
- }else if(gameRuntime?.campMerchant?.alive&&!gameRuntime.campMerchant.hostile&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65){openShop();}else if(Math.hypot(player.x-campGate.x,player.y-campGate.y)<=1.35)returnToDungeon();
+ }else{
+  const target=resolveCampInteractionTarget();
+  if(target==="vendor"){openShop();return;}
+  if(target==="gate"){returnToDungeon();return;}
+ }
 }
 function updateInteractionUI(){
  const gate=sceneMode==="dungeon"?dungeonGate:campGate;
  const nearExit=sceneMode==="dungeon"&&Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4;
- const nearGate=Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35;
+ const campTarget=sceneMode==="camp"?resolveCampInteractionTarget():null;
+ const nearGate=sceneMode==="dungeon"
+  ?Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35
+  :campTarget==="gate";
  const loot=sceneMode==="dungeon"?gameRuntime?.getNearbyLoot():null;
- const nearVendor=sceneMode==="camp"&&gameRuntime?.campMerchant?.alive&&!gameRuntime.campMerchant.hostile&&Math.hypot(player.x-7.5,player.y-9.7)<=1.65;
+ const nearVendor=campTarget==="vendor";
  const nearby=!!loot||nearExit||nearGate||nearVendor;
  interactButton.classList.toggle("visible",nearby);
  if(!nearby)interactButton.textContent="";
@@ -526,7 +549,7 @@ function drawPlayer(){
  const dx=joy.x-joy.y,dy=(joy.x+joy.y)*.5,length=Math.hypot(dx,dy)||1;
  const stepX=dx/length*phase,stepY=dy/length*phase;
  ctx.fillStyle="#11131b88";ctx.beginPath();ctx.ellipse(x,y+7,10,5,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#20283a";
+ ctx.fillStyle="#101522";
  ctx.fillRect(x-6-stepX,y+5-stepY,5,7);ctx.fillRect(x+2+stepX,y+5+stepY,5,7);
  ctx.fillStyle="#547dbd";ctx.fillRect(x-8,y-17,16,22);
  ctx.fillStyle="#d5b17b";ctx.fillRect(x-5,y-29,10,12);
