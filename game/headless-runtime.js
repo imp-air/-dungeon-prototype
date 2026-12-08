@@ -285,7 +285,7 @@ export class HeadlessGameRuntime {
       collected = this.addInventoryItem(drop.itemId || "monster_essence");
     }
     if (!collected) return { collected: false, reason: "inventory_full", drop };
-    const index = this.lootDrops.findIndex(item => item === this.lootDrops.find(candidate => candidate === item && candidate.x === drop.x && candidate.y === drop.y && candidate.type === drop.type));
+    const index = this.lootDrops.findIndex(candidate => candidate.x === drop.x && candidate.y === drop.y && candidate.type === drop.type);
     if (index >= 0) this.lootDrops.splice(index, 1);
     this.callbacks.onLootCollected(drop);
     this.callbacks.onCoin(drop, this.coins);
