@@ -434,6 +434,12 @@ export class HeadlessGameRuntime {
 
     this.movePlayer(delta);
     if (this.input.attack) this.startAttack(this.input.attack);
+    // A dead camp merchant must be removed even though no hostile AI remains to tick.
+    if (this.sceneMode === "camp" && this.campMerchant && !this.campMerchant.alive) {
+      this.entities.removeDead();
+      this.campMerchant = null;
+      this.enemyBrains = this.enemyBrains.filter(brain => brain.entity.alive);
+    }
     const campMerchantPresent = this.sceneMode === "camp" &&
       this.entities.entities.some(enemy => enemy.kind === "camp_merchant" && enemy.alive);
     if (this.sceneMode === "dungeon" || campMerchantPresent) {
