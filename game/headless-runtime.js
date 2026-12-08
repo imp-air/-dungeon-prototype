@@ -159,7 +159,7 @@ export class HeadlessGameRuntime {
   updateCampMerchant(delta) {
     const merchant = this.campMerchant;
     if (!merchant?.alive || !merchant.fleeing) return;
-    const targetX = 9.5, targetY = this.world.length - 0.35;
+    const targetX = 9.5, targetY = this.world.length - 1.35;
     const dx = targetX - merchant.x, dy = targetY - merchant.y;
     const obstacles = this.obstacles.filter(item =>
       Math.hypot((item.x ?? 0) - 7.5, (item.y ?? 0) - 9.7) > 0.01
