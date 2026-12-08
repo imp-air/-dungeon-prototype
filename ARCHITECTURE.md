@@ -20,7 +20,7 @@ This document records the intended multiplayer architecture and the current migr
 3. The current game loop generates and runs the world on the same device.
 4. The existing Canvas, touch controls, combat, camp and enemy AI remain active.
 
-**Current extraction:** dungeon generation, collision, movement, versioned player state and versioned world-state serialization now live in DOM-free Game Core modules. The local runtime publishes detached player and world snapshots into its LocalHostSession, including the active map, suspended dungeon while in camp, props, loot, enemies and enemy AI state. `index.html` still owns the live runtime objects, combat decisions, enemy updates and animation loop; there is not yet a shared authoritative simulation or fixed tick. The snapshot boundary is real and tested, but the simulation itself has not yet moved out of the browser runtime.
+**Current extraction:** dungeon generation, collision, movement, versioned player state and versioned world-state serialization now live in DOM-free Game Core modules. The local runtime publishes detached player and world snapshots into its LocalHostSession; world snapshots are captured at 15 Hz to avoid copying the map every rendered frame. They include the active map, suspended dungeon while in camp, props, loot, enemies and enemy AI state. `index.html` still owns the live runtime objects, combat decisions, enemy updates and animation loop; there is not yet a shared authoritative simulation or fixed tick. The snapshot boundary is real and tested, but the simulation itself has not yet moved out of the browser runtime.
 
 ### Network mode — planned, not implemented
 
