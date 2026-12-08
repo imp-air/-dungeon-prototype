@@ -52,7 +52,7 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - The page opens at the mode-selection menu; the game loop does not start until the player chooses Local Game.
 - Network mode currently displays disabled create/connect placeholders and does not open a socket.
 - Selecting Local Game creates a LocalHostSession from game/local-session.js, registers local-player as both host and player, then starts the existing game loop.
-- Dungeon layout generation, collision decisions, collision-aware movement, player serialization and world snapshot serialization now live in DOM-free Game Core modules under `game/`. `index.html` still owns the live player/world objects, input, Canvas rendering, combat, enemy AI updates and animation loop. The local session receives a validated snapshot each frame. This is intentionally transitional: the next step is to move authoritative simulation into a shared module before adding a second network implementation.
+- Dungeon layout generation, collision decisions, collision-aware movement, player serialization and world snapshot serialization now live in DOM-free Game Core modules under `game/`. `index.html` still owns the live player/world objects, input, Canvas rendering, combat, enemy AI updates and animation loop. The local session receives player snapshots each frame and validated world snapshots at 15 Hz. This is intentionally transitional: the next step is to move authoritative simulation into a shared module before adding a second network implementation.
 - The current local session supports up to eight player slots as a target record, but only one local player is registered. This is not a multiplayer test yet.
 
 ## Code map
