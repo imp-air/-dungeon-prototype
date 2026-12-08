@@ -627,9 +627,6 @@ const updateSimulationStep=(stepDelta)=>{
  facing=gameRuntime.facing;
  attackFacing=gameRuntime.attackFacing;
  attackAnimation=gameRuntime.attackAnimation;
- renderAttackAnimation=previousAttackAnimation+(attackAnimation-previousAttackAnimation)*renderAlpha;
- const attackDirectionLength=Math.hypot(previousAttackFacing.x+(attackFacing.x-previousAttackFacing.x)*renderAlpha,previousAttackFacing.y+(attackFacing.y-previousAttackFacing.y)*renderAlpha)||1;
- renderAttackFacing={x:(previousAttackFacing.x+(attackFacing.x-previousAttackFacing.x)*renderAlpha)/attackDirectionLength,y:(previousAttackFacing.y+(attackFacing.y-previousAttackFacing.y)*renderAlpha)/attackDirectionLength};
  attackWindow=gameRuntime.attackWindow;
  attackCooldown=gameRuntime.attackCooldown;
  bowCooldown=gameRuntime.bowCooldown;
@@ -659,6 +656,9 @@ function frame(t){
  const frameDelta=getFrameDelta(t,last,.1);last=t;
  const clockState=fixedStepClock.advance(frameDelta,updateSimulationStep);
  renderAlpha=clockState.alpha;
+ renderAttackAnimation=previousAttackAnimation+(attackAnimation-previousAttackAnimation)*renderAlpha;
+ const attackDirectionLength=Math.hypot(previousAttackFacing.x+(attackFacing.x-previousAttackFacing.x)*renderAlpha,previousAttackFacing.y+(attackFacing.y-previousAttackFacing.y)*renderAlpha)||1;
+ renderAttackFacing={x:(previousAttackFacing.x+(attackFacing.x-previousAttackFacing.x)*renderAlpha)/attackDirectionLength,y:(previousAttackFacing.y+(attackFacing.y-previousAttackFacing.y)*renderAlpha)/attackDirectionLength};
  const renderPlayer=getRenderPosition(player),pp=iso(renderPlayer.x,renderPlayer.y);cam.x=pp.x;cam.y=pp.y;
  ctx.clearRect(0,0,W,H);
  if(sceneMode==="camp"){
