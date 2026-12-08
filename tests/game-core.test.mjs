@@ -6,6 +6,7 @@ import { moveWithCollision } from "../game/movement.js";
 import { serializePlayerState, validatePlayerState, applyPlayerState } from "../game/player-state.js";
 import { LocalHostSession } from "../game/local-session.js";
 import { serializeWorldState, validateWorldState } from "../game/world-state.js";
+import { createFixedStepClock } from "../game/fixed-step.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
   const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
@@ -216,4 +217,41 @@ test("local session stores detached world snapshots", () => {
   assert.equal(snapshot.world.world.grid[0][0], 1);
   snapshot.world.world.grid[0][1] = 0;
   assert.equal(session.getWorldState().world.grid[0][1], 1);
+});
+
+
+test("fixed-step clock advances only in complete simulation ticks", () => {
+  const clock = createFixedStepClock({ step: 0.1 });
+  const updates = [];
+  assert.deepEqual(clock.advance(0.06, step => updates.push(step)), { steps: 0, alpha: 0.6 });
+  assert.deepEqual(clock.advance(0.04, step => updates.push(step)), { steps: 1, alpha: 0 });
+  assert.deepEqual(updates, [0.1]);
+});
+
+test("fixed-step clock produces the same tick count across different render frame rates", () => {
+  const run = deltas => {
+    const clock = createFixedStepClock({ step: 1 / 30, maxFrameDelta: 1 });
+    let ticks = 0;
+    for (const delta of deltas) clock.advance(delta, () => ticks++);
+    return ticks;
+  };
+  assert.equal(run(Array(60).fill(1 / 60)), 30);
+  assert.equal(run(Array(30).fill(1 / 30)), 30);
+  assert.equal(run(Array(15).fill(1 / 15)), 30);
+});
+
+test("fixed-step clock bounds catch-up work after a long frame stall", () => {
+  const clock = createFixedStepClock({ step: 0.02, maxFrameDelta: 0.2, maxSteps: 3 });
+  let ticks = 0;
+  const result = clock.advance(1, () => ticks++);
+  assert.equal(ticks, 3);
+  assert.ok(result.steps <= 3);
+  assert.ok(result.alpha >= 0 && result.alpha < 1);
+});
+
+test("fixed-step clock can reset its accumulated partial tick", () => {
+  const clock = createFixedStepClock({ step: 0.1 });
+  clock.advance(0.06, () => {});
+  clock.reset();
+  assert.deepEqual(clock.advance(0.04, () => {}), { steps: 0, alpha: 0.4 });
 });
