@@ -1,3 +1,9 @@
+## 2026-12-08 — Enemy spawning and death drops extraction
+
+- Moved enemy spawn selection, safe-room filtering, stable IDs and patrol-point generation into a browser-independent spawn planner.
+- Moved enemy death drop generation into the loot module with an injectable random source, preserving the existing coin guarantee and 25% heart chance.
+- Added tests for floor-scaled enemy counts, safe spawn filtering, collision fallback and loot probability branches.
+
 ## 2026-12-08 — Loot and enemy AI core extraction
 
 - Moved pickup range, collected-drop lifecycle and coin/heart pickup decisions into the DOM-free loot module.

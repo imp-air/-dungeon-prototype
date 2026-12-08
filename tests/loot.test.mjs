@@ -38,3 +38,15 @@ test("loot pickup configuration rejects invalid values", () => {
   assert.throws(() => collectNearbyLoot({ player: {}, lootDrops: [], radius: -1 }), /non-negative/);
   assert.throws(() => collectNearbyLoot({ player: {}, lootDrops: [], healAmount: Infinity }), /non-negative/);
 });
+
+test("enemy death always drops a coin and has a configurable heart chance", async () => {
+  const { createEnemyLootDrops } = await import("../game/loot.js");
+  const enemy = { x: 4, y: 7 };
+  assert.deepEqual(createEnemyLootDrops(enemy, () => 0.1), [
+    { x: 4, y: 7, type: "coin" },
+    { x: 4.18, y: 7.12, type: "heart" },
+  ]);
+  assert.deepEqual(createEnemyLootDrops(enemy, () => 0.9), [
+    { x: 4, y: 7, type: "coin" },
+  ]);
+});

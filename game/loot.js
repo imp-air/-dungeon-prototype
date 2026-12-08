@@ -29,3 +29,18 @@ export function collectNearbyLoot({
   }
   return remaining;
 }
+
+export function createEnemyLootDrops(enemy, random = Math.random) {
+  if (!enemy || !Number.isFinite(enemy.x) || !Number.isFinite(enemy.y)) {
+    throw new TypeError("Enemy loot requires a valid enemy position");
+  }
+  if (typeof random !== "function") {
+    throw new TypeError("Enemy loot random source must be a function");
+  }
+
+  const drops = [{ x: enemy.x, y: enemy.y, type: "coin" }];
+  if (random() < 0.25) {
+    drops.push({ x: enemy.x + 0.18, y: enemy.y + 0.12, type: "heart" });
+  }
+  return drops;
+}

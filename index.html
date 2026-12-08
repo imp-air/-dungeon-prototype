@@ -130,6 +130,8 @@ import { generateDungeon } from "./game/dungeon-generator.js";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
+import { createEnemyLootDrops } from "./game/loot.js";
+import { createEnemySpawnPlan } from "./game/enemy-spawn.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
@@ -259,17 +261,22 @@ function moveEntity(entity,dx,dy,delta,speed){
  const next=moveWithCollision(entity,dx*distance,dy*distance,(x,y,r)=>solid(x,y,r),.075);
  entity.x=next.x;entity.y=next.y;
 }
-function spawnEnemies(){entityManager.clear();enemyBrains=[];const candidates=rooms.filter(r=>Math.hypot(r.cx+.5-floorExit.x,r.cy+.5-floorExit.y)>2.5&&Math.hypot(r.cx+.5-player.x,r.cy+.5-player.y)>3);const count=6+floorLevel*2;for(let i=0;i<count;i++){const room=candidates[i%candidates.length];if(!room)continue;const spots=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5},{x:room.cx+.5,y:room.cy+.5}];let {x,y}=spots[(i+Math.floor(i/candidates.length))%3];if(solid(x,y,.24)){x=room.cx+.5;y=room.cy+.5;}
-  const enemy=entityManager.add(new Entity({id:"enemy-"+floorLevel+"-"+i,x,y,maxHealth:45,radius:.22,faction:"enemy",kind:"dungeon-stalker"}));
-  const patrolPoints=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5}];
+function spawnEnemies(){
+ entityManager.clear();enemyBrains=[];
+ const plan=createEnemySpawnPlan({
+  rooms,floorExit,player,floorLevel,
+  isBlocked:(x,y,radius)=>solid(x,y,radius)
+ });
+ for(const spawn of plan){
+  const enemy=entityManager.add(new Entity(spawn));
   enemyBrains.push(new EnemyAI(enemy,{
-   patrolPoints,
+   patrolPoints:spawn.patrolPoints,
    move:(entity,dx,dy,delta,speed)=>moveEntity(entity,dx,dy,delta,speed),
    onAttack:()=>{if(playerInvulnerability<=0&&player.alive){player.takeDamage(9);playerInvulnerability=.72;}}
   }));
  }
 }
-function dropLoot(e){lootDrops.push({x:e.x,y:e.y,type:"coin"});if(Math.random()<.25)lootDrops.push({x:e.x+.18,y:e.y+.12,type:"heart"});}
+function dropLoot(e){lootDrops.push(...createEnemyLootDrops(e,Math.random));}
 function damageEnemy(e,n){if(!e.alive)return;const alive=e.alive;e.takeDamage(n);if(alive&&!e.alive)dropLoot(e);}
 function updateLoot(){
  lootDrops=collectNearbyLoot({
