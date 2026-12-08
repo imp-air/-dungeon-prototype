@@ -175,3 +175,55 @@ test("temporary debug overrides set gold and attributes without spending level-u
   assert.throws(() => runtime.applyDebugOverrides({ coins: -1 }), /non-negative/);
   assert.throws(() => runtime.applyDebugOverrides({ strength: 1.5 }), /non-negative/);
 });
+
+test("stack actions can drop a chosen quantity and preserve the remainder", () => {
+  const runtime = makeRuntime();
+  runtime.rpg.inventory = [{ id: "monster_essence", quantity: 7 }];
+  assert.equal(runtime.dropInventoryItem(0, 3), true);
+  assert.deepEqual(runtime.rpg.inventory, [{ id: "monster_essence", quantity: 4 }]);
+  assert.equal(runtime.lootDrops.at(-1).quantity, 3);
+  assert.equal(runtime.dropInventoryItem(0, 5), false);
+});
+
+test("gold bags can be split when dropping a chosen coin amount", () => {
+  const runtime = makeRuntime();
+  runtime.setGoldAmount(80);
+  assert.equal(runtime.dropInventoryItem(0, 25), true);
+  assert.equal(runtime.rpg.inventory[0].amount, 55);
+  assert.equal(runtime.lootDrops.at(-1).amount, 25);
+  assert.equal(runtime.coins, 55);
+});
+
+test("merchant purchases spend bagged gold and add real inventory stacks", () => {
+  const runtime = makeRuntime();
+  runtime.setGoldAmount(100);
+  const result = runtime.buyShopItem("monster_essence", 2);
+  assert.equal(result.ok, true);
+  assert.equal(result.total, 36);
+  assert.equal(runtime.coins, 64);
+  assert.deepEqual(runtime.rpg.inventory.map(item => item.id), ["gold_bag", "monster_essence"]);
+  assert.equal(runtime.rpg.inventory[1].quantity, 2);
+});
+
+test("merchant sales remove a chosen stack quantity and pay into gold bags", () => {
+  const runtime = makeRuntime();
+  runtime.rpg.inventory = [{ id: "monster_essence", quantity: 5 }];
+  const result = runtime.sellInventoryItem(0, 3);
+  assert.equal(result.ok, true);
+  assert.equal(result.total, 24);
+  assert.deepEqual(runtime.rpg.inventory, [
+    { id: "monster_essence", quantity: 2 },
+    { id: "gold_bag", quantity: 1, amount: 24 },
+  ]);
+});
+
+test("merchant refuses purchases without funds, stock or inventory space", () => {
+  const runtime = makeRuntime();
+  assert.equal(runtime.buyShopItem("monster_essence", 1).reason, "not_enough_gold");
+  runtime.setGoldAmount(1000);
+  runtime.shopStock.find(item => item.id === "monster_essence").stock = 0;
+  assert.equal(runtime.buyShopItem("monster_essence", 1).reason, "stock");
+  runtime.shopStock.find(item => item.id === "monster_essence").stock = 10;
+  runtime.rpg.inventory = Array.from({ length: 20 }, (_, i) => ({ id: "item_" + i, quantity: 1 }));
+  assert.equal(runtime.buyShopItem("monster_essence", 1).reason, "inventory_full");
+});
