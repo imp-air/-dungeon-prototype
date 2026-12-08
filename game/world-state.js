@@ -29,7 +29,7 @@ export function serializeWorldState({
       rooms: copyRooms(rooms, "rooms"),
       mapBounds: copyBounds(mapBounds),
       explored: copyGrid(explored, "explored", true),
-      props: dungeonProps.map(copyObstacle),
+      props: (sceneMode === "dungeon" ? dungeonProps : []).map(copyObstacle),
     },
     dungeonGate: copyPoint(dungeonGate, "dungeonGate"),
     floorExit: copyPoint(floorExit, "floorExit"),
@@ -44,6 +44,8 @@ export function serializeWorldState({
         x: finite(dungeonState.playerX, "dungeonState.playerX"),
         y: finite(dungeonState.playerY, "dungeonState.playerY"),
       },
+      explored: copyGrid(dungeonState.explored || [], "dungeonState.explored", true),
+      props: (dungeonState.dungeonProps || []).map(copyObstacle),
     } : null,
   };
 
@@ -74,6 +76,8 @@ export function validateWorldState(state) {
     validateRooms(state.dungeonState.rooms, "dungeonState.rooms");
     validateBounds(state.dungeonState.mapBounds);
     validatePoint(state.dungeonState.playerPosition, "dungeonState.playerPosition");
+    validateGrid(state.dungeonState.explored, "dungeonState.explored", true);
+    state.dungeonState.props.forEach(validateObstacle);
   }
   if (state.sceneMode === "camp" && !state.dungeonState) {
     throw new TypeError("Camp state must retain the suspended dungeon state");
