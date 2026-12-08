@@ -1,3 +1,9 @@
+## 2026-12-08 — Runtime build identification
+
+- Added a shared build-info module with a human-readable game version, unique deployment build ID and release channel.
+- Display the active build in the start menu and include it in runtime error reports, so stale browser deployments can be distinguished from current code.
+- Bump BUILD_ID for each published deployment; the ID is a deployment label, not a Git commit hash.
+
 ## 2026-12-08 — Fixed-step simulation clock\n\n- Added `game/fixed-step.js`, a reusable fixed-step clock configured for 30 gameplay ticks per second.\n- Separated gameplay update timing from Canvas rendering frequency.\n- Bounded catch-up work after long frame stalls to prevent an unbounded update spiral.\n- Added tests for tick accumulation, frame-rate independence, catch-up limits and reset.\n- The update callback and gameplay decisions remain in `index.html`; extracting them into the shared simulation module is the next stage.\n\n## 2026-12-08 — Versioned world-state snapshots
 
 - Added `game/world-state.js` to serialize and validate a transport-safe snapshot of the active scene, dungeon grid, rooms, explored cells, props, loot, enemies and enemy AI state.
