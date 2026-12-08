@@ -48,6 +48,16 @@ The local host still runs in the browser tab and does not provide network multip
 
 ## Planned work — recommended order
 
+### RPG foundation — first playable progression slice
+
+- [x] Add versioned RPG state: level, experience, free attribute points, strength, agility and inventory stacks.
+- [x] Award 25 experience for each defeated enemy; each level grants one attribute point.
+- [x] Strength adds 3 melee damage per point; agility adds 5% movement speed per point; bow damage is unchanged.
+- [x] Add a 50% independent monster-essence drop chance and pickup into inventory.
+- [x] Add a characteristics view inside the inventory.
+- [x] Replace the animated player sprite with a temporary placeholder matching the inventory portrait.
+- [ ] Playtest progression and item pickup on the target phone.
+
 ### 1. Stabilise the current gameplay loop
 
 - [ ] Continue mobile playtesting using `BROWSER_TEST_CHECKLIST.md`: startup, movement, collision, combat, overlays, camp, floor transition and restart.
