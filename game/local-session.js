@@ -1,5 +1,5 @@
 // Runtime session registry for same-device hosting.
-// Gameplay simulation remains in index.html while the shared core is extracted.
+import { validateWorldState } from "./world-state.js";
 export class LocalHostSession {
   constructor({ maxPlayers = 8, playerName = "Игрок" } = {}) {
     this.id = createSessionId();
@@ -8,6 +8,7 @@ export class LocalHostSession {
     this.status = "created";
     this.createdAt = null;
     this.players = new Map();
+    this.worldState = null;
   }
 
   start() {
@@ -62,11 +63,25 @@ export class LocalHostSession {
     return player?.state ? { ...player.state } : null;
   }
 
+  updateWorldState(state) {
+    if (this.status !== "running") {
+      throw new Error("Cannot update world state outside a running session.");
+    }
+    validateWorldState(state);
+    this.worldState = JSON.parse(JSON.stringify(state));
+    return this.getWorldState();
+  }
+
+  getWorldState() {
+    return this.worldState ? JSON.parse(JSON.stringify(this.worldState)) : null;
+  }
+
   getSnapshot() {
     return {
       schemaVersion: 1,
       sessionId: this.id,
       status: this.status,
+      world: this.getWorldState(),
       players: [...this.players.values()].map(player => ({
         id: player.id,
         name: player.name,
