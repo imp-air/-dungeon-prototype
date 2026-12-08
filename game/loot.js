@@ -6,6 +6,7 @@ export function collectNearbyLoot({
   healAmount = 9,
   onCoin = () => {},
   onHeal = () => {},
+  onItem = () => {},
   onChange = () => {},
 }) {
   if (!player || !Array.isArray(lootDrops)) {
@@ -22,6 +23,7 @@ export function collectNearbyLoot({
       drop.collected = true;
       if (drop.type === "coin") onCoin(drop);
       else if (drop.type === "heart") onHeal(healAmount, drop);
+      else onItem(drop);
       onChange(drop);
     } else {
       remaining.push(drop);
@@ -39,8 +41,7 @@ export function createEnemyLootDrops(enemy, random = Math.random) {
   }
 
   const drops = [{ x: enemy.x, y: enemy.y, type: "coin" }];
-  if (random() < 0.25) {
-    drops.push({ x: enemy.x + 0.18, y: enemy.y + 0.12, type: "heart" });
-  }
+  if (random() < 0.25) drops.push({ x: enemy.x + 0.18, y: enemy.y + 0.12, type: "heart" });
+  if (random() < 0.5) drops.push({ x: enemy.x - 0.18, y: enemy.y - 0.12, type: "monster_essence", itemId: "monster_essence" });
   return drops;
 }
