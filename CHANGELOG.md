@@ -1,3 +1,10 @@
+## 2026-12-09 — Level-50 camp guards
+
+- Promoted both camp guards to level 50 and allocated all 49 attribute points by role: swordsman 20 strength / 29 agility; archer 10 strength / 39 agility.
+- Applied the existing +5% movement-per-agility-point rule to guard movement. Swordsman chase speed: 3.31; archer approach speed: 3.39 and retreat speed: 2.95.
+- Kept guard damage at 50 per hit; the stat assignment does not silently alter established damage.
+- Added automated coverage for level, attribute totals and faster movement.
+
 ## 2026-12-08 — RPG progression foundation
 
 - Added a versioned RPG state with experience, increasing level thresholds, one attribute point per level, strength, agility and inventory stacks.
