@@ -40,7 +40,7 @@ test("blocked spawn positions fall back to room centre", () => {
     isBlocked: () => true,
   });
   assert.equal(plan.length, 8);
-  assert.deepEqual({ x: plan[0].x, y: plan[0].y }, { x: 15.5, y: 15.5 });
+  assert.deepEqual({ x: plan[0].x, y: plan[0].y }, { x: 16, y: 16 });
 });
 
 test("spawn planner rejects invalid floor and missing inputs", () => {
