@@ -1,5 +1,5 @@
 // Runtime session registry for same-device hosting.
-// Gameplay simulation remains in index.html for this first migration step.
+// Gameplay simulation remains in index.html while the shared core is extracted.
 export class LocalHostSession {
   constructor({ maxPlayers = 8, playerName = "Игрок" } = {}) {
     this.id = createSessionId();
@@ -23,9 +23,58 @@ export class LocalHostSession {
       name: this.playerName,
       isHost: true,
       connected: true,
+      state: null,
     });
 
     return this.getInfo();
+  }
+
+  updatePlayerState(playerId, state) {
+    if (this.status !== "running") {
+      throw new Error("Cannot update player state outside a running session.");
+    }
+    const player = this.players.get(playerId);
+    if (!player || !player.connected) {
+      throw new Error("Cannot update state for an unknown or disconnected player.");
+    }
+    if (!state || state.id !== playerId || !Number.isInteger(state.schemaVersion)) {
+      throw new TypeError("Player state must be versioned and match the registered player id.");
+    }
+
+    // Store a plain-data copy so runtime entities and mutable references never leak into session state.
+    player.state = {
+      schemaVersion: state.schemaVersion,
+      id: state.id,
+      x: state.x,
+      y: state.y,
+      health: state.health,
+      maxHealth: state.maxHealth,
+      radius: state.radius,
+      alive: state.alive,
+      faction: state.faction,
+      kind: state.kind,
+    };
+    return this.getPlayerState(playerId);
+  }
+
+  getPlayerState(playerId) {
+    const player = this.players.get(playerId);
+    return player?.state ? { ...player.state } : null;
+  }
+
+  getSnapshot() {
+    return {
+      schemaVersion: 1,
+      sessionId: this.id,
+      status: this.status,
+      players: [...this.players.values()].map(player => ({
+        id: player.id,
+        name: player.name,
+        isHost: player.isHost,
+        connected: player.connected,
+        state: player.state ? { ...player.state } : null,
+      })),
+    };
   }
 
   getInfo() {
