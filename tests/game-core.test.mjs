@@ -5,6 +5,7 @@ import { isPositionBlocked } from "../game/collision.js";
 import { moveWithCollision } from "../game/movement.js";
 import { serializePlayerState, validatePlayerState, applyPlayerState } from "../game/player-state.js";
 import { LocalHostSession } from "../game/local-session.js";
+import { serializeWorldState, validateWorldState } from "../game/world-state.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
   const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
@@ -127,4 +128,92 @@ test("local session retains a detached serializable player snapshot", () => {
   assert.equal(snapshot.schemaVersion, 1);
   assert.equal(snapshot.players[0].state.x, 2);
   assert.equal(session.getPlayerState("local-player").health, 90);
+});
+
+
+function makeWorldState(overrides = {}) {
+  return serializeWorldState({
+    world: [[1, 1, 0], [1, 1, 1], [0, 1, 1]],
+    rooms: [{ x: 0, y: 0, w: 2, h: 2, cx: 1, cy: 1 }],
+    sceneMode: "dungeon",
+    floorLevel: 2,
+    coins: 7,
+    dungeonGate: { x: 1.5, y: 1.5 },
+    floorExit: { x: 2.5, y: 2.5 },
+    campGate: { x: 9.5, y: 7.5 },
+    mapBounds: { minX: 0, minY: 0, maxX: 2, maxY: 2 },
+    explored: [[true, false], [false, true]],
+    dungeonProps: [{ x: 1.5, y: 1.5, type: "crate", r: 0.27 }],
+    lootDrops: [{ x: 2, y: 2, type: "coin" }],
+    enemies: [{
+      entity: {
+        id: "enemy-2-0", x: 2, y: 1, health: 30, maxHealth: 45,
+        radius: 0.22, alive: true, faction: "enemy", kind: "dungeon-stalker",
+      },
+      ai: {
+        cooldown: 0.4, patrolIndex: 1, state: "chase",
+        patrolPoints: [{ x: 1, y: 1 }, { x: 2, y: 2 }],
+      },
+    }],
+    ...overrides,
+  });
+}
+
+test("world state serializes the active map, obstacles, loot and enemy AI", () => {
+  const state = makeWorldState();
+
+  assert.equal(validateWorldState(state), true);
+  assert.equal(state.schemaVersion, 1);
+  assert.deepEqual(state.world.grid[0], [1, 1, 0]);
+  assert.equal(state.world.props[0].type, "crate");
+  assert.equal(state.enemies[0].id, "enemy-2-0");
+  assert.equal(state.enemies[0].ai.state, "chase");
+  assert.equal(state.lootDrops[0].type, "coin");
+});
+
+test("world state preserves the dungeon while the player is in camp", () => {
+  const state = makeWorldState({
+    world: [[1, 1], [1, 1]],
+    rooms: [],
+    sceneMode: "camp",
+    mapBounds: null,
+    dungeonProps: [],
+    dungeonState: {
+      world: [[1, 1, 0], [1, 1, 1], [0, 1, 1]],
+      rooms: [{ x: 0, y: 0, w: 2, h: 2, cx: 1, cy: 1 }],
+      mapBounds: { minX: 0, minY: 0, maxX: 2, maxY: 2 },
+      playerX: 1.5,
+      playerY: 1.5,
+      explored: [[true, false]],
+      dungeonProps: [{ x: 1.5, y: 1.5, type: "barrel", r: 0.27 }],
+    },
+  });
+
+  assert.equal(validateWorldState(state), true);
+  assert.equal(state.sceneMode, "camp");
+  assert.deepEqual(state.world.grid, [[1, 1], [1, 1]]);
+  assert.deepEqual(state.dungeonState.grid[0], [1, 1, 0]);
+  assert.equal(state.dungeonState.props[0].type, "barrel");
+});
+
+test("world state rejects malformed grids and unsupported schema versions", () => {
+  const state = makeWorldState();
+  assert.throws(() => validateWorldState({ ...state, schemaVersion: 99 }), /schema version/);
+  assert.throws(() => validateWorldState({
+    ...state,
+    world: { ...state.world, grid: [[1, 0], [1]] },
+  }), /rectangular/);
+});
+
+test("local session stores detached world snapshots", () => {
+  const session = new LocalHostSession();
+  session.start();
+  const state = makeWorldState();
+  session.updateWorldState(state);
+  state.world.grid[0][0] = 0;
+
+  const snapshot = session.getSnapshot();
+  assert.equal(snapshot.world.world.grid[0][0], 1);
+  snapshot.world.world.grid[0][1] = 0;
+  assert.equal(session.getWorldState().world.grid[0][1], 1);
 });
