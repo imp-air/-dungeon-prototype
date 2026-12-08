@@ -12,7 +12,7 @@ Open on a phone in landscape orientation. The browser version asks you to rotate
 
 - The start menu offers local and network modes.
 - Local mode creates a same-device host session and registers the local player as host (1/8).
-- The browser runtime publishes versioned player and world snapshots into the local session. Gameplay decisions and rendering still run in the existing browser loop; extracting the shared simulation core is the next step.
+- The browser runtime publishes versioned player snapshots each frame and world snapshots at 15 Hz into the local session. Gameplay decisions and rendering still run in the existing browser loop; extracting the shared simulation core is the next step.
 - Network create/join actions are visible as planned options but remain disabled until a real LAN host exists.
 
 ## Current features
