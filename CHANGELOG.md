@@ -1,3 +1,10 @@
+## 2026-12-08 — Loot and enemy AI core extraction
+
+- Moved pickup range, collected-drop lifecycle and coin/heart pickup decisions into the DOM-free loot module.
+- Moved enemy AI into the Game Core directory; patrol, chase, attack and cooldown decisions remain independent of rendering and DOM.
+- Added automated tests for loot pickup callbacks and enemy AI state transitions.
+- The browser adapter continues to provide player health, currency, world collision and enemy movement implementations.
+
 ## 2026-12-08 — Combat runtime extraction
 
 - Moved projectile stepping, wall and enemy collision checks, projectile expiry, melee target selection, hit-once tracking and knockback decisions into the browser-independent combat module.

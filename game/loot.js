@@ -1,0 +1,31 @@
+// Pickup rules shared by local and future network-authoritative simulations.
+export function collectNearbyLoot({
+  player,
+  lootDrops,
+  radius = 0.48,
+  healAmount = 9,
+  onCoin = () => {},
+  onHeal = () => {},
+  onChange = () => {},
+}) {
+  if (!player || !Array.isArray(lootDrops)) {
+    throw new TypeError("Loot collection requires a player and loot array");
+  }
+  if (!Number.isFinite(radius) || radius < 0 || !Number.isFinite(healAmount) || healAmount < 0) {
+    throw new RangeError("Loot pickup radius and heal amount must be non-negative finite numbers");
+  }
+
+  const remaining = [];
+  for (const drop of lootDrops) {
+    if (drop.collected) continue;
+    if (Math.hypot(player.x - drop.x, player.y - drop.y) < radius) {
+      drop.collected = true;
+      if (drop.type === "coin") onCoin(drop);
+      else if (drop.type === "heart") onHeal(healAmount, drop);
+      onChange(drop);
+    } else {
+      remaining.push(drop);
+    }
+  }
+  return remaining;
+}

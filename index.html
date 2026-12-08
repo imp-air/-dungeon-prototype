@@ -124,11 +124,12 @@ body.game-active #game,body.game-active #hud{visibility:visible}
 <div id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div id="deathCard"><h1 id="deathTitle">ВЫ ПОГИБЛИ</h1><p id="deathText">Подземелье оказалось сильнее.</p><button id="deathReturn">вы дед</button></div></div>
 <script type="module">
 import { Entity, EntityManager } from "./entities.js";
-import { EnemyAI } from "./enemy-ai.js";
+import { EnemyAI } from "./game/enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
+import { collectNearbyLoot } from "./game/loot.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
@@ -270,7 +271,15 @@ function spawnEnemies(){entityManager.clear();enemyBrains=[];const candidates=ro
 }
 function dropLoot(e){lootDrops.push({x:e.x,y:e.y,type:"coin"});if(Math.random()<.25)lootDrops.push({x:e.x+.18,y:e.y+.12,type:"heart"});}
 function damageEnemy(e,n){if(!e.alive)return;const alive=e.alive;e.takeDamage(n);if(alive&&!e.alive)dropLoot(e);}
-function updateLoot(){for(const d of lootDrops){if(d.collected)continue;if(Math.hypot(player.x-d.x,player.y-d.y)<.48){d.collected=true;if(d.type==="coin")coins++;else player.health=Math.min(player.maxHealth,player.health+9);updateFloorUI();}}lootDrops=lootDrops.filter(d=>!d.collected);}
+function updateLoot(){
+ lootDrops=collectNearbyLoot({
+  player,
+  lootDrops,
+  onCoin:()=>coins++,
+  onHeal:amount=>{player.health=Math.min(player.maxHealth,player.health+amount);},
+  onChange:updateFloorUI
+ });
+}
 function drawLoot(){for(const d of lootDrops){const p=screenPoint(d.x,d.y);if(d.type==="coin"){ctx.fillStyle="#f2c75c";ctx.beginPath();ctx.arc(p.x,p.y-4,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff0a5";ctx.stroke();}else{ctx.fillStyle="#d94e62";ctx.beginPath();ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x-10,p.y-4);ctx.arc(p.x-5,p.y-5,5,Math.PI,0);ctx.arc(p.x+5,p.y-5,5,Math.PI,0);ctx.closePath();ctx.fill();}}}
 function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
 function performAttack(direction=aimVector||facing){

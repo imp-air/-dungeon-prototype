@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { EnemyAI } from "../game/enemy-ai.js";
+
+function makeEnemy(overrides = {}) {
+  return { x: 0, y: 0, alive: true, ...overrides };
+}
+
+test("enemy attacks immediately in range and respects its cooldown", () => {
+  const enemy = makeEnemy();
+  const attacks = [];
+  const brain = new EnemyAI(enemy, { onAttack: (...args) => attacks.push(args) });
+  const player = { x: 0.5, y: 0, alive: true };
+  brain.update(1 / 30, player);
+  brain.update(0.5, player);
+  assert.equal(attacks.length, 1);
+  assert.equal(brain.state, "attack");
+  brain.update(0.7, player);
+  assert.equal(attacks.length, 2);
+});
+
+test("enemy chases inside detection range and patrols outside it", () => {
+  const enemy = makeEnemy();
+  const moves = [];
+  const brain = new EnemyAI(enemy, {
+    patrolPoints: [{ x: 2, y: 0 }],
+    move: (...args) => moves.push(args),
+  });
+  brain.update(1 / 30, { x: 2, y: 0, alive: true });
+  assert.equal(brain.state, "chase");
+  assert.deepEqual(moves.at(-1).slice(1), [1, 0, 1 / 30, 1.35]);
+  brain.update(1 / 30, { x: 8, y: 0, alive: true });
+  assert.equal(brain.state, "patrol");
+  assert.deepEqual(moves.at(-1).slice(1), [1, 0, 1 / 30, 0.62]);
+});
+
+test("enemy advances patrol index after reaching a patrol point", () => {
+  const enemy = makeEnemy({ x: 1.9, y: 0 });
+  const brain = new EnemyAI(enemy, { patrolPoints: [{ x: 2, y: 0 }, { x: 4, y: 0 }] });
+  brain.update(1 / 30, { x: 20, y: 0, alive: true });
+  assert.equal(brain.patrolIndex, 1);
+});
+
+test("dead enemy or dead player stops AI updates", () => {
+  const enemy = makeEnemy({ alive: false });
+  const brain = new EnemyAI(enemy);
+  brain.cooldown = 1;
+  brain.update(0.5, { x: 1, y: 0, alive: true });
+  assert.equal(brain.cooldown, 1);
+  enemy.alive = true;
+  brain.update(0.5, { x: 1, y: 0, alive: false });
+  assert.equal(brain.cooldown, 1);
+});
