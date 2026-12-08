@@ -624,6 +624,7 @@ const updateSimulationStep=(stepDelta)=>{
  coins=gameRuntime.coins;
  revealMap();
  updateCombatUI();
+ updateFloorUI();
  updateInteractionUI();
  if(localHostSession?.status==="running"){
   localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"}));

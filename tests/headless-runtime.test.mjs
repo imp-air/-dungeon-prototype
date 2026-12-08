@@ -85,6 +85,10 @@ test("headless runtime can replace a floor and switch scenes without replacing t
   assert.equal(runtime.player, player);
   assert.equal(runtime.entities.entities.length, 1);
   assert.equal(runtime.entities.entities[0].id, "e2");
+  const sharedEnemyArray = runtime.entities.entities;
+  sharedEnemyArray.push(new Entity({ id: "e3", x: 6, y: 6, faction: "enemy" }));
+  runtime.setWorld({ world: nextWorld, enemies: sharedEnemyArray, obstacles: [], sceneMode: "dungeon" });
+  assert.equal(runtime.entities.entities.length, 2);
   runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
   assert.equal(runtime.getSnapshot().sceneMode, "camp");
   assert.equal(runtime.entities.entities.length, 1);
