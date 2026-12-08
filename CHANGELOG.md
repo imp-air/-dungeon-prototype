@@ -1,3 +1,10 @@
+## 2026-12-08 — Seeded host random source
+
+- Added a small deterministic PRNG with serializable internal state and stable string-to-seed hashing.
+- Local host sessions now receive a reproducible 32-bit seed; dungeon generation and enemy loot use the same host-owned random stream.
+- Kept the random source injectable in the existing pure generation and loot modules; no gameplay probabilities or layout rules were changed.
+- Added tests for repeatability, state save/restore, seed hashing and invalid values.
+
 ## 2026-12-08 — Enemy spawning and death drops extraction
 
 - Moved enemy spawn selection, safe-room filtering, stable IDs and patrol-point generation into a browser-independent spawn planner.

@@ -1,8 +1,10 @@
 // Runtime session registry for same-device hosting.
 import { validateWorldState } from "./world-state.js";
+import { hashSeed } from "./random.js";
 export class LocalHostSession {
-  constructor({ maxPlayers = 8, playerName = "Игрок" } = {}) {
+  constructor({ maxPlayers = 8, playerName = "Игрок", seed = null } = {}) {
     this.id = createSessionId();
+    this.seed = seed === null ? hashSeed(this.id) : normalizeSeed(seed);
     this.maxPlayers = Math.max(1, Math.min(8, Math.floor(maxPlayers)));
     this.playerName = playerName;
     this.status = "created";
@@ -80,6 +82,7 @@ export class LocalHostSession {
     return {
       schemaVersion: 1,
       sessionId: this.id,
+      seed: this.seed,
       status: this.status,
       world: this.getWorldState(),
       players: [...this.players.values()].map(player => ({
@@ -95,6 +98,7 @@ export class LocalHostSession {
   getInfo() {
     return {
       id: this.id,
+      seed: this.seed,
       status: this.status,
       maxPlayers: this.maxPlayers,
       playerCount: this.players.size,
@@ -114,4 +118,11 @@ export class LocalHostSession {
 function createSessionId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return "local-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+}
+
+function normalizeSeed(seed) {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
+    throw new RangeError("Session seed must be an unsigned 32-bit integer");
+  }
+  return seed >>> 0;
 }

@@ -124,6 +124,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
 <div id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div id="deathCard"><h1 id="deathTitle">ВЫ ПОГИБЛИ</h1><p id="deathText">Подземелье оказалось сильнее.</p><button id="deathReturn">вы дед</button></div></div>
 <script type="module">
 import { Entity, EntityManager } from "./entities.js";
+import { createSeededRandom } from "./game/random.js";
 import { EnemyAI } from "./game/enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
@@ -153,6 +154,7 @@ const healthFill=document.getElementById("healthFill"),healthValue=document.getE
 const interactButton=document.getElementById("interactButton");
 const deathOverlay=document.getElementById("deathOverlay");
 let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=null;
+let gameRandom=createSeededRandom(1);
 let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[];
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
@@ -166,7 +168,7 @@ addEventListener('resize',resize);resize();
 function generate(nextFloor=false){
  if(!nextFloor)floorLevel=1;
  sceneMode="dungeon";dungeonState=null;interactButton.classList.remove("visible");
- const layout=generateDungeon({cols:COLS,rows:ROWS});
+ const layout=generateDungeon({cols:COLS,rows:ROWS,random:gameRandom});
  world=layout.world;rooms=layout.rooms;dungeonGate=layout.dungeonGate;floorExit=layout.floorExit;mapBounds=layout.mapBounds;
  const first=layout.startRoom,farthest=layout.exitRoom;
  player.x=first.cx+.5;player.y=first.cy+.5;
@@ -276,7 +278,7 @@ function spawnEnemies(){
   }));
  }
 }
-function dropLoot(e){lootDrops.push(...createEnemyLootDrops(e,Math.random));}
+function dropLoot(e){lootDrops.push(...createEnemyLootDrops(e,gameRandom));}
 function damageEnemy(e,n){if(!e.alive)return;const alive=e.alive;e.takeDamage(n);if(alive&&!e.alive)dropLoot(e);}
 function updateLoot(){
  lootDrops=collectNearbyLoot({
@@ -729,6 +731,7 @@ document.getElementById("localModeButton").addEventListener("click",()=>{
  try{
   localHostSession=new LocalHostSession({maxPlayers:8});
   const sessionInfo=localHostSession.start();
+  gameRandom=createSeededRandom(localHostSession.seed);
   captureGameEvent("game_session_started",{game_version:GAME_VERSION,build_id:BUILD_ID,mode:"local",max_players:8});
   document.body.classList.add("game-active");
   modeMenu.classList.add("hidden");
