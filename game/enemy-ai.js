@@ -12,7 +12,7 @@ export class EnemyAI {
     this.cooldown=Math.max(0,this.cooldown-dt);
     const dx=player.x-e.x,dy=player.y-e.y,distance=Math.hypot(dx,dy);
     const contactDistance=(e.radius||0)+(player.radius||0);
-    if (distance<=contactDistance) {
+    if (distance<=contactDistance+1e-9) {
       this.state="attack";
       if (this.cooldown===0) { this.onAttack(e,player); this.cooldown=this.attackCooldown; }
       return;
