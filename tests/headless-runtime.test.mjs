@@ -272,6 +272,28 @@ test("camp guards deal 50 damage and stop pursuing after returning to the dungeo
   assert.equal(melee.y, y);
 });
 
+
+test("camp guards are level-50 veterans with role-based attributes and faster movement", () => {
+  const runtime = makeRuntime();
+  runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  const guards = runtime.ensureCampGuards();
+  const melee = guards.find(guard => guard.weapon === "sword");
+  const archer = guards.find(guard => guard.weapon === "bow");
+  assert.deepEqual([melee.level, melee.strength, melee.agility], [50, 20, 29]);
+  assert.deepEqual([archer.level, archer.strength, archer.agility], [50, 10, 39]);
+  assert.equal(melee.strength + melee.agility, 49);
+  assert.equal(archer.strength + archer.agility, 49);
+  runtime.activateCampAlert();
+  const meleeBrain = runtime.enemyBrains.find(brain => brain.entity === melee);
+  assert.ok(meleeBrain.chaseSpeed > 1.35);
+  const archerStartX = archer.x;
+  runtime.player.x = 12; runtime.player.y = 9.7;
+  for (let i = 0; i < 10; i++) runtime.step(1 / 30);
+  assert.ok(Math.abs(archer.x - archerStartX) > 0.1, "archer should close distance faster");
+});
+
 test("camp archer fires hostile projectiles for 50 damage", () => {
   const runtime = makeRuntime();
   runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
