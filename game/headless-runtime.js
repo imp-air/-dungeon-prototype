@@ -106,6 +106,10 @@ export class HeadlessGameRuntime {
       if (!guard) {
         guard = new Entity({ id: spec.id, x: spec.x, y: spec.y, maxHealth: 120, radius: 0.24, faction: "neutral", kind: "camp_guard" });
         guard.weapon = spec.weapon;
+        // Level-50 veterans: all 49 earned points are allocated by combat role.
+        guard.level = 50;
+        guard.strength = spec.weapon === "sword" ? 20 : 10;
+        guard.agility = spec.weapon === "sword" ? 29 : 39;
         guard.experienceReward = 50;
         guard.hostile = false;
         this.entities.add(guard);
@@ -122,9 +126,11 @@ export class HeadlessGameRuntime {
       if (!guard?.alive) continue;
       guard.hostile = true;
       guard.faction = "enemy";
+      const agilityMultiplier = 1 + guard.agility * 0.05;
       if (guard.weapon === "sword") {
         this.enemyBrains.push(new EnemyAI(guard, {
           detectRange: 30,
+          chaseSpeed: 1.35 * agilityMultiplier,
           attackCooldown: 1.15,
           move: (entity, dx, dy, delta, speed) => this.moveEntity(entity, dx, dy, delta, speed),
           onAttack: () => this.enemyAttack(50),
@@ -138,9 +144,9 @@ export class HeadlessGameRuntime {
             brain.cooldown = Math.max(0, brain.cooldown - delta);
             const dx = player.x - guard.x, dy = player.y - guard.y, distance = Math.hypot(dx, dy) || 1;
             if (distance > 5.5) {
-              this.moveEntity(guard, dx / distance, dy / distance, delta, 1.15);
+              this.moveEntity(guard, dx / distance, dy / distance, delta, 1.15 * agilityMultiplier);
             } else if (distance < 2.8) {
-              this.moveEntity(guard, -dx / distance, -dy / distance, delta, 1.0);
+              this.moveEntity(guard, -dx / distance, -dy / distance, delta, 1.0 * agilityMultiplier);
             } else if (brain.cooldown <= 0) {
               const nx = dx / distance, ny = dy / distance;
               this.projectiles.push({ x: guard.x + nx * 0.32, y: guard.y + ny * 0.32,
