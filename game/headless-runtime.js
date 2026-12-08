@@ -1,7 +1,7 @@
 // Standalone, DOM-free local game runtime.
 // It owns player movement, enemy decisions, combat, projectiles, damage and loot.
 // A browser client may render its state; a server host may advance the same runtime.
-import { EntityManager } from "../entities.js";
+import { Entity, EntityManager } from "../entities.js";
 import { EnemyAI } from "./enemy-ai.js";
 import { applyDamage } from "./damage.js";
 import { isPositionBlocked } from "./collision.js";
@@ -54,6 +54,7 @@ export class HeadlessGameRuntime {
     this.entities = new EntityManager();
     for (const enemy of enemies) this.entities.add(enemy);
     this.enemyBrains = [];
+    this.campMerchant = null;
     this.lootDrops = [];
     this.projectiles = [];
     this.coins = 0;
@@ -77,6 +78,36 @@ export class HeadlessGameRuntime {
         onAttack: () => this.enemyAttack(),
       }));
     }
+  }
+
+  ensureCampMerchant({ x = 7.5, y = 9.7 } = {}) {
+    let merchant = this.entities.entities.find(entity => entity.id === "camp-merchant");
+    if (!merchant) {
+      merchant = new Entity({ id: "camp-merchant", x, y, maxHealth: 70, radius: 0.24, faction: "neutral", kind: "camp_merchant" });
+      merchant.experienceReward = 25;
+      merchant.hostile = false;
+      this.entities.add(merchant);
+    }
+    this.campMerchant = merchant;
+    return merchant;
+  }
+
+  activateMerchantHostility(merchant) {
+    if (!merchant || merchant.kind !== "camp_merchant" || merchant.hostile || !merchant.alive) return false;
+    merchant.hostile = true;
+    merchant.faction = "enemy";
+    this.enemyBrains.push(new EnemyAI(merchant, {
+      detectRange: 30,
+      attackCooldown: 1.15,
+      move: (entity, dx, dy, delta, speed) => {
+        const obstacles = this.obstacles.filter(item => Math.hypot((item.x ?? 0) - 7.5, (item.y ?? 0) - 9.7) > 0.01);
+        const next = moveWithCollision(entity, dx * speed * delta, dy * speed * delta,
+          (x, y, radius) => isPositionBlocked(this.world, x, y, radius, obstacles), 0.075);
+        entity.x = next.x; entity.y = next.y;
+      },
+      onAttack: () => this.enemyAttack(),
+    }));
+    return true;
   }
 
   setScene({ world, obstacles = [], sceneMode = this.sceneMode } = {}) {
@@ -105,6 +136,7 @@ export class HeadlessGameRuntime {
     // Copy first: browser adapters may pass the same backing array owned by this manager.
     const nextEnemies = [...enemies];
     this.entities.clear();
+    this.campMerchant = null;
     for (const enemy of nextEnemies) this.entities.add(enemy);
     this.enemyBrains = this.entities.entities.map(enemy => new EnemyAI(enemy, {
       patrolPoints: enemy.patrolPoints || [],
@@ -161,6 +193,7 @@ export class HeadlessGameRuntime {
   }
 
   damageEnemy(enemy, amount) {
+    if (enemy?.kind === "camp_merchant") this.activateMerchantHostility(enemy);
     applyDamage(enemy, amount, {
       onDeath: killed => {
         this.lootDrops.push(...createEnemyLootDrops(killed, this.random));
@@ -199,7 +232,9 @@ export class HeadlessGameRuntime {
     resolveMeleeTargets({
       origin: this.player,
       direction: this.attackFacing,
-      targets: this.entities.entities,
+      targets: this.sceneMode === "camp"
+        ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant" && enemy.hostile)
+        : this.entities.entities.filter(enemy => enemy.kind !== "camp_merchant"),
       range: MELEE_RANGE,
       damage: getDerivedPlayerStats(this.rpg).meleeDamage,
       hitTargets: this.attackHitTargets,
@@ -399,19 +434,28 @@ export class HeadlessGameRuntime {
 
     this.movePlayer(delta);
     if (this.input.attack) this.startAttack(this.input.attack);
-    if (this.sceneMode === "dungeon") {
-      this.updateLoot();
+    const hostileMerchantActive = this.sceneMode === "camp" &&
+      this.entities.entities.some(enemy => enemy.kind === "camp_merchant" && enemy.hostile && enemy.alive);
+    if (this.sceneMode === "dungeon" || hostileMerchantActive) {
+      if (this.sceneMode === "dungeon") this.updateLoot();
       this.updateMelee();
       this.projectiles = updateProjectiles({
         projectiles: this.projectiles,
         delta,
         isBlocked: (x, y, radius) => this.isBlocked(x, y, radius),
-        targets: this.entities.entities,
+        targets: this.sceneMode === "camp"
+          ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant" && enemy.hostile)
+          : this.entities.entities.filter(enemy => enemy.kind !== "camp_merchant"),
         onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
         removeDeadTargets: () => this.entities.removeDead(),
       });
-      this.enemyBrains.forEach(brain => brain.update(delta, this.player));
+      this.enemyBrains.forEach(brain => {
+        if (this.sceneMode === "dungeon" ? brain.entity.kind !== "camp_merchant" : brain.entity.kind === "camp_merchant" && brain.entity.hostile) {
+          brain.update(delta, this.player);
+        }
+      });
       this.entities.removeDead();
+      if (this.campMerchant && !this.campMerchant.alive) this.campMerchant = null;
     }
 
     this.playerInvulnerability = Math.max(0, this.playerInvulnerability - delta);
