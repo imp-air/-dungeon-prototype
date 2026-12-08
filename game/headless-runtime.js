@@ -7,7 +7,7 @@ import { applyDamage } from "./damage.js";
 import { isPositionBlocked } from "./collision.js";
 import { moveWithCollision } from "./movement.js";
 import { updateProjectiles, resolveMeleeTargets, normalizeDirection } from "./combat.js";
-import { collectNearbyLoot, createEnemyLootDrops } from "./loot.js";
+import { createEnemyLootDrops } from "./loot.js";
 import { createRpgState, awardExperience, spendAttributePoint, getDerivedPlayerStats, validateRpgState } from "./rpg.js";
 
 const PLAYER_RADIUS = 0.24;
@@ -56,6 +56,7 @@ export class HeadlessGameRuntime {
     this.lootDrops = [];
     this.projectiles = [];
     this.coins = 0;
+    this.inventoryCapacity = 20;
     this.input = { x: 0, y: 0, attack: null, weapon: "sword" };
     this.facing = { x: 0, y: 1 };
     this.playerInvulnerability = 0;
@@ -109,7 +110,7 @@ export class HeadlessGameRuntime {
       onAttack: () => this.enemyAttack(),
     }));
     this.lootDrops = lootDrops.map(drop => ({ ...drop }));
-    this.coins = coins;
+    this.setGoldAmount(coins);
     this.projectiles = [];
     this.attackHitTargets.clear();
     this.attackCooldown = 0;
@@ -207,21 +208,103 @@ export class HeadlessGameRuntime {
   }
 
   updateLoot() {
-    this.lootDrops = collectNearbyLoot({
-      player: this.player,
-      lootDrops: this.lootDrops,
-      onCoin: drop => { this.coins += 1; this.callbacks.onCoin(drop, this.coins); },
-      onHeal: amount => this.player.heal(amount),
-      onItem: drop => this.addInventoryItem(drop.itemId || drop.type),
-      onChange: drop => this.callbacks.onLootCollected(drop),
-    });
+    // Healing remains an immediate world pickup. Currency and materials require
+    // an explicit interaction and therefore remain on the dungeon floor.
+    const remaining = [];
+    for (const drop of this.lootDrops) {
+      if (drop.type === "heart" && Math.hypot(this.player.x - drop.x, this.player.y - drop.y) < 0.48) {
+        this.player.heal(9);
+        this.callbacks.onLootCollected(drop);
+      } else {
+        remaining.push(drop);
+      }
+    }
+    this.lootDrops = remaining;
   }
 
-  addInventoryItem(itemId) { const stack=this.rpg.inventory.find(item=>item.id===itemId); if(stack)stack.quantity++; else this.rpg.inventory.push({id:itemId,quantity:1}); }
+  getNearbyLoot(radius = 0.72) {
+    let nearest = null;
+    let nearestDistance = radius;
+    for (const drop of this.lootDrops) {
+      if (!["coin", "gold_bag", "monster_essence"].includes(drop.type)) continue;
+      const distance = Math.hypot(this.player.x - drop.x, this.player.y - drop.y);
+      if (distance <= nearestDistance) { nearest = drop; nearestDistance = distance; }
+    }
+    return nearest ? { ...nearest, distance: nearestDistance } : null;
+  }
+
+  addInventoryItem(itemId) {
+    const stack = this.rpg.inventory.find(item => item.id === itemId && item.id !== "gold_bag");
+    if (stack) { stack.quantity++; return true; }
+    if (this.rpg.inventory.length >= this.inventoryCapacity) return false;
+    this.rpg.inventory.push({ id: itemId, quantity: 1 });
+    return true;
+  }
+
+  addGold(amount = 1) {
+    if (!Number.isSafeInteger(amount) || amount < 1) throw new RangeError("Gold amount must be a positive safe integer");
+    let remaining = amount;
+    for (const bag of this.rpg.inventory.filter(item => item.id === "gold_bag" && item.amount < 100)) {
+      const moved = Math.min(100 - bag.amount, remaining);
+      bag.amount += moved; remaining -= moved;
+      if (!remaining) break;
+    }
+    while (remaining > 0 && this.rpg.inventory.length < this.inventoryCapacity) {
+      const moved = Math.min(100, remaining);
+      this.rpg.inventory.push({ id: "gold_bag", quantity: 1, amount: moved });
+      remaining -= moved;
+    }
+    const stored = amount - remaining;
+    this.coins = this.rpg.inventory.filter(item => item.id === "gold_bag").reduce((sum, bag) => sum + bag.amount, 0);
+    return stored;
+  }
+
+  setGoldAmount(amount) {
+    if (!Number.isSafeInteger(amount) || amount < 0) throw new RangeError("Gold amount must be a non-negative safe integer");
+    this.rpg.inventory = this.rpg.inventory.filter(item => item.id !== "gold_bag");
+    this.coins = 0;
+    this.addGold(amount);
+    return this.coins;
+  }
+
+  interactLoot() {
+    const drop = this.getNearbyLoot();
+    if (!drop) return { collected: false, reason: "none" };
+    let collected = false;
+    if (drop.type === "coin" || drop.type === "gold_bag") {
+      const value = drop.type === "gold_bag" ? (drop.amount || 100) : (drop.amount || 1);
+      collected = this.addGold(value) === value;
+    } else if (drop.type === "monster_essence") {
+      collected = this.addInventoryItem(drop.itemId || "monster_essence");
+    }
+    if (!collected) return { collected: false, reason: "inventory_full", drop };
+    const index = this.lootDrops.findIndex(item => item === this.lootDrops.find(candidate => candidate === item && candidate.x === drop.x && candidate.y === drop.y && candidate.type === drop.type));
+    if (index >= 0) this.lootDrops.splice(index, 1);
+    this.callbacks.onLootCollected(drop);
+    this.callbacks.onCoin(drop, this.coins);
+    return { collected: true, drop, coins: this.coins };
+  }
+
+  dropInventoryItem(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.rpg.inventory.length) return false;
+    const item = this.rpg.inventory[index];
+    let dropped;
+    if (item.id === "gold_bag") {
+      dropped = { x: this.player.x, y: this.player.y, type: "gold_bag", amount: item.amount };
+    } else {
+      dropped = { x: this.player.x, y: this.player.y, type: item.id, itemId: item.id };
+      if (item.quantity > 1) item.quantity--;
+      else this.rpg.inventory.splice(index, 1);
+    }
+    if (item.id === "gold_bag") this.rpg.inventory.splice(index, 1);
+    this.lootDrops.push(dropped);
+    this.coins = this.rpg.inventory.filter(entry => entry.id === "gold_bag").reduce((sum, bag) => sum + bag.amount, 0);
+    return true;
+  }
   applyDebugOverrides({ coins, strength, agility } = {}) {
     if (coins !== undefined) {
       if (!Number.isSafeInteger(coins) || coins < 0) throw new RangeError("Debug coins must be a non-negative safe integer");
-      this.coins = coins;
+      this.setGoldAmount(coins);
     }
     for (const [attribute, value] of [["strength", strength], ["agility", agility]]) {
       if (value === undefined) continue;
@@ -291,6 +374,7 @@ export class HeadlessGameRuntime {
         health: enemy.health, maxHealth: enemy.maxHealth, alive: enemy.alive,
       })),
       loot: this.lootDrops.map(drop => ({ ...drop })),
+      nearbyLoot: this.getNearbyLoot(),
       projectiles: this.projectiles.map(projectile => ({ ...projectile })),
       combat: {
         attackCooldown: this.attackCooldown,
