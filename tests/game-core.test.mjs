@@ -253,5 +253,7 @@ test("fixed-step clock can reset its accumulated partial tick", () => {
   const clock = createFixedStepClock({ step: 0.1 });
   clock.advance(0.06, () => {});
   clock.reset();
-  assert.deepEqual(clock.advance(0.04, () => {}), { steps: 0, alpha: 0.4 });
+  const result = clock.advance(0.04, () => {});
+  assert.equal(result.steps, 0);
+  assert.ok(Math.abs(result.alpha - 0.4) < 1e-12);
 });
