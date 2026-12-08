@@ -357,7 +357,7 @@ function drawCampTent(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle=
 function drawCampRock(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(sx,sy+3,17,7,0,0,Math.PI*2);ctx.fill();for(const [ox,oy,rx,ry,c] of [[-8,-4,8,7,"#777d78"],[1,-8,10,9,"#969b91"],[9,-3,7,6,"#666e6a"]]){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(sx+ox,sy+oy,rx,ry,-.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b1b5a7";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sx+ox-3,sy+oy-3);ctx.lineTo(sx+ox+1,sy+oy-5);ctx.stroke();}}
 function drawCampfire(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y,flick=Math.sin(performance.now()*.012)*2;ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(sx,sy+3,15,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#62432d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx-10,sy-3);ctx.lineTo(sx+10,sy+2);ctx.moveTo(sx-9,sy+3);ctx.lineTo(sx+8,sy-4);ctx.stroke();ctx.fillStyle="#e85d24";ctx.beginPath();ctx.moveTo(sx-6,sy-3);ctx.quadraticCurveTo(sx-10,sy-17-flick,sx,sy-20-flick);ctx.quadraticCurveTo(sx+11,sy-11,sx+5,sy-3);ctx.closePath();ctx.fill();ctx.fillStyle="#ffc15b";ctx.beginPath();ctx.moveTo(sx-3,sy-3);ctx.quadraticCurveTo(sx-3,sy-13-flick,sx+2,sy-15-flick);ctx.quadraticCurveTo(sx+8,sy-7,sx+3,sy-3);ctx.closePath();ctx.fill();}
 function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++){const edge=Math.min(x,y,17-x,17-y),scatter=campHash(x,y,7)>.91;if((edge<=1||(edge===2&&campHash(x,y,8)>.48)||scatter)&&!(x>=7&&x<=12&&y>=6&&y<=17))trees.push({x:x+.5,y:y+.5});}trees.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return trees;}
-function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:9.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
+function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:11.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
 function drawCampVendor(){
  const stall=screenPoint(7.5,9.7),x=stall.x,y=stall.y;
@@ -398,7 +398,7 @@ function drawCampGuards(){
   if(guard.hostile||guard.hitFlash>0){ctx.fillStyle="#321e27";ctx.fillRect(x-12,y-45,24,3);ctx.fillStyle="#b95b62";ctx.fillRect(x-12,y-45,24*(guard.health/guard.maxHealth),3);}
  }
 }
-function drawCampDecor(){for(const t of getCampTrees())drawCampTree(t.x,t.y);drawCampRock(6.5,6.5);drawCampRock(12.5,6.5);drawCampTent(4.5,11.5);drawCampTent(14.5,11.5);drawCampfire(9.5,10.2);for(const [x,y] of [[3.5,12.5],[15.5,12.5]]){const p=screenPoint(x,y);ctx.fillStyle="#5a4833";ctx.fillRect(p.x-2,p.y-13,4,14);ctx.fillStyle="#f5c46e";ctx.fillRect(p.x-3,p.y-14,6,5);ctx.fillStyle="#ffdf91";ctx.fillRect(p.x-1,p.y-13,2,3);}}
+function drawCampDecor(){for(const t of getCampTrees())drawCampTree(t.x,t.y);drawCampRock(6.5,6.5);drawCampRock(12.5,6.5);drawCampTent(4.5,11.5);drawCampTent(14.5,11.5);drawCampfire(11.5,10.2);for(const [x,y] of [[3.5,12.5],[15.5,12.5]]){const p=screenPoint(x,y);ctx.fillStyle="#5a4833";ctx.fillRect(p.x-2,p.y-13,4,14);ctx.fillStyle="#f5c46e";ctx.fillRect(p.x-3,p.y-14,6,5);ctx.fillStyle="#ffdf91";ctx.fillRect(p.x-1,p.y-13,2,3);}}
 function drawGate(x,y){
  const p=screenPoint(x,y),gx=p.x,gy=p.y;
  ctx.fillStyle="#26302088";ctx.beginPath();ctx.ellipse(gx,gy+4,17,7,0,0,Math.PI*2);ctx.fill();
@@ -757,7 +757,7 @@ const updateSimulationStep=(stepDelta)=>{
  gameRuntime.step(stepDelta);
  // The runtime replaces its entity array when dead enemies are removed. Keep the renderer on the new array.
  entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;
- if(gameRuntime.campMerchant?.hostile&&shopOverlay?.classList.contains("open"))closeShop();
+ if((gameRuntime.campMerchant?.hostile||gameRuntime.campMerchant?.fleeing||!gameRuntime.campMerchant?.alive)&&shopOverlay?.classList.contains("open"))closeShop();
  facing=gameRuntime.facing;
  attackFacing=gameRuntime.attackFacing;
  attackAnimation=gameRuntime.attackAnimation;
