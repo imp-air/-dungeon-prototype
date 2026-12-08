@@ -231,7 +231,7 @@ test("merchant refuses purchases without funds, stock or inventory space", () =>
 
 test("attacking the merchant triggers both guards while the merchant flees without fighting", () => {
   const runtime = makeRuntime();
-  runtime.setScene({ world: makeWorld(18), obstacles: [], sceneMode: "camp" });
+  runtime.setScene({ world: Array.from({ length: 18 }, () => Array(18).fill(1)), obstacles: [], sceneMode: "camp" });
   runtime.entities.clear();
   runtime.enemyBrains = [];
   const merchant = runtime.ensureCampMerchant({ x: 4, y: 3 });
