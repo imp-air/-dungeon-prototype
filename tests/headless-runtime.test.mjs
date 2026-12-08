@@ -227,3 +227,28 @@ test("merchant refuses purchases without funds, stock or inventory space", () =>
   runtime.rpg.inventory = Array.from({ length: 20 }, (_, i) => ({ id: "item_" + i, quantity: 1 }));
   assert.equal(runtime.buyShopItem("monster_essence", 1).reason, "inventory_full");
 });
+
+
+test("camp merchant becomes hostile after the first hit and attacks the player", () => {
+  const runtime = makeRuntime();
+  runtime.setScene({ world: makeWorld(), obstacles: [], sceneMode: "camp" });
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  const merchant = runtime.ensureCampMerchant({ x: 4, y: 3 });
+  assert.equal(merchant.hostile, false);
+  runtime.setInput({ attack: { x: 1, y: 0 } });
+  runtime.step(1 / 30);
+  assert.equal(merchant.hostile, true);
+  assert.equal(merchant.health, 46);
+  for (let i = 0; i < 50; i++) runtime.step(1 / 30);
+  assert.ok(merchant.x < 4, "hostile merchant should chase the player");
+  assert.ok(runtime.player.health < 100, "hostile merchant should attack at contact range");
+});
+
+test("camp combat does not let the player damage dungeon enemies", () => {
+  const runtime = makeRuntime();
+  runtime.setScene({ world: makeWorld(), obstacles: [], sceneMode: "camp" });
+  runtime.setInput({ attack: { x: 1, y: 0 } });
+  runtime.step(1 / 30);
+  assert.equal(runtime.entities.entities[0].health, 40);
+});
