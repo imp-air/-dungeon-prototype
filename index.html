@@ -56,7 +56,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #cheatClose{border:1px solid #596078;background:#242a3b;color:#fff;border-radius:8px;padding:7px 11px}
 .cheatRow{display:grid;grid-template-columns:1fr minmax(88px,112px) auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #59607855;color:#d9deeb;font-size:12px}
 .cheatRow input{width:100%;min-width:0;padding:8px;border:1px solid #596078;border-radius:6px;background:#080d18;color:#fff;font:13px ui-monospace,monospace}
-.cheatRow button{padding:8px 10px;border:1px solid #8a795e;border-radius:6px;background:#493522;color:#fff1d7}
+.cheatRow button{padding:8px 10px;border:1px solid #8a795e;border-radius:6px;background:#493522;color:#fff1d7;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s}.cheatRow button.applied{background:#315c45;border-color:#83c9a0;box-shadow:0 0 0 3px #83c9a033;transform:scale(1.04)}
 #cheatNote{min-height:16px;margin:10px 0 0;color:#aab1c5;font-size:10px;line-height:1.4}
 @media (orientation:portrait){#rotate{display:flex}#hud{display:none}canvas{visibility:hidden}}
 #deathOverlay{display:none;position:fixed;inset:0;z-index:1100;align-items:center;justify-content:center;padding:24px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 34%,rgba(0,0,0,.78) 100%),rgba(170,0,22,.80)}
@@ -707,8 +707,8 @@ const cheatOverlay=document.getElementById("cheatOverlay"),cheatNote=document.ge
 document.getElementById("cheatToggle").addEventListener("click",()=>{cheatOverlay.classList.add("open");cheatNote.textContent="Значения устанавливаются напрямую. Очки прокачки не расходуются.";});
 document.getElementById("cheatClose").addEventListener("click",()=>cheatOverlay.classList.remove("open"));
 cheatOverlay.addEventListener("click",e=>{if(e.target===cheatOverlay)cheatOverlay.classList.remove("open");});
-function applyTemporaryCheat(field,inputId){
- const input=document.getElementById(inputId),value=Number(input.value);
+function applyTemporaryCheat(field,inputId,buttonId){
+ const input=document.getElementById(inputId),button=document.getElementById(buttonId),value=Number(input.value);
  if(!Number.isSafeInteger(value)||value<0){cheatNote.textContent="Введите целое неотрицательное число.";return;}
  if(!gameRuntime){cheatNote.textContent="Сначала запустите локальную игру.";return;}
  try{
@@ -716,11 +716,18 @@ function applyTemporaryCheat(field,inputId){
   coins=gameRuntime.coins;
   updateFloorUI();
   cheatNote.textContent=({coins:"Количество золота установлено: "+value,strength:"Сила установлена: "+value,agility:"Ловкость установлена: "+value})[field];
+  button.classList.remove("applied");
+  button.textContent="Применить";
+  void button.offsetWidth;
+  button.classList.add("applied");
+  button.textContent="Применено ✓";
+  clearTimeout(button._feedbackTimer);
+  button._feedbackTimer=setTimeout(()=>{button.classList.remove("applied");button.textContent="Применить";},1100);
  }catch(error){cheatNote.textContent="Не удалось применить значение: "+error.message;}
 }
-document.getElementById("cheatGoldApply").addEventListener("click",()=>applyTemporaryCheat("coins","cheatGold"));
-document.getElementById("cheatStrengthApply").addEventListener("click",()=>applyTemporaryCheat("strength","cheatStrength"));
-document.getElementById("cheatAgilityApply").addEventListener("click",()=>applyTemporaryCheat("agility","cheatAgility"));
+document.getElementById("cheatGoldApply").addEventListener("click",()=>applyTemporaryCheat("coins","cheatGold","cheatGoldApply"));
+document.getElementById("cheatStrengthApply").addEventListener("click",()=>applyTemporaryCheat("strength","cheatStrength","cheatStrengthApply"));
+document.getElementById("cheatAgilityApply").addEventListener("click",()=>applyTemporaryCheat("agility","cheatAgility","cheatAgilityApply"));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&cheatOverlay.classList.contains("open"))cheatOverlay.classList.remove("open");});
 document.getElementById("strengthAdd").addEventListener("click",()=>{if(gameRuntime?.spendAttributePoint("strength")){captureGameEvent("rpg_attribute_increased",{attribute:"strength",value:gameRuntime.rpg.strength});refreshRpgUI();}});
 document.getElementById("agilityAdd").addEventListener("click",()=>{if(gameRuntime?.spendAttributePoint("agility")){captureGameEvent("rpg_attribute_increased",{attribute:"agility",value:gameRuntime.rpg.agility});refreshRpgUI();}});
