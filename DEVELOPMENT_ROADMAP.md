@@ -35,7 +35,8 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - [x] Extract circle-vs-tile and circle-vs-obstacle collision checks into game/collision.js.
 - [x] Extract sub-stepped collision-aware movement into game/movement.js; player and enemy movement use the same function.
 - [x] Add Node-based automated tests and GitHub Actions test workflow for Game Core modules.
-- [ ] Extract serializable world/player state and the gameplay simulation from index.html into a shared Game Core used by local and network hosts.
+- [x] Extract a versioned serializable player-state slice and publish it into the local session snapshot.
+- [ ] Extract serializable world state and the gameplay simulation from index.html into a shared Game Core used by local and network hosts.
 - [ ] Add session teardown/restart handling and visible session diagnostics.
 - [ ] Only after the shared core exists, attach a real host runtime and LAN transport.
 
@@ -45,7 +46,7 @@ The current local host is a transitional session wrapper. It does not yet run a 
 
 ### 1. Stabilise the current gameplay loop
 
-- [ ] Continue mobile playtesting: movement, wall collision, lighting, map overlay and combat.
+- [ ] Continue mobile playtesting using `BROWSER_TEST_CHECKLIST.md`: startup, movement, collision, combat, overlays, camp, floor transition and restart.
 - [ ] Fix any reproducible bugs before adding several new systems at once.
 - [ ] Check performance and touch-control usability on the target phone.
 - [ ] Review combat balance: attack reach, timing, damage, enemy damage and spacing.
