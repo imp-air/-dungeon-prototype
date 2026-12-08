@@ -160,9 +160,10 @@ function copyEnemy(entry) {
     kind: entity.kind,
     ai: ai ? {
       cooldown: finite(ai.cooldown, "enemy.ai.cooldown"),
-      patrolIndex: ai.patrolIndex,
-      state: ai.state,
-      patrolPoints: ai.patrolPoints.map(point => copyPoint(point, "enemy.ai.patrolPoint")),
+      patrolIndex: Number.isInteger(ai.patrolIndex) && ai.patrolIndex >= 0 ? ai.patrolIndex : 0,
+      state: ["patrol", "chase", "attack"].includes(ai.state) ? ai.state : "patrol",
+      patrolPoints: (Array.isArray(ai.patrolPoints) ? ai.patrolPoints : [])
+        .map(point => copyPoint(point, "enemy.ai.patrolPoint")),
     } : null,
   };
 }
