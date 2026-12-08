@@ -238,13 +238,12 @@ test("attacking the merchant triggers both guards while the merchant flees witho
   const guards = runtime.ensureCampGuards();
   assert.equal(guards.length, 2);
   assert.deepEqual(guards.map(guard => guard.weapon), ["sword", "bow"]);
-  guards.forEach(guard => { guard.alive = false; });
   runtime.damageEnemy(merchant, 1);
   assert.equal(merchant.hostile, false);
   assert.equal(merchant.fleeing, true);
   assert.ok(guards.every(guard => guard.hostile));
   assert.equal(runtime.rpg.experience, 0);
-  for (let i = 0; i < 300; i++) runtime.step(1 / 30);
+  for (let i = 0; i < 300; i++) runtime.updateCampMerchant(1 / 30);
   assert.equal(runtime.campMerchant, null, "merchant should leave through the camp edge");
   assert.equal(runtime.campMerchantDeparted, true);
   assert.equal(runtime.rpg.experience, 0, "fleeing is not a kill");
@@ -282,8 +281,8 @@ test("camp archer fires hostile projectiles for 50 damage", () => {
   runtime.ensureCampMerchant();
   const guards = runtime.ensureCampGuards();
   runtime.activateCampAlert();
-  runtime.step(1 / 30);
-  assert.ok(runtime.projectiles.some(projectile => projectile.damage === 50));
+  for (let i = 0; i < 20; i++) runtime.step(1 / 30);
+  assert.equal(runtime.player.health, 50, "an archer hit should deal 50 damage");
 });
 
 test("camp combat does not let the player damage dungeon enemies", () => {
