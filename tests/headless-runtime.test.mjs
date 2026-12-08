@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Entity } from "../entities.js";
+import { HeadlessGameRuntime } from "../game/headless-runtime.js";
+
+function makeWorld(size = 12) {
+  return Array.from({ length: size }, (_, y) =>
+    Array.from({ length: size }, (_, x) =>
+      x === 0 || y === 0 || x === size - 1 || y === size - 1 ? 0 : 1
+    )
+  );
+}
+function makeRuntime(overrides = {}) {
+  const player = new Entity({ id: "p1", x: 3, y: 3, maxHealth: 100, radius: 0.24, faction: "player", kind: "player" });
+  const enemy = new Entity({ id: "e1", x: 4, y: 3, maxHealth: 40, radius: 0.22, faction: "enemy", kind: "enemy" });
+  return new HeadlessGameRuntime({
+    world: makeWorld(), player, enemies: [enemy], random: () => 0.9,
+    ...overrides,
+  });
+}
+
+test("headless runtime advances player movement and enemy AI without browser globals", () => {
+  const runtime = makeRuntime();
+  const startX = runtime.player.x;
+  runtime.setInput({ x: 1, y: 0 });
+  for (let i = 0; i < 30; i++) runtime.step(1 / 30);
+  assert.ok(runtime.player.x > startX);
+  assert.ok(runtime.entities.entities[0].x < 4);
+});
+
+test("headless runtime resolves melee damage and deterministic enemy death loot", () => {
+  const runtime = makeRuntime();
+  runtime.entities.entities[0].health = 20;
+  runtime.setInput({ attack: { x: 1, y: 0 } });
+  runtime.step(1 / 30);
+  assert.equal(runtime.entities.entities.length, 0);
+  assert.equal(runtime.lootDrops.length, 1);
+  assert.equal(runtime.lootDrops[0].type, "coin");
+});
+
+test("headless runtime resolves enemy attacks and player death once", () => {
+  let deaths = 0;
+  const player = new Entity({ id: "p1", x: 3, y: 3, maxHealth: 9, radius: 0.24, faction: "player", kind: "player" });
+  const enemy = new Entity({ id: "e1", x: 3.7, y: 3, maxHealth: 40, radius: 0.22, faction: "enemy", kind: "enemy" });
+  const runtime = makeRuntime({ player, enemies: [enemy], onPlayerDeath: () => deaths++ });
+  runtime.step(1 / 30);
+  assert.equal(runtime.player.alive, false);
+  runtime.step(1 / 30);
+  assert.equal(deaths, 1);
+});
+
+test("headless runtime collects coins and heals without UI", () => {
+  const runtime = makeRuntime();
+  runtime.player.health = 50;
+  runtime.lootDrops = [
+    { x: runtime.player.x, y: runtime.player.y, type: "coin" },
+    { x: runtime.player.x, y: runtime.player.y, type: "heart" },
+  ];
+  runtime.step(1 / 30);
+  assert.equal(runtime.coins, 1);
+  assert.equal(runtime.player.health, 59);
+  assert.equal(runtime.lootDrops.length, 0);
+});
+
+test("headless runtime rejects invalid time steps and movement input", () => {
+  const runtime = makeRuntime();
+  assert.throws(() => runtime.step(-1), /delta/);
+  assert.throws(() => runtime.setInput({ x: Infinity }), /finite/);
+});
+
+test("headless runtime does not mutate the supplied world grid", () => {
+  const world = makeWorld();
+  const runtime = makeRuntime({ world });
+  runtime.world[2][2] = 0;
+  assert.equal(world[2][2], 1);
+});

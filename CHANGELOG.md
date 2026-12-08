@@ -1,3 +1,10 @@
+## 2026-12-08 — Standalone headless gameplay runtime
+
+- Added a DOM- and Canvas-free runtime that owns player movement, enemy AI, melee and projectile combat, health transitions, enemy death drops, pickup collection and player-death notification.
+- The runtime uses the existing shared collision, movement, combat, entity, damage, loot and enemy-AI modules.
+- Added integration tests for a 30 Hz movement/chase loop, melee kill and loot, enemy retaliation, one-time player death, pickups and input validation.
+- This is the first executable gameplay runtime independent of the browser. The existing browser client remains on its current adapter until parity checks are completed; network transport is not included.
+
 ## 2026-12-08 — Headless simulation boundary
 
 - Made browser presentation callbacks optional in the fixed-tick simulation module; the gameplay tick can now be constructed and advanced in Node without DOM or Canvas hooks.
