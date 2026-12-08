@@ -85,5 +85,5 @@ test("simulation rejects invalid step durations", () => {
 
 test("simulation requires all runtime adapters", () => {
   assert.throws(() => createSimulationStep({}), /getPlayer/);
-  assert.throws(() => createSimulationStep(makeSystems().systems, { snapshotRate: 0 }), /snapshot rate/);
+  assert.throws(() => createSimulationStep(makeSystems().systems, { snapshotRate: 0 }), /Snapshot rate/);
 });
