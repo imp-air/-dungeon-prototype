@@ -1,3 +1,10 @@
+## 2026-12-08 — Headless simulation boundary
+
+- Made browser presentation callbacks optional in the fixed-tick simulation module; the gameplay tick can now be constructed and advanced in Node without DOM or Canvas hooks.
+- Kept browser UI updates as optional adapter hooks, without changing gameplay order, timings, or snapshot cadence.
+- Added a 30-tick headless regression test to prove the simulation loop does not depend on presentation callbacks.
+- This is a testable boundary, not yet a complete standalone server runtime; world collision, movement input, combat effects and enemy actions are still supplied by the runtime adapter.
+
 ## 2026-12-08 — Shared damage and healing rules
 
 - Added a DOM-free damage module for applying damage, detecting the exact alive-to-dead transition and invoking death effects once.

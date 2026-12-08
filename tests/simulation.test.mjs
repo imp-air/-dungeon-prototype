@@ -87,3 +87,37 @@ test("simulation requires all runtime adapters", () => {
   assert.throws(() => createSimulationStep({}), /getPlayer/);
   assert.throws(() => createSimulationStep(makeSystems().systems, { snapshotRate: 0 }), /Snapshot rate/);
 });
+
+
+test("headless simulation does not require browser presentation callbacks", () => {
+  const calls = [];
+  const systems = {
+    getPlayer: () => ({ alive: true }),
+    getSceneMode: () => "dungeon",
+    setDelta: value => calls.push(["tick", value]),
+    movePlayer: () => calls.push(["move"]),
+    revealMap: () => calls.push(["reveal"]),
+    updateLoot: () => calls.push(["loot"]),
+    updateCombatTimers: () => calls.push(["combat", 1]),
+    updateArrows: () => calls.push(["projectiles"]),
+    updateAttackAnimation: () => calls.push(["attack"]),
+    updateEntityTimers: () => calls.push(["timers"]),
+    updateEnemyBrains: () => calls.push(["ai"]),
+    removeDeadEntities: () => calls.push(["cleanup"]),
+    isHostRunning: () => false,
+    publishPlayerState: () => calls.push(["playerSnapshot"]),
+    publishWorldState: () => calls.push(["worldSnapshot"]),
+  };
+
+  const step = createSimulationStep(systems);
+  for (let tick = 0; tick < 30; tick++) step(1 / 30);
+
+  assert.equal(calls.filter(([name]) => name === "move").length, 30);
+  assert.equal(calls.filter(([name]) => name === "ai").length, 30);
+  assert.equal(calls.some(([name]) => name === "combatUI" || name === "interactionUI"), false);
+});
+
+test("optional presentation hooks are validated when supplied", () => {
+  const { systems } = makeSystems({ updateCombatUI: true });
+  assert.throws(() => createSimulationStep(systems), /Optional simulation hook/);
+});

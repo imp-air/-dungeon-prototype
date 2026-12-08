@@ -1,5 +1,5 @@
-// Deterministic gameplay-step orchestration. Runtime-specific systems are injected
-// by the browser adapter; this module owns update order and snapshot cadence.
+// Deterministic gameplay-step orchestration. Gameplay systems are injected by an adapter;
+// presentation callbacks are optional so the same tick can run without a DOM or Canvas.
 export function createSimulationStep(systems, { snapshotRate = 15 } = {}) {
   if (!systems || typeof systems !== "object") {
     throw new TypeError("Simulation systems are required");
@@ -9,15 +9,21 @@ export function createSimulationStep(systems, { snapshotRate = 15 } = {}) {
   }
 
   const required = [
-    "getPlayer", "getSceneMode", "setDelta", "onPlayerDeath", "movePlayer",
+    "getPlayer", "getSceneMode", "setDelta", "movePlayer",
     "revealMap", "updateLoot", "updateCombatTimers", "updateArrows",
     "updateAttackAnimation", "updateEntityTimers", "updateEnemyBrains",
-    "removeDeadEntities", "updateCombatUI", "updateInteractionUI",
-    "isHostRunning", "publishPlayerState", "publishWorldState",
+    "removeDeadEntities", "isHostRunning", "publishPlayerState", "publishWorldState",
   ];
   for (const name of required) {
     if (typeof systems[name] !== "function") {
       throw new TypeError("Simulation system is required: " + name);
+    }
+  }
+
+  // UI hooks may be supplied by a browser adapter, but are never required by the core tick.
+  for (const name of ["onPlayerDeath", "updateCombatUI", "updateInteractionUI"]) {
+    if (systems[name] !== undefined && typeof systems[name] !== "function") {
+      throw new TypeError("Optional simulation hook must be a function: " + name);
     }
   }
 
@@ -34,7 +40,7 @@ export function createSimulationStep(systems, { snapshotRate = 15 } = {}) {
     const inDungeon = systems.getSceneMode() === "dungeon";
 
     if (!player?.alive) {
-      systems.onPlayerDeath();
+      systems.onPlayerDeath?.();
     } else {
       systems.movePlayer();
       if (inDungeon) {
@@ -52,8 +58,8 @@ export function createSimulationStep(systems, { snapshotRate = 15 } = {}) {
         systems.removeDeadEntities();
       }
 
-      systems.updateCombatUI();
-      systems.updateInteractionUI();
+      systems.updateCombatUI?.();
+      systems.updateInteractionUI?.();
     }
 
     if (systems.isHostRunning()) {
