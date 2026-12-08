@@ -97,6 +97,7 @@ test("headless runtime can replace a floor and switch scenes without replacing t
 
 test("scene transitions discard projectiles and buffered attacks from the previous scene", () => {
   const runtime = makeRuntime();
+  runtime.entities.clear(); // Keep the projectile in flight so this test isolates scene cleanup.
   runtime.setInput({ weapon: "bow", attack: { x: 1, y: 0 } });
   runtime.step(1 / 30);
   assert.equal(runtime.projectiles.length, 1);
