@@ -241,6 +241,12 @@ export class HeadlessGameRuntime {
     return true;
   }
 
+  canStoreGold(amount) {
+    const partialCapacity = this.rpg.inventory.filter(item => item.id === "gold_bag").reduce((sum, bag) => sum + Math.max(0, 100 - bag.amount), 0);
+    const freeSlots = Math.max(0, this.inventoryCapacity - this.rpg.inventory.length);
+    return partialCapacity + freeSlots * 100 >= amount;
+  }
+
   addGold(amount = 1) {
     if (!Number.isSafeInteger(amount) || amount < 1) throw new RangeError("Gold amount must be a positive safe integer");
     let remaining = amount;
@@ -273,6 +279,7 @@ export class HeadlessGameRuntime {
     let collected = false;
     if (drop.type === "coin" || drop.type === "gold_bag") {
       const value = drop.type === "gold_bag" ? (drop.amount || 100) : (drop.amount || 1);
+      if (!this.canStoreGold(value)) return { collected: false, reason: "inventory_full", drop };
       collected = this.addGold(value) === value;
     } else if (drop.type === "monster_essence") {
       collected = this.addInventoryItem(drop.itemId || "monster_essence");
