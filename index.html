@@ -132,6 +132,7 @@ import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
 import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
+import { createSimulationStep } from "./game/simulation.js";
 import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js";
 import { initializeTelemetry, captureGameEvent, captureGameError } from "./game/telemetry.js";
 initializeTelemetry({ version: GAME_VERSION, buildId: BUILD_ID, channel: BUILD_CHANNEL });
@@ -246,7 +247,7 @@ function move(dx,dy){
  player.x=next.x;player.y=next.y;
 }
 const FIXED_STEP=1/30;
-let dt=FIXED_STEP,worldSnapshotAccumulator=0;
+let dt=FIXED_STEP;
 const fixedStepClock=createFixedStepClock({step:FIXED_STEP,maxFrameDelta:.1,maxSteps:5});
 
 // ENTITY SYSTEM: common health/lifecycle primitives are in entities.js;
@@ -598,32 +599,36 @@ function showRuntimeError(message,details=""){
 }
 window.addEventListener("error",e=>{const error=e.error||new Error(e.message||"Неизвестная ошибка");captureGameError(error,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError(e.message||"Неизвестная ошибка",String(e.filename||"")+" : "+String(e.lineno||"")+"\n"+String(e.error?.stack||""));});
 window.addEventListener("unhandledrejection",e=>{captureGameError(e.reason,{game_version:GAME_VERSION,build_id:BUILD_ID,scene:sceneMode,floor:floorLevel});showRuntimeError("Необработанная ошибка Promise",String(e.reason?.stack||e.reason||""));});
-function updateSimulationStep(stepDelta){
- dt=stepDelta;
- if(!player.alive){deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;}
- else{
-  move(joy.x,joy.y);if(sceneMode==="dungeon"){revealMap();updateLoot();}
-  playerInvulnerability=Math.max(0,playerInvulnerability-dt);attackCooldown=Math.max(0,attackCooldown-dt);bowCooldown=Math.max(0,bowCooldown-dt);
-  if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-dt);}
-  if(sceneMode==="dungeon")updateArrows();
-  attackAnimation=Math.max(0,attackAnimation-dt);
-  player.updateTimers(dt);entityManager.updateTimers(dt);
-  if(sceneMode==="dungeon"){enemyBrains.forEach(brain=>brain.update(dt,player));entityManager.removeDead();}updateCombatUI();updateInteractionUI();
- }
- if(localHostSession?.status==="running"){
-  localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"}));
-  worldSnapshotAccumulator+=dt;
-  if(worldSnapshotAccumulator>=1/15){
-   worldSnapshotAccumulator%=1/15;
-   localHostSession.updateWorldState(serializeWorldState({
-    world,rooms,sceneMode,floorLevel,coins,dungeonGate,floorExit,campGate,mapBounds,explored,
-    dungeonProps,lootDrops,
-    enemies:entityManager.entities.map(entity=>({entity,ai:enemyBrains.find(brain=>brain.entity===entity)||null})),
-    dungeonState
-   }));
-  }
- }
-}
+const updateSimulationStep=createSimulationStep({
+ getPlayer:()=>player,
+ getSceneMode:()=>sceneMode,
+ setDelta:value=>{dt=value;},
+ onPlayerDeath:()=>{deathOverlay.classList.add("open");joy={x:0,y:0};activePointer=null;aimPointer=null;},
+ movePlayer:()=>move(joy.x,joy.y),
+ revealMap,
+ updateLoot,
+ updateCombatTimers:stepDelta=>{
+  playerInvulnerability=Math.max(0,playerInvulnerability-stepDelta);
+  attackCooldown=Math.max(0,attackCooldown-stepDelta);
+  bowCooldown=Math.max(0,bowCooldown-stepDelta);
+  if(attackWindow>0){updateAttackHits();attackWindow=Math.max(0,attackWindow-stepDelta);}
+ },
+ updateArrows,
+ updateAttackAnimation:stepDelta=>{attackAnimation=Math.max(0,attackAnimation-stepDelta);},
+ updateEntityTimers:stepDelta=>{player.updateTimers(stepDelta);entityManager.updateTimers(stepDelta);},
+ updateEnemyBrains:stepDelta=>enemyBrains.forEach(brain=>brain.update(stepDelta,player)),
+ removeDeadEntities:()=>entityManager.removeDead(),
+ updateCombatUI,
+ updateInteractionUI,
+ isHostRunning:()=>localHostSession?.status==="running",
+ publishPlayerState:()=>localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"})),
+ publishWorldState:()=>localHostSession.updateWorldState(serializeWorldState({
+  world,rooms,sceneMode,floorLevel,coins,dungeonGate,floorExit,campGate,mapBounds,explored,
+  dungeonProps,lootDrops,
+  enemies:entityManager.entities.map(entity=>({entity,ai:enemyBrains.find(brain=>brain.entity===entity)||null})),
+  dungeonState
+ }))
+});
 function frame(t){
  const frameDelta=getFrameDelta(t,last,.1);last=t;
  fixedStepClock.advance(frameDelta,updateSimulationStep);

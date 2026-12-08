@@ -1,3 +1,10 @@
+## 2026-12-08 — Simulation orchestration extraction
+
+- Moved fixed-tick gameplay update ordering and 15 Hz host snapshot scheduling into `game/simulation.js`.
+- Kept browser-specific gameplay systems injected through a small runtime adapter; rendering and input remain in the browser layer.
+- Added tests for system order, camp/dungeon separation, death handling, host snapshot cadence and invalid tick durations.
+- This is an incremental boundary: it does not yet move individual combat or enemy systems out of the browser runtime.
+
 ## 2026-12-08 — PostHog game telemetry foundation
 
 - Added privacy-conscious telemetry for application startup, local game-session starts and uncaught runtime errors.
