@@ -128,6 +128,7 @@ import { generateDungeon } from "./game/dungeon-generator.js";
 import { isPositionBlocked } from "./game/collision.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
+import { serializeWorldState } from "./game/world-state.js";
 (()=>{
 // MAIN GAME LOOP: generation, movement, isometric rendering and lighting.
 // Keep lighting effects on offscreen canvases so blend modes cannot erase gameplay.
@@ -164,7 +165,7 @@ function generate(nextFloor=false){
 }
 function enterCamp(){
  if(sceneMode!=="dungeon")return;
- dungeonState={world,rooms,mapBounds,playerX:player.x,playerY:player.y};
+ dungeonState={world,rooms,mapBounds,playerX:player.x,playerY:player.y,dungeonProps,explored};
  sceneMode="camp";
  world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
  player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
@@ -174,7 +175,7 @@ function enterCamp(){
 }
 function returnToDungeon(){
  if(sceneMode!=="camp"||!dungeonState)return;
- world=dungeonState.world;rooms=dungeonState.rooms;mapBounds=dungeonState.mapBounds;
+ world=dungeonState.world;rooms=dungeonState.rooms;mapBounds=dungeonState.mapBounds;dungeonProps=dungeonState.dungeonProps;explored=dungeonState.explored;
  player.x=dungeonState.playerX;player.y=dungeonState.playerY;dungeonState=null;sceneMode="dungeon";
  joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
@@ -247,7 +248,7 @@ function moveEntity(entity,dx,dy,delta,speed){
  entity.x=next.x;entity.y=next.y;
 }
 function spawnEnemies(){entityManager.clear();enemyBrains=[];const candidates=rooms.filter(r=>Math.hypot(r.cx+.5-floorExit.x,r.cy+.5-floorExit.y)>2.5&&Math.hypot(r.cx+.5-player.x,r.cy+.5-player.y)>3);const count=6+floorLevel*2;for(let i=0;i<count;i++){const room=candidates[i%candidates.length];if(!room)continue;const spots=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5},{x:room.cx+.5,y:room.cy+.5}];let {x,y}=spots[(i+Math.floor(i/candidates.length))%3];if(solid(x,y,.24)){x=room.cx+.5;y=room.cy+.5;}
-  const enemy=entityManager.add(new Entity({x,y,maxHealth:45,radius:.22,faction:"enemy",kind:"dungeon-stalker"}));
+  const enemy=entityManager.add(new Entity({id:"enemy-"+floorLevel+"-"+i,x,y,maxHealth:45,radius:.22,faction:"enemy",kind:"dungeon-stalker"}));
   const patrolPoints=[{x:room.x+1.5,y:room.y+1.5},{x:room.x+room.w-1.5,y:room.y+room.h-1.5}];
   enemyBrains.push(new EnemyAI(enemy,{
    patrolPoints,
@@ -602,6 +603,12 @@ function frame(t){
  }
  if(localHostSession?.status==="running"){
   localHostSession.updatePlayerState("local-player",serializePlayerState(player,{id:"local-player"}));
+  localHostSession.updateWorldState(serializeWorldState({
+   world,rooms,sceneMode,floorLevel,coins,dungeonGate,floorExit,campGate,mapBounds,explored,
+   dungeonProps,lootDrops,
+   enemies:entityManager.entities.map(entity=>({entity,ai:enemyBrains.find(brain=>brain.entity===entity)||null})),
+   dungeonState
+  }));
  }
  const pp=iso(player.x,player.y);cam.x+=(pp.x-cam.x)*Math.min(1,dt*7);cam.y+=(pp.y-cam.y)*Math.min(1,dt*7);
  ctx.clearRect(0,0,W,H);
