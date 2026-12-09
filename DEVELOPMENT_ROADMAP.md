@@ -10,11 +10,11 @@ This is the high-level development plan for Dungeon Prototype. It records the cu
 - Real-time exploration and combat, with the player acting as a light source.
 - Keep gameplay systems modular as they grow; avoid turning every feature into one large script.
 
-## Immediate next step — browser playtest (2026-12-09)
+## Immediate next step — tavern prototype playtest (2026-12-09)
 
 **Do this before starting another feature:** run the published build on the target phone in landscape using [BROWSER_TEST_CHECKLIST.md](BROWSER_TEST_CHECKLIST.md).
 
-In addition to the general checklist, explicitly verify the latest camp-combat regression:
+In addition to the general checklist, verify the new route: start a local session, walk around the tavern, reach the notice board, accept the only expedition, arrive at camp, and enter the existing dungeon. Also verify the latest camp-combat regression:
 - Start a local session and enter the camp.
 - Attack the merchant once: the merchant should flee, both guards should become hostile, and the game must not show an error panel or freeze.
 - Attack the melee guard and confirm it deals damage without crashing.
@@ -22,7 +22,7 @@ In addition to the general checklist, explicitly verify the latest camp-combat r
 - Enter the dungeon: camp guards must stop pursuing.
 - Return to the camp and verify the scene still works.
 
-Current published build recorded in `game/build-info.js`: `2026.12.09.02`.
+Current published build recorded in `game/build-info.js`: `2026.12.09.03`.
 
 After the test, report passed steps and any failed step with a screenshot/video if possible. Fix reproducible issues before adding new gameplay systems. Automated tests and a successful deployment do not replace this phone/browser test.
 
@@ -41,6 +41,8 @@ After the test, report passed steps and any failed step with a screenshot/video 
 - [x] Player melee attack with directional cone, active hit window, enemy damage and knockback.
 - [x] Player and enemy health bars.
 - [x] Basic scene transition between the dungeon and a separate camp clearing, with gates and preserved dungeon state.
+- [x] Add a walkable tavern scene before the camp, with a reachable notice board and a single expedition selection.
+- [x] Change local-session startup and defeat recovery to return to the tavern; accepting the expedition moves to the existing camp before dungeon entry.
 
 ## Local-host prototype
 
