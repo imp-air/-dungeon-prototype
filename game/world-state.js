@@ -56,7 +56,7 @@ export function serializeWorldState({
 export function validateWorldState(state) {
   if (!state || typeof state !== "object") throw new TypeError("World state must be an object");
   if (state.schemaVersion !== WORLD_STATE_SCHEMA_VERSION) throw new RangeError("Unsupported world state schema version");
-  if (!["dungeon", "camp"].includes(state.sceneMode)) throw new TypeError("World state has an invalid scene mode");
+  if (!["dungeon", "camp", "tavern"].includes(state.sceneMode)) throw new TypeError("World state has an invalid scene mode");
   if (!Number.isInteger(state.floorLevel) || state.floorLevel < 1) throw new RangeError("World floor level must be a positive integer");
   if (!Number.isFinite(state.coins) || state.coins < 0) throw new RangeError("World coins must be a non-negative number");
 
