@@ -369,3 +369,11 @@ test("camp guard AI snapshots serialize when custom brains omit patrol fields", 
   assert.equal(state.enemies[0].ai.state, "patrol");
   assert.deepEqual(state.enemies[0].ai.patrolPoints, []);
 });
+
+test("headless runtime accepts tavern as a walkable non-combat scene", () => {
+  const runtime = makeRuntime();
+  const world = makeWorld();
+  runtime.setScene({ world, obstacles: [], sceneMode: "tavern" });
+  assert.equal(runtime.sceneMode, "tavern");
+  assert.equal(runtime.world.length, world.length);
+});
