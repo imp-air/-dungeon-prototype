@@ -22,7 +22,7 @@ In addition to the general checklist, verify the new route: start a local sessio
 - Enter the dungeon: camp guards must stop pursuing.
 - Return to the camp and verify the scene still works.
 
-Current published build recorded in `game/build-info.js`: `2026.12.09.03`.
+Current published build recorded in `game/build-info.js`: `2026.12.09.05`.
 
 After the test, report passed steps and any failed step with a screenshot/video if possible. Fix reproducible issues before adding new gameplay systems. Automated tests and a successful deployment do not replace this phone/browser test.
 
