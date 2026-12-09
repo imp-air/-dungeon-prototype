@@ -1,3 +1,11 @@
+## 2026-12-09 — Enemy navigation foundation
+
+- Added wall-aware line-of-sight checks for enemy detection.
+- Added A* grid pathfinding with diagonal corner protection and obstacle-aware walkability.
+- Enemies now pursue through corridors when direct sight is blocked, refreshing routes as the player changes cells.
+- Kept existing patrol, contact attack, detection distance and movement speeds.
+- Added automated tests for occlusion, route finding, sealed barriers and AI route following.
+
 ## 2026-12-09 — Mission-scoped expedition groups
 
 - Added a tavern location selector with one available dungeon and reserved locked slots.
