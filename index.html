@@ -948,9 +948,11 @@ function renderSocialPanel(){
  const pending=g.invitations.filter(inv=>inv.status==="pending");
  invitations.textContent=pending.length?"Ожидают ответа: "+pending.map(inv=>inv.displayName).join(", "):"Ожидающих приглашений нет.";
 }
-document.getElementById("socialToggle").addEventListener("click",()=>{const panel=document.getElementById("socialPanel"),button=document.getElementById("socialToggle");const open=panel.hidden;renderSocialPanel();panel.hidden=!open;button.setAttribute("aria-expanded",String(open));if(open){panel.classList.remove("reveal-feedback");void panel.offsetWidth;panel.classList.add("reveal-feedback");requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"nearest"}));}else{panel.classList.remove("reveal-feedback");}});
-document.getElementById("inventoryClose").addEventListener("click",()=>{inventoryOverlay.classList.remove("open");document.getElementById("socialPanel").hidden=true;});
-statsToggle.addEventListener("click",()=>{const show=statsPanel.hidden;statsPanel.hidden=!show;inventoryLayout.hidden=show;statsToggle.textContent=show?"Назад к инвентарю":"Характеристики";statsToggle.setAttribute("aria-expanded",String(show));refreshRpgUI();if(show){statsPanel.classList.remove("reveal-feedback");void statsPanel.offsetWidth;statsPanel.classList.add("reveal-feedback");requestAnimationFrame(()=>statsPanel.scrollIntoView({behavior:"smooth",block:"nearest"}));}else statsPanel.classList.remove("reveal-feedback");});
+const socialPanel=document.getElementById("socialPanel"),socialToggle=document.getElementById("socialToggle");
+function revealInventoryPanel(panel){panel.parentElement.appendChild(panel);panel.classList.remove("reveal-feedback");void panel.offsetWidth;panel.classList.add("reveal-feedback");requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"nearest"}));}
+socialToggle.addEventListener("click",()=>{const open=socialPanel.hidden;renderSocialPanel();socialPanel.hidden=!open;socialToggle.setAttribute("aria-expanded",String(open));if(open)revealInventoryPanel(socialPanel);else socialPanel.classList.remove("reveal-feedback");});
+document.getElementById("inventoryClose").addEventListener("click",()=>{inventoryOverlay.classList.remove("open");});
+statsToggle.addEventListener("click",()=>{const show=statsPanel.hidden;statsPanel.hidden=!show;inventoryLayout.hidden=show;statsToggle.textContent=show?"Назад к инвентарю":"Характеристики";statsToggle.setAttribute("aria-expanded",String(show));refreshRpgUI();if(show)revealInventoryPanel(statsPanel);else statsPanel.classList.remove("reveal-feedback");});
 const shopOverlay=document.getElementById("shopOverlay");
 let selectedShopItemId=null,selectedShopInventoryIndex=-1;
 function openShop(){if(sceneMode!=="camp"||!gameRuntime?.campMerchant?.alive||gameRuntime.campMerchant.hostile||gameRuntime.campMerchant.fleeing)return;refreshShopUI();shopOverlay.classList.add("open");}
