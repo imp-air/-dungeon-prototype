@@ -916,7 +916,27 @@ function setMapOpen(open){
 }
 mapToggle.addEventListener('click',()=>setMapOpen(!mapOverlay.classList.contains('open')));const inventoryOverlay=document.getElementById("inventoryOverlay"),inventoryLayout=document.getElementById("inventoryLayout"),statsPanel=document.getElementById("statsPanel"),statsToggle=document.getElementById("statsToggle");
 document.getElementById("inventoryToggle").addEventListener("click",()=>{refreshRpgUI();inventoryOverlay.classList.add("open");});
-function renderSocialPanel(){\n const g=currentExpeditionGroup;\n const panel=document.getElementById("socialPanel");\n const status=document.getElementById("socialExpeditionStatus");\n const mission=document.getElementById("socialMissionName");\n const mode=document.getElementById("socialMissionMode");\n const count=document.getElementById("socialMemberCount");\n const members=document.getElementById("socialMembers");\n const invitations=document.getElementById("socialInvitations");\n if(!g){status.textContent="Не сформирована";mission.textContent="—";mode.textContent="—";count.textContent="0/8";members.innerHTML='<div class="socialEmpty">Группа ещё не создана. Выберите задание на доске объявлений.</div>';invitations.textContent="Приглашений нет.";return;}\n const states={forming:"Сбор группы",active:"Экспедиция началась",completed:"Завершена",disbanded:"Расформирована"};\n status.textContent=states[g.status]||g.status;\n mission.textContent=g.missionId==="abandoned-dungeon"?"Заброшенное подземелье":g.missionId;\n mode.textContent=g.mode==="solo"?"Одиночный поход":"Групповой поход";\n count.textContent=g.members.length+"/8";\n members.replaceChildren();\n for(const member of g.members){const row=document.createElement("div");row.className="socialMember";const name=document.createElement("span");name.textContent=member.displayName+(member.role==="leader"?" · лидер":"");const state=document.createElement("small");state.textContent=member.status==="ready"?"Готов":member.status;row.append(name,state);members.append(row);}\n const pending=g.invitations.filter(inv=>inv.status==="pending");\n invitations.textContent=pending.length?"Ожидают ответа: "+pending.map(inv=>inv.displayName).join(", "):"Ожидающих приглашений нет.";\n}\ndocument.getElementById("socialToggle").addEventListener("click",()=>{const panel=document.getElementById("socialPanel");const open=panel.hidden;renderSocialPanel();panel.hidden=!open;document.getElementById("socialToggle").setAttribute("aria-expanded",String(open));});
+function renderSocialPanel(){
+ const g=currentExpeditionGroup;
+ const panel=document.getElementById("socialPanel");
+ const status=document.getElementById("socialExpeditionStatus");
+ const mission=document.getElementById("socialMissionName");
+ const mode=document.getElementById("socialMissionMode");
+ const count=document.getElementById("socialMemberCount");
+ const members=document.getElementById("socialMembers");
+ const invitations=document.getElementById("socialInvitations");
+ if(!g){status.textContent="Не сформирована";mission.textContent="—";mode.textContent="—";count.textContent="0/8";members.innerHTML='<div class="socialEmpty">Группа ещё не создана. Выберите задание на доске объявлений.</div>';invitations.textContent="Приглашений нет.";return;}
+ const states={forming:"Сбор группы",active:"Экспедиция началась",completed:"Завершена",disbanded:"Расформирована"};
+ status.textContent=states[g.status]||g.status;
+ mission.textContent=g.missionId==="abandoned-dungeon"?"Заброшенное подземелье":g.missionId;
+ mode.textContent=g.mode==="solo"?"Одиночный поход":"Групповой поход";
+ count.textContent=g.members.length+"/8";
+ members.replaceChildren();
+ for(const member of g.members){const row=document.createElement("div");row.className="socialMember";const name=document.createElement("span");name.textContent=member.displayName+(member.role==="leader"?" · лидер":"");const state=document.createElement("small");state.textContent=member.status==="ready"?"Готов":member.status;row.append(name,state);members.append(row);}
+ const pending=g.invitations.filter(inv=>inv.status==="pending");
+ invitations.textContent=pending.length?"Ожидают ответа: "+pending.map(inv=>inv.displayName).join(", "):"Ожидающих приглашений нет.";
+}
+document.getElementById("socialToggle").addEventListener("click",()=>{const panel=document.getElementById("socialPanel");const open=panel.hidden;renderSocialPanel();panel.hidden=!open;document.getElementById("socialToggle").setAttribute("aria-expanded",String(open));});
 document.getElementById("inventoryClose").addEventListener("click",()=>{inventoryOverlay.classList.remove("open");document.getElementById("socialPanel").hidden=true;});
 statsToggle.addEventListener("click",()=>{const show=statsPanel.hidden;statsPanel.hidden=!show;inventoryLayout.hidden=show;statsToggle.textContent=show?"Назад к инвентарю":"Характеристики";refreshRpgUI();});
 const shopOverlay=document.getElementById("shopOverlay");
