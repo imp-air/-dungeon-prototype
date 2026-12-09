@@ -293,3 +293,40 @@ test("frame delta rejects invalid timestamps", () => {
   assert.throws(() => getFrameDelta(NaN, 10), /timestamp must be finite/);
   assert.throws(() => getFrameDelta(10, Infinity), /previousTimestamp/);
 });
+
+
+test("enemy line of sight is blocked by solid dungeon walls", () => {
+  const world=Array.from({length:6},()=>Array(6).fill(1));
+  for(let y=0;y<5;y++)world[y][2]=0;
+  assert.equal(hasLineOfSight(world,{x:1.5,y:1.5},{x:3.5,y:1.5}),false);
+  assert.equal(hasLineOfSight(world,{x:1.5,y:4.5},{x:3.5,y:4.5}),true);
+});
+
+test("grid pathfinding routes around walls without cutting blocked corners", () => {
+  const world=Array.from({length:6},()=>Array(6).fill(1));
+  for(let y=0;y<4;y++)world[y][2]=0;
+  const path=findGridPath(world,{x:1.5,y:1.5},{x:3.5,y:1.5});
+  assert.ok(path.length>2);
+  assert.ok(path.some(point=>point.y>=4));
+  assert.equal(path.every(point=>world[Math.floor(point.y)]?.[Math.floor(point.x)]===1),true);
+});
+
+test("grid pathfinding returns no route across a sealed wall", () => {
+  const world=Array.from({length:5},()=>Array(5).fill(1));
+  for(let y=0;y<5;y++)world[y][2]=0;
+  assert.deepEqual(findGridPath(world,{x:1.5,y:2.5},{x:3.5,y:2.5}),[]);
+});
+
+test("enemy AI follows a supplied route when direct sight is blocked", () => {
+  const enemy={x:1.5,y:1.5,radius:0.2,alive:true};
+  const moved=[];
+  const brain=new EnemyAI(enemy,{
+    canSee:()=>false,
+    findPath:()=>[{x:1.5,y:2.5},{x:2.5,y:2.5}],
+    move:(_entity,dx,dy)=>moved.push({dx,dy}),
+  });
+  brain.update(1/30,{x:3.5,y:1.5,radius:0.2,alive:true});
+  assert.equal(brain.state,"chase");
+  assert.equal(moved.length,1);
+  assert.ok(moved[0].dy>0);
+});
