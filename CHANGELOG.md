@@ -1,3 +1,12 @@
+## 2026-12-09 — Tavern and expedition entry prototype
+
+- Added a walkable tavern as the first in-game location after choosing Local Game. The technical local/network selector remains outside the game world.
+- Added a separate tavern layout with wooden floor, fireplace, bar, notice board, stairs, tables, benches and barrels. Furniture collision leaves a clear route from the entrance to the notice board; the staircase has its own unobstructed footprint.
+- Added the first quest-board interaction with one available expedition. Accepting it moves the player to the existing camp; the camp-to-dungeon transition and procedural dungeon generator remain in place.
+- Death/continue now returns to the tavern and the player can select a new expedition.
+- Added a tavern scene mode to the headless runtime and automated tests for the tavern layout, entrance and board route.
+- This is a code-drawn prototype, not the final Claude asset integration. Exact artwork, room composition and prop placement remain provisional pending the finished asset pack.
+
 ## 2026-12-09 — Level-50 camp guards
 
 - Promoted both camp guards to level 50 and allocated all 49 attribute points by role: swordsman 20 strength / 29 agility; archer 10 strength / 39 agility.
