@@ -1,3 +1,8 @@
+## 2026-12-09 — Tavern world-state serialization fix
+
+- Added `tavern` to the supported serialized world scene modes. The first local simulation snapshot no longer rejects the newly added tavern scene.
+- Added a regression test for serializing and validating a tavern snapshot without a suspended dungeon state.
+
 ## 2026-12-09 — Tavern and expedition entry prototype
 
 - Added a walkable tavern as the first in-game location after choosing Local Game. The technical local/network selector remains outside the game world.
