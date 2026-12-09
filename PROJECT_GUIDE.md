@@ -58,6 +58,12 @@ Open the GitHub Pages link on a phone and rotate it to landscape. The page displ
 - Dungeon generation, collision, movement, fixed-step timing, gameplay simulation, player serialization and world snapshot serialization now live in DOM-free Game Core modules under `game/`. `index.html` supplies input and rendering; `game/headless-runtime.js` owns the live player/enemy simulation. The local session receives player snapshots at 30 Hz and validated world snapshots at 15 Hz. This is still a same-device host, not a network server.
 - The current local session supports up to eight player slots as a target record, but only one local player is registered. This is not a multiplayer test yet.
 
+## Expedition and social model
+
+- `game/expedition-group.js` defines a mission-scoped group independently of persistent social identity. Each group has its own ID, mission ID, leader, members, invitations and lifecycle status. Solo expeditions are one-member groups. Invitations can be pending, accepted or declined; launch is blocked while invitations remain pending.
+- The tavern exposes one available expedition, reserved locked location slots, and solo/party launch choices. The local roster contains only the real local player; no simulated remote players or network invitations are claimed.
+- The inventory has a separate Social panel for persistent status, friends and future guild/association information. It is separate from the temporary expedition group.
+
 ## Code map
 
 - `drawMinimap()` — renders the full dungeon layout and player marker in a separate canvas inside the centered map overlay. Open and close it with `mapToggle` / `mapClose`. The overlay is a direct child of `body`, outside `#hud`, with a high stacking order so it reliably covers the entire game. Keep HTML/JavaScript source line breaks as actual newlines; escaped `\\n` outside strings will break script parsing. `mapBounds` is recalculated by `generate()`.
