@@ -184,7 +184,7 @@ export class HeadlessGameRuntime {
   }
 
   setScene({ world, obstacles = [], sceneMode = this.sceneMode } = {}) {
-    if (!Array.isArray(world) || world.length === 0 || !["dungeon", "camp"].includes(sceneMode)) {
+    if (!Array.isArray(world) || world.length === 0 || !["dungeon", "camp", "tavern"].includes(sceneMode)) {
       throw new TypeError("Runtime scene requires a world grid and supported scene mode");
     }
     const sceneChanged = sceneMode !== this.sceneMode;
