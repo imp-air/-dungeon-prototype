@@ -38,7 +38,7 @@ export class HeadlessGameRuntime {
         throw new TypeError("Runtime requires a world grid and player entity");
       }
     }
-    if (!["dungeon", "camp"].includes(sceneMode)) throw new TypeError("Unsupported runtime scene");
+    if (!["dungeon", "camp", "tavern"].includes(sceneMode)) throw new TypeError("Unsupported runtime scene");
     if (typeof random !== "function" || typeof onPlayerDeath !== "function" ||
         typeof onCoin !== "function" || typeof onLootCollected !== "function") {
       throw new TypeError("Runtime callbacks and random source must be functions");
