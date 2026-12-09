@@ -7,6 +7,8 @@ import { serializePlayerState, validatePlayerState, applyPlayerState } from "../
 import { LocalHostSession } from "../game/local-session.js";
 import { serializeWorldState, validateWorldState } from "../game/world-state.js";
 import { createFixedStepClock, getFrameDelta } from "../game/fixed-step.js";
+import { hasLineOfSight, findGridPath } from "../game/pathfinding.js";
+import { EnemyAI } from "../game/enemy-ai.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
   const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
