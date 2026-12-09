@@ -3,6 +3,7 @@
 // A browser client may render its state; a server host may advance the same runtime.
 import { Entity, EntityManager } from "../entities.js";
 import { EnemyAI } from "./enemy-ai.js";
+import { hasLineOfSight, findGridPath } from "./pathfinding.js";
 import { applyDamage } from "./damage.js";
 import { isPositionBlocked } from "./collision.js";
 import { moveWithCollision } from "./movement.js";
@@ -74,13 +75,7 @@ export class HeadlessGameRuntime {
     this.bowCooldown = 0;
     this.deathNotified = false;
 
-    for (const enemy of this.entities.entities) {
-      this.enemyBrains.push(new EnemyAI(enemy, {
-        patrolPoints: enemy.patrolPoints || [],
-        move: (entity, dx, dy, delta, speed) => this.moveEntity(entity, dx, dy, delta, speed),
-        onAttack: () => this.enemyAttack(),
-      }));
-    }
+    for (const enemy of this.entities.entities) this.enemyBrains.push(this.createEnemyBrain(enemy));
   }
 
   ensureCampMerchant({ x = 7.5, y = 9.7 } = {}) {
@@ -128,11 +123,10 @@ export class HeadlessGameRuntime {
       guard.faction = "enemy";
       const agilityMultiplier = 1 + guard.agility * 0.05;
       if (guard.weapon === "sword") {
-        this.enemyBrains.push(new EnemyAI(guard, {
+        this.enemyBrains.push(this.createEnemyBrain(guard, {
           detectRange: 30,
           chaseSpeed: 1.35 * agilityMultiplier,
           attackCooldown: 1.15,
-          move: (entity, dx, dy, delta, speed) => this.moveEntity(entity, dx, dy, delta, speed),
           onAttack: () => this.enemyAttack(50),
         }));
       } else {
@@ -220,11 +214,7 @@ export class HeadlessGameRuntime {
     this.campAlert = false;
     this.campMerchantDeparted = false;
     for (const enemy of nextEnemies) this.entities.add(enemy);
-    this.enemyBrains = this.entities.entities.map(enemy => new EnemyAI(enemy, {
-      patrolPoints: enemy.patrolPoints || [],
-      move: (entity, dx, dy, delta, speed) => this.moveEntity(entity, dx, dy, delta, speed),
-      onAttack: () => this.enemyAttack(),
-    }));
+    this.enemyBrains = this.entities.entities.map(enemy => this.createEnemyBrain(enemy));
     this.lootDrops = lootDrops.map(drop => ({ ...drop }));
     this.setGoldAmount(coins);
     this.projectiles = [];
@@ -256,6 +246,21 @@ export class HeadlessGameRuntime {
       (x, y, radius) => this.isBlocked(x, y, radius), 0.075);
     entity.x = next.x;
     entity.y = next.y;
+  }
+
+  createEnemyBrain(entity, options = {}) {
+    return new EnemyAI(entity, {
+      patrolPoints: entity.patrolPoints || [],
+      move: (actor, dx, dy, delta, speed) => this.moveEntity(actor, dx, dy, delta, speed),
+      canSee: (actor, target) => hasLineOfSight(this.world, actor, target, {
+        obstacles: this.obstacles, radius: 0.02,
+      }),
+      findPath: (actor, target) => findGridPath(this.world, actor, target, {
+        obstacles: this.obstacles, radius: actor.radius || 0.22,
+      }),
+      onAttack: () => this.enemyAttack(),
+      ...options,
+    });
   }
 
   movePlayer(delta) {
