@@ -1,3 +1,11 @@
+## 2026-12-09 — Mission-scoped expedition groups
+
+- Added a tavern location selector with one available dungeon and reserved locked slots.
+- Split launch into solo and party choices. The local party roster shows the actual local player only; remote players and network invitations are not simulated.
+- Added a mission-scoped group model with leader, members, invitation states, launch validation and completion. Solo expeditions are one-member groups.
+- Added a separate Social panel entry. Persistent friends/association data remains separate from temporary mission groups and is informational only for now.
+- Added tests for solo groups, invitations, acceptance/decline, launch validation and completion.
+
 ## 2026-12-09 — Tavern world-state serialization fix
 
 - Added `tavern` to the supported serialized world scene modes. The first local simulation snapshot no longer rejects the newly added tavern scene.
