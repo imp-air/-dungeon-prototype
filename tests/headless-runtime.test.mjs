@@ -377,3 +377,14 @@ test("headless runtime accepts tavern as a walkable non-combat scene", () => {
   assert.equal(runtime.sceneMode, "tavern");
   assert.equal(runtime.world.length, world.length);
 });
+
+test("tavern scene suppresses player attacks", () => {
+  const runtime = makeRuntime();
+  const enemy = runtime.entities.entities[0];
+  enemy.health = 20;
+  runtime.setScene({ world: makeWorld(), sceneMode: "tavern" });
+  runtime.setInput({ attack: { x: 1, y: 0 } });
+  runtime.step(1 / 30);
+  assert.equal(enemy.health, 20);
+  assert.equal(runtime.entities.entities.length, 1);
+});
