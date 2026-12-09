@@ -291,7 +291,7 @@ export class HeadlessGameRuntime {
   }
 
   startAttack(direction) {
-    if (!this.player.alive) return;
+    if (!this.player.alive || this.sceneMode === "tavern") return;
     if (this.input.weapon === "bow") {
       if (this.bowCooldown > 0) return;
       this.bowCooldown = BOW.cooldown;
