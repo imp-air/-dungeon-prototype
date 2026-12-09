@@ -299,7 +299,7 @@ test("frame delta rejects invalid timestamps", () => {
 
 test("enemy line of sight is blocked by solid dungeon walls", () => {
   const world=Array.from({length:6},()=>Array(6).fill(1));
-  for(let y=0;y<5;y++)world[y][2]=0;
+  for(let y=0;y<4;y++)world[y][2]=0;
   assert.equal(hasLineOfSight(world,{x:1.5,y:1.5},{x:3.5,y:1.5}),false);
   assert.equal(hasLineOfSight(world,{x:1.5,y:4.5},{x:3.5,y:4.5}),true);
 });
