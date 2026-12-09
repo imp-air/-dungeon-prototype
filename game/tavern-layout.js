@@ -1,7 +1,7 @@
 // First playable tavern layout. Coordinates use the same world grid as the camp.
 export const TAVERN_SIZE = 18;
 export const TAVERN_SPAWN = Object.freeze({ x: 9.5, y: 15.25 });
-export const TAVERN_BOARD = Object.freeze({ x: 5.1, y: 3.15 });
+export const TAVERN_BOARD = Object.freeze({ x: 5.1, y: 3.85 });
 
 // Keep the room perimeter solid, except for the southern entrance.
 export function createTavernWorld() {
