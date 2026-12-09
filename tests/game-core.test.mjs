@@ -175,6 +175,23 @@ test("world state serializes the active map, obstacles, loot and enemy AI", () =
   assert.equal(state.lootDrops[0].type, "coin");
 });
 
+test("world state serializes the tavern as a valid non-dungeon scene", () => {
+  const state = makeWorldState({
+    sceneMode: "tavern",
+    mapBounds: null,
+    explored: [],
+    dungeonProps: [],
+    dungeonState: null,
+    rooms: [],
+  });
+
+  assert.equal(validateWorldState(state), true);
+  assert.equal(state.sceneMode, "tavern");
+  assert.deepEqual(state.world.explored, []);
+  assert.deepEqual(state.world.props, []);
+  assert.equal(state.dungeonState, null);
+});
+
 test("world state preserves the dungeon while the player is in camp", () => {
   const state = makeWorldState({
     world: [[1, 1], [1, 1]],
