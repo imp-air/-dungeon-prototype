@@ -91,6 +91,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #deathReturn{min-width:170px;padding:13px 22px;border:1px solid #ffd0d0;border-radius:9px;background:#741c2a;color:#fff;font-size:16px;font-weight:800;letter-spacing:.04em;box-shadow:0 5px 18px #0006;pointer-events:auto}
 #deathReturn:active{transform:translateY(1px);background:#91283a}
 #modeMenu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 42%,#273044 0%,#11131b 68%);overflow:auto}
+#questOverlay{display:none;position:fixed;inset:0;z-index:1050;align-items:center;justify-content:center;padding:18px;background:#05070dcc;pointer-events:auto}#questOverlay.open{display:flex}#questPanel{width:min(92vw,460px);padding:22px;border:1px solid #9a8059;border-radius:12px;background:linear-gradient(145deg,#29231c,#111722);box-shadow:0 18px 60px #000b;color:#eee4d0}#questPanel h2{margin:0 0 8px;color:#e4c38a;font-size:19px;letter-spacing:.08em}#questPanel p{color:#c0b7a6;font-size:12px;line-height:1.55}#questOption{margin:16px 0;padding:13px;border:1px solid #8c704b;border-radius:8px;background:#3a2d20}#questOption strong{display:block;margin-bottom:5px;color:#f0d6a7;font-size:13px}#questActions{display:flex;gap:9px;margin-top:16px}#questActions button{flex:1;padding:11px;border:1px solid #8c704b;border-radius:7px;background:#493522;color:#fff1d7;font-weight:700}#questCancel{background:#242a35!important;border-color:#596078!important}
 #modeMenu.hidden{display:none}
 .menuPanel{width:min(440px,94vw);padding:clamp(22px,5vw,36px);border:1px solid #69748c88;border-radius:16px;background:#0d1220ed;box-shadow:0 20px 70px #000b;text-align:center}
 .menuEyebrow{margin:0 0 10px;color:#c69b62;font-size:10px;letter-spacing:.28em}
@@ -136,6 +137,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
  </div>
 </div>
 <canvas id="game"></canvas>
+<div id="questOverlay" role="dialog" aria-modal="true" aria-labelledby="questTitle"><div id="questPanel"><h2 id="questTitle">ДОСКА ОБЪЯВЛЕНИЙ</h2><p>В трактире пока доступно одно направление. Выберите экспедицию, чтобы отправиться к лагерю и подготовиться к спуску.</p><div id="questOption"><strong>Заброшенное подземелье</strong><span>Обычная экспедиция · процедурно генерируемая карта</span></div><div id="questActions"><button id="questCancel" type="button">Позже</button><button id="questAccept" type="button">Принять заказ</button></div></div></div>
 <div id="rotate">Поверните телефон горизонтально,<br>чтобы играть в Dungeon Prototype.</div>
 <div id="hud">
  <div id="title">DUNGEON PROTOTYPE</div><div id="hint">ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ</div>
@@ -162,6 +164,7 @@ import { applyDamage, applyHealing } from "./game/damage.js";
 import { EnemyAI } from "./game/enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
+import { createTavernWorld, TAVERN_BOARD, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
@@ -221,6 +224,28 @@ function generate(nextFloor=false){
  }
  entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;arrows=gameRuntime.projectiles;lootDrops=gameRuntime.lootDrops;updateFloorUI();
 }
+function enterTavern(){
+ if(sceneMode!=="dungeon")return;
+ dungeonState={world,rooms,mapBounds,playerX:player.x,playerY:player.y,dungeonProps,explored};
+ sceneMode="tavern";captureGameEvent("game_scene_entered",{scene:"tavern",floor:floorLevel});
+ world=TAVERN_WORLD;rooms=[];mapBounds=null;
+ gameRuntime?.setScene({world,obstacles:TAVERN_OBSTACLES,sceneMode:"tavern"});
+ player.x=TAVERN_SPAWN.x;player.y=TAVERN_SPAWN.y;
+ joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;campInteractionTarget=null;
+ cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};visibilityCache={x:NaN,y:NaN,time:0,points:[]};
+ setMapOpen(false);document.getElementById("hint").textContent="ТАВЕРНА · ДОСКА ОБЪЯВЛЕНИЙ";updateInteractionUI();
+}
+function enterCampFromTavern(){
+ if(sceneMode!=="tavern"||!dungeonState)return;
+ sceneMode="camp";captureGameEvent("game_scene_entered",{scene:"camp",floor:floorLevel,from:"tavern"});
+ world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
+ gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
+ gameRuntime?.ensureCampMerchant({x:7.5,y:9.7});gameRuntime?.ensureCampGuards();
+ if(gameRuntime){entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;}
+ player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
+ cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};visibilityCache={x:NaN,y:NaN,time:0,points:[]};setMapOpen(false);
+ document.getElementById("hint").textContent="ЛАГЕРЬ · ПОДГОТОВКА К ЭКСПЕДИЦИИ";updateInteractionUI();
+}
 function enterCamp(){
  if(sceneMode!=="dungeon")return;
  dungeonState={world,rooms,mapBounds,playerX:player.x,playerY:player.y,dungeonProps,explored};
@@ -244,7 +269,10 @@ function returnToDungeon(){
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
  visibilityCache={x:NaN,y:NaN,time:0,points:[]};
 }
-let campInteractionTarget=null,campExitNoticeUntil=0;
+let campInteractionTarget=null,campExitNoticeUntil=0,tavernInteractionTarget=null;
+ function resolveTavernInteractionTarget(){if(sceneMode!=="tavern"){tavernInteractionTarget=null;return null;}const d=Math.hypot(player.x-TAVERN_BOARD.x,player.y-TAVERN_BOARD.y);if(tavernInteractionTarget==="board"&&d<=1.9)return "board";if(d<=1.5){tavernInteractionTarget="board";return "board";}tavernInteractionTarget=null;return null;}
+ function openQuestBoard(){if(resolveTavernInteractionTarget()==="board")document.getElementById("questOverlay").classList.add("open");}
+ function closeQuestBoard(){document.getElementById("questOverlay").classList.remove("open");}
 const campExit={x:9.5,y:16.65};
 function resolveCampInteractionTarget(){
  if(sceneMode!=="camp"){campInteractionTarget=null;return null;}
@@ -275,7 +303,9 @@ function interact(){
   }
   if(Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4){floorLevel++;captureGameEvent("game_floor_entered",{floor:floorLevel});generate(true);return;}
   if(Math.hypot(player.x-dungeonGate.x,player.y-dungeonGate.y)<=1.35){enterCamp();return;}
- }else{
+ }else if(sceneMode==="tavern"){
+   if(resolveTavernInteractionTarget()==="board")openQuestBoard();
+  }else{
   const target=resolveCampInteractionTarget();
   if(target==="vendor"){openShop();return;}
   if(target==="gate"){returnToDungeon();return;}
@@ -286,22 +316,27 @@ function updateInteractionUI(){
  const gate=sceneMode==="dungeon"?dungeonGate:campGate;
  const nearExit=sceneMode==="dungeon"&&Math.hypot(player.x-floorExit.x,player.y-floorExit.y)<=1.4;
  const campTarget=sceneMode==="camp"?resolveCampInteractionTarget():null;
+  const tavernTarget=sceneMode==="tavern"?resolveTavernInteractionTarget():null;
  const nearGate=sceneMode==="dungeon"
   ?Math.hypot(player.x-gate.x,player.y-gate.y)<=1.35
   :campTarget==="gate";
  const nearCampExit=campTarget==="exit";
  const loot=sceneMode==="dungeon"?gameRuntime?.getNearbyLoot():null;
  const nearVendor=campTarget==="vendor";
- const nearby=!!loot||nearExit||nearGate||nearVendor||nearCampExit;
+ const nearBoard=tavernTarget==="board";
+  const nearby=!!loot||nearExit||nearGate||nearVendor||nearCampExit||nearBoard;
  interactButton.classList.toggle("visible",nearby);
  if(!nearby)interactButton.textContent="";
  else if(loot){const label=loot.type==="monster_essence"?"ЭССЕНЦИЯ МОНСТРА":loot.type==="gold_bag"?"МЕШОК ЗОЛОТА":"МОНЕТА";interactButton.textContent="ПОДНЯТЬ: "+label;}
  else if(sceneMode==="dungeon")interactButton.textContent=nearExit?"СПУСТИТЬСЯ НА СЛЕДУЮЩИЙ ЭТАЖ":"ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ";
- else if(nearCampExit)interactButton.textContent=performance.now()<campExitNoticeUntil?"ВЫХОД ПОЯВИТСЯ В БУДУЩИХ ОБНОВЛЕНИЯХ":"ПОКИНУТЬ ЛАГЕРЬ · СКОРО";
+ else if(nearBoard)interactButton.textContent="ДОСКА ОБЪЯВЛЕНИЙ · ВЫБРАТЬ ЭКСПЕДИЦИЮ";
+  else if(nearCampExit)interactButton.textContent=performance.now()<campExitNoticeUntil?"ВЫХОД ПОЯВИТСЯ В БУДУЩИХ ОБНОВЛЕНИЯХ":"ПОКИНУТЬ ЛАГЕРЬ · СКОРО";
  else interactButton.textContent=nearVendor?"ТОРГОВЕЦ · ОТКРЫТЬ ЛАВКУ":"ВЕРНУТЬСЯ В ПОДЗЕМЕЛЬЕ";
  document.getElementById("new").style.display=sceneMode==="dungeon"?"":"none";
  document.getElementById("mapToggle").style.display=sceneMode==="dungeon"?"":"none";document.getElementById("inventoryToggle").style.display="";
  document.getElementById("floorHud").style.display=sceneMode==="dungeon"?"":"none";
+  document.getElementById("weaponButton").style.display=sceneMode==="tavern"?"none":"";
+  attackStick.style.display=sceneMode==="tavern"?"none":"";
  attackStick.style.display="";
  document.getElementById("weaponButton").style.display="";
  document.getElementById("weaponButton").textContent=weaponMode==="sword"?"МЕЧ":"ЛУК";
@@ -359,6 +394,7 @@ function drawCampfire(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y,flick=Math.sin
 function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++){const edge=Math.min(x,y,17-x,17-y),scatter=campHash(x,y,7)>.91;if((edge<=1||(edge===2&&campHash(x,y,8)>.48)||scatter)&&!(x>=7&&x<=12&&y>=6&&y<=17))trees.push({x:x+.5,y:y+.5});}trees.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return trees;}
 function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:11.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
+ const TAVERN_WORLD=createTavernWorld();
 function drawCampVendor(){
  const stall=screenPoint(7.5,9.7),x=stall.x,y=stall.y;
  // Counter and awning remain in place even if the merchant leaves his post.
@@ -413,7 +449,7 @@ function wallCell(x,y){return !world[y]||!world[y][x]}
 const PLAYER_RADIUS=.24;
 // COLLISION: circle-vs-tile checks prevent the player snagging on wall corners.
 function solid(x,y,r=PLAYER_RADIUS){
- const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
+ const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
  return isPositionBlocked(world,x,y,r,obstacles);
 }
 function move(dx,dy){
@@ -852,6 +888,9 @@ document.getElementById('new').addEventListener('click',generate);
 
 document.getElementById("weaponButton").addEventListener("pointerdown",e=>{e.preventDefault();switchWeapon()});
 interactButton.addEventListener("click",interact);
+ document.getElementById("questCancel").addEventListener("click",closeQuestBoard);
+ document.getElementById("questOverlay").addEventListener("click",e=>{if(e.target.id==="questOverlay")closeQuestBoard();});
+ document.getElementById("questAccept").addEventListener("click",()=>{closeQuestBoard();enterCampFromTavern();});
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="q"&&!e.repeat)switchWeapon();if(e.key==="1")weaponMode="sword";if(e.key==="2")weaponMode="bow";});
@@ -914,7 +953,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&cheatOverlay.classList.conta
 document.getElementById("strengthAdd").addEventListener("click",()=>{if(gameRuntime?.spendAttributePoint("strength")){captureGameEvent("rpg_attribute_increased",{attribute:"strength",value:gameRuntime.rpg.strength});refreshRpgUI();}});
 document.getElementById("agilityAdd").addEventListener("click",()=>{if(gameRuntime?.spendAttributePoint("agility")){captureGameEvent("rpg_attribute_increased",{attribute:"agility",value:gameRuntime.rpg.agility});refreshRpgUI();}});
 inventoryOverlay.addEventListener("click",e=>{if(e.target===inventoryOverlay)inventoryOverlay.classList.remove("open")});
-document.getElementById("deathReturn").addEventListener("click",()=>{deathOverlay.classList.remove("open");inventoryOverlay.classList.remove("open");setMapOpen(false);joy={x:0,y:0};activePointer=null;aimPointer=null;generate();enterCamp();updateCombatUI();updateFloorUI();});
+document.getElementById("deathReturn").addEventListener("click",()=>{deathOverlay.classList.remove("open");inventoryOverlay.classList.remove("open");setMapOpen(false);joy={x:0,y:0};activePointer=null;aimPointer=null;generate();enterTavern();updateCombatUI();updateFloorUI();});
 document.getElementById('mapClose').addEventListener('click',()=>setMapOpen(false));
 mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)setMapOpen(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){setMapOpen(false);inventoryOverlay.classList.remove("open")}});
@@ -944,6 +983,7 @@ document.getElementById("localModeButton").addEventListener("click",()=>{
   modeMenu.classList.add("hidden");
   document.getElementById("hint").textContent="ЛОКАЛЬНЫЙ ХОСТ · ИГРОК 1/8 · СЕССИЯ "+sessionInfo.id.slice(0,8);
   generate();
+  enterTavern();
   last=null;
   requestAnimationFrame(frame);
  }catch(error){
