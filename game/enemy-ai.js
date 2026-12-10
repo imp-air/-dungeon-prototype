@@ -46,7 +46,7 @@ export class EnemyAI {
       // against the same collision boundary.
       if(progress<this.chaseSpeed*dt*0.2){
         if(this.pathTimer===0||!this.path.length){
-          this.path=this.findPath(e,player)||[];
+          this.path=this.findPath(e,{x:player.x,y:player.y})||[];
           this.pathTarget={x:Math.floor(player.x),y:Math.floor(player.y)};
           this.pathTimer=this.pathRefresh;
         }
