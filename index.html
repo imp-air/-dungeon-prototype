@@ -408,7 +408,21 @@ function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++
 function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:11.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
  const TAVERN_WORLD=createTavernWorld();
-const tavernIsoImage=new Image();tavernIsoImage.src="./assets/tavern_iso_preview.webp";
+const tavernIsoImage=new Image();
+let tavernIsoImageLoaded=false;
+tavernIsoImage.onload=()=>{
+ tavernIsoImageLoaded=true;
+ if(sceneMode==="tavern")document.getElementById("hint").textContent="ТАВЕРНА · ДОСКА ОБЪЯВЛЕНИЙ";
+ console.info("Tavern scene image loaded",tavernIsoImage.naturalWidth,tavernIsoImage.naturalHeight);
+};
+tavernIsoImage.onerror=()=>{
+ tavernIsoImageLoaded=false;
+ const message="Не удалось загрузить tavern_iso_preview.webp";
+ console.error(message,tavernIsoImage.src);
+ captureGameError(new Error(message),{phase:"tavern_image_load",url:tavernIsoImage.src});
+ if(sceneMode==="tavern")document.getElementById("hint").textContent="ТАВЕРНА · ОШИБКА ЗАГРУЗКИ СЦЕНЫ";
+};
+tavernIsoImage.src=new URL("./assets/tavern_iso_preview.webp?rev=20261211-01",import.meta.url).href;
 function drawCampVendor(){
  const stall=screenPoint(7.5,9.7),x=stall.x,y=stall.y;
  // Counter and awning remain in place even if the merchant leaves his post.
