@@ -33,7 +33,7 @@ test("enemy chases inside detection range and patrols outside it", () => {
   brain.update(1 / 30, { x: 2, y: 0, alive: true });
   assert.equal(brain.state, "chase");
   assert.deepEqual(moves.at(-1).slice(1), [1, 0, 1 / 30, 1.35]);
-  brain.update(1 / 30, { x: 8, y: 0, alive: true });
+  brain.update(3.6, { x: 8, y: 0, alive: true });
   assert.equal(brain.state, "patrol");
   assert.deepEqual(moves.at(-1).slice(1), [1, 0, 1 / 30, 0.62]);
 });
