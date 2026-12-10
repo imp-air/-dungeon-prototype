@@ -190,6 +190,9 @@ export class HeadlessGameRuntime {
       if (sceneMode !== "camp") {
         // Camp NPCs belong only to the camp scene. Removing their AI alone
         // leaves visible, untargetable guard sprites in the next location.
+        for (const guard of this.campGuards) {
+          if (guard?.alive) { guard.hostile = false; guard.faction = "neutral"; }
+        }
         this.entities.entities = this.entities.entities.filter(entity =>
           entity.kind !== "camp_guard" && entity.kind !== "camp_merchant"
         );
