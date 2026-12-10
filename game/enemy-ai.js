@@ -45,9 +45,11 @@ export class EnemyAI {
       // another enemy), switch to navigation instead of repeatedly pushing
       // against the same collision boundary.
       if(progress<this.chaseSpeed*dt*0.2){
-        this.path=this.findPath(e,player)||[];
-        this.pathTarget={x:Math.floor(player.x),y:Math.floor(player.y)};
-        this.pathTimer=this.pathRefresh;
+        if(this.pathTimer===0||!this.path.length){
+          this.path=this.findPath(e,player)||[];
+          this.pathTarget={x:Math.floor(player.x),y:Math.floor(player.y)};
+          this.pathTimer=this.pathRefresh;
+        }
         this.followPath(dt);
       }else{
         this.path=[];this.pathTarget=null;
@@ -61,7 +63,7 @@ export class EnemyAI {
       ? {x:Math.floor(rememberedTarget.x),y:Math.floor(rememberedTarget.y)}
       : null;
     const targetChanged=targetCell&&(!this.pathTarget||this.pathTarget.x!==targetCell.x||this.pathTarget.y!==targetCell.y);
-    if(targetCell&&(targetChanged||this.pathTimer===0||!this.path.length)){
+    if(targetCell&&(targetChanged||this.pathTimer===0)){
       this.path=this.findPath(e,rememberedTarget)||[];
       this.pathTarget=targetCell;this.pathTimer=this.pathRefresh;
     }
