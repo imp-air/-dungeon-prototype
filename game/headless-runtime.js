@@ -254,10 +254,25 @@ export class HeadlessGameRuntime {
   }
 
   moveEntity(entity, dx, dy, delta, speed) {
+    const isActorBlocked = (x, y, radius) => {
+      if (this.isBlocked(x, y, radius)) return true;
+      if (entity.faction !== "enemy") return false;
+      for (const other of this.entities.entities) {
+        if (other === entity || !other.alive || other.faction !== "enemy") continue;
+        const minimum = radius + (other.radius || 0.28);
+        const nextDistance = Math.hypot(x - other.x, y - other.y);
+        if (nextDistance >= minimum) continue;
+        const currentDistance = Math.hypot(entity.x - other.x, entity.y - other.y);
+        // Existing overlaps are allowed to resolve, but never get deeper.
+        if (currentDistance >= minimum || nextDistance <= currentDistance + 1e-6) return true;
+      }
+      return false;
+    };
     const next = moveWithCollision(entity, dx * speed * delta, dy * speed * delta,
-      (x, y, radius) => this.isBlocked(x, y, radius), 0.075);
+      isActorBlocked, 0.05);
     entity.x = next.x;
     entity.y = next.y;
+    return next;
   }
 
   createEnemyBrain(entity, options = {}) {
@@ -267,7 +282,7 @@ export class HeadlessGameRuntime {
       canSee: (actor, target) => hasLineOfSight(this.world, actor, target, {
         // Visibility must account for the full enemy body, not just its center.
         // Otherwise an enemy may see around a barrel while being unable to move past it.
-        obstacles: this.obstacles, radius: actor.radius || 0.22,
+        obstacles: this.obstacles, radius: actor.radius || 0.28,
       }),
       findPath: (actor, target) => findGridPath(this.world, actor, target, {
         obstacles: this.obstacles, radius: actor.radius || 0.22,
