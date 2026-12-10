@@ -434,6 +434,9 @@ test("enemy navigates around a barrel instead of circling against it", () => {
   const runtime = new HeadlessGameRuntime({
     world, player, enemies: [enemy], obstacles: [{ x: 4.5, y: 4.5, r: 0.5 }],
   });
+  const brain = runtime.enemyBrains[0];
+  brain.lastSeen = { x: player.x, y: player.y };
+  brain.memoryTimer = 3.5;
   const startDistance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
   for (let i = 0; i < 240; i++) runtime.step(1 / 30);
   const endDistance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
