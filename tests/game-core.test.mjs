@@ -376,3 +376,52 @@ test("leaving the camp removes camp NPCs and their orphaned sprites", () => {
   assert.equal(runtime.enemyBrains.some(brain=>brain.entity.kind==="camp_guard"),false);
   assert.equal(runtime.campGuards.length,0);
 });
+
+
+test("enemy collision radii prevent two pursuers from occupying the same space", () => {
+  const world = Array.from({ length: 10 }, () => Array(10).fill(1));
+  const player = new Entity({ id: "player", x: 4.5, y: 7.5, maxHealth: 100, radius: 0.24, faction: "player", kind: "player" });
+  const first = new Entity({ id: "enemy-a", x: 4.0, y: 3.0, maxHealth: 45, radius: 0.28, faction: "enemy", kind: "dungeon-stalker" });
+  const second = new Entity({ id: "enemy-b", x: 5.0, y: 3.0, maxHealth: 45, radius: 0.28, faction: "enemy", kind: "dungeon-stalker" });
+  const runtime = new HeadlessGameRuntime({ world, player, enemies: [first, second] });
+  for (let i = 0; i < 180; i++) runtime.step(1 / 30);
+  assert.ok(Math.hypot(first.x - second.x, first.y - second.y) >= first.radius + second.radius - 1e-4);
+});
+
+test("enemy spawn plan never places enemy collision circles on top of each other", async () => {
+  const { createEnemySpawnPlan } = await import("../game/enemy-spawn.js");
+  const rooms = [
+    { x: 2, y: 2, w: 8, h: 8, cx: 6, cy: 6 },
+    { x: 14, y: 2, w: 8, h: 8, cx: 18, cy: 6 },
+  ];
+  const plan = createEnemySpawnPlan({
+    rooms, floorExit: { x: 22, y: 22 }, player: { x: 1, y: 1 }, isBlocked: () => false,
+  });
+  assert.equal(plan.length, 8);
+  for (let i = 0; i < plan.length; i++) {
+    for (let j = i + 1; j < plan.length; j++) {
+      assert.ok(Math.hypot(plan[i].x - plan[j].x, plan[i].y - plan[j].y) >=
+        plan[i].radius + plan[j].radius + 0.034);
+    }
+  }
+});
+
+test("enemy keeps searching when a remembered route is temporarily unavailable", () => {
+  const enemy = { x: 1.5, y: 1.5, radius: 0.28, alive: true };
+  let visible = true;
+  let routeAttempts = 0;
+  const brain = new EnemyAI(enemy, {
+    canSee: () => visible,
+    findPath: () => { routeAttempts++; return []; },
+    move: () => {},
+    memoryDuration: 2,
+    pathRefresh: 0.1,
+  });
+  const player = { x: 3.5, y: 1.5, radius: 0.24, alive: true };
+  brain.update(1 / 30, player);
+  visible = false;
+  brain.update(1 / 30, player);
+  for (let i = 0; i < 12; i++) brain.update(1 / 30, player);
+  assert.equal(brain.state, "chase");
+  assert.ok(routeAttempts >= 2);
+});
