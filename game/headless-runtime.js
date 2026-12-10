@@ -187,10 +187,19 @@ export class HeadlessGameRuntime {
     this.sceneMode = sceneMode;
     if (sceneChanged) {
       // Camp guards abandon combat immediately when the player leaves the camp.
-      if (sceneMode === "dungeon") {
+      if (sceneMode !== "camp") {
+        // Camp NPCs belong only to the camp scene. Removing their AI alone
+        // leaves visible, untargetable guard sprites in the next location.
+        this.entities.entities = this.entities.entities.filter(entity =>
+          entity.kind !== "camp_guard" && entity.kind !== "camp_merchant"
+        );
+        this.enemyBrains = this.enemyBrains.filter(brain =>
+          brain.entity.kind !== "camp_guard" && brain.entity.kind !== "camp_merchant"
+        );
         this.campAlert = false;
-        for (const guard of this.campGuards) if (guard?.alive) { guard.hostile = false; guard.faction = "neutral"; }
-        this.enemyBrains = this.enemyBrains.filter(brain => brain.entity.kind !== "camp_guard");
+        this.campGuards = [];
+        this.campMerchant = null;
+        this.campMerchantDeparted = false;
       }
       // Projectiles and buffered attacks belong to the scene they were created in.
       this.projectiles = [];
@@ -253,7 +262,9 @@ export class HeadlessGameRuntime {
       patrolPoints: entity.patrolPoints || [],
       move: (actor, dx, dy, delta, speed) => this.moveEntity(actor, dx, dy, delta, speed),
       canSee: (actor, target) => hasLineOfSight(this.world, actor, target, {
-        obstacles: this.obstacles, radius: 0.02,
+        // Visibility must account for the full enemy body, not just its center.
+        // Otherwise an enemy may see around a barrel while being unable to move past it.
+        obstacles: this.obstacles, radius: actor.radius || 0.22,
       }),
       findPath: (actor, target) => findGridPath(this.world, actor, target, {
         obstacles: this.obstacles, radius: actor.radius || 0.22,
