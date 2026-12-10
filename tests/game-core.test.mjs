@@ -324,12 +324,16 @@ test("grid pathfinding returns no route across a sealed wall", () => {
 test("enemy AI follows a supplied route when direct sight is blocked", () => {
   const enemy={x:1.5,y:1.5,radius:0.2,alive:true};
   const moved=[];
+  let visible=true;
   const brain=new EnemyAI(enemy,{
-    canSee:()=>false,
+    canSee:()=>visible,
     findPath:()=>[{x:1.5,y:2.5},{x:2.5,y:2.5}],
     move:(_entity,dx,dy)=>moved.push({dx,dy}),
   });
-  brain.update(1/30,{x:3.5,y:1.5,radius:0.2,alive:true});
+  const player={x:3.5,y:1.5,radius:0.2,alive:true};
+  brain.update(1/30,player);
+  visible=false;
+  brain.update(1/30,player);
   assert.equal(brain.state,"chase");
   assert.equal(moved.length,1);
   assert.ok(moved[0].dy>0);
