@@ -425,3 +425,18 @@ test("enemy keeps searching when a remembered route is temporarily unavailable",
   assert.equal(brain.state, "chase");
   assert.ok(routeAttempts >= 2);
 });
+
+
+test("enemy navigates around a barrel instead of circling against it", () => {
+  const world = Array.from({ length: 10 }, () => Array(10).fill(1));
+  const player = new Entity({ id: "player", x: 6.5, y: 4.5, maxHealth: 100, radius: 0.24, faction: "player", kind: "player" });
+  const enemy = new Entity({ id: "enemy-barrel-test", x: 2.5, y: 4.5, maxHealth: 45, radius: 0.28, faction: "enemy", kind: "dungeon-stalker" });
+  const runtime = new HeadlessGameRuntime({
+    world, player, enemies: [enemy], obstacles: [{ x: 4.5, y: 4.5, r: 0.5 }],
+  });
+  const startDistance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+  for (let i = 0; i < 240; i++) runtime.step(1 / 30);
+  const endDistance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+  assert.ok(endDistance < startDistance - 1.5, "enemy should route around barrel; distance " + startDistance + " -> " + endDistance);
+  assert.ok(endDistance >= enemy.radius + player.radius - 1e-4);
+});
