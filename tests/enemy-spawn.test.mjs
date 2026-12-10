@@ -31,7 +31,7 @@ test("enemy spawn plan skips rooms too close to player or exit", () => {
   assert.deepEqual(plan, []);
 });
 
-test("blocked spawn positions fall back to room centre", () => {
+test("spawn planner skips rooms when every candidate is blocked", () => {
   const plan = createEnemySpawnPlan({
     rooms,
     floorExit: { x: 2, y: 2 },
@@ -39,8 +39,7 @@ test("blocked spawn positions fall back to room centre", () => {
     floorLevel: 1,
     isBlocked: () => true,
   });
-  assert.equal(plan.length, 8);
-  assert.deepEqual({ x: plan[0].x, y: plan[0].y }, { x: 16, y: 16 });
+  assert.deepEqual(plan, []);
 });
 
 test("spawn planner rejects invalid floor and missing inputs", () => {
