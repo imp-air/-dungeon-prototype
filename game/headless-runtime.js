@@ -285,7 +285,7 @@ export class HeadlessGameRuntime {
         obstacles: this.obstacles, radius: actor.radius || 0.28,
       }),
       findPath: (actor, target) => findGridPath(this.world, actor, target, {
-        obstacles: this.obstacles, radius: actor.radius || 0.22,
+        obstacles: this.obstacles, radius: actor.radius || 0.28,
       }),
       onAttack: () => this.enemyAttack(),
       ...options,
