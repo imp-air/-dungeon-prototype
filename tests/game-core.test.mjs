@@ -9,6 +9,8 @@ import { serializeWorldState, validateWorldState } from "../game/world-state.js"
 import { createFixedStepClock, getFrameDelta } from "../game/fixed-step.js";
 import { hasLineOfSight, findGridPath } from "../game/pathfinding.js";
 import { EnemyAI } from "../game/enemy-ai.js";
+import { HeadlessGameRuntime } from "../game/headless-runtime.js";
+import { Entity } from "../entities.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
   const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
@@ -331,4 +333,42 @@ test("enemy AI follows a supplied route when direct sight is blocked", () => {
   assert.equal(brain.state,"chase");
   assert.equal(moved.length,1);
   assert.ok(moved[0].dy>0);
+});
+
+
+test("enemy remembers the last visible player position briefly behind cover", () => {
+  const enemy={x:1.5,y:1.5,radius:0.2,alive:true};
+  let visible=true;
+  const pathTargets=[];
+  const moved=[];
+  const brain=new EnemyAI(enemy,{
+    canSee:()=>visible,
+    findPath:(_actor,target)=>{pathTargets.push({...target});return [{x:2.5,y:1.5}];},
+    move:(_entity,dx,dy)=>moved.push({dx,dy}),
+    memoryDuration:2,
+    pathRefresh:0.1,
+  });
+  const player={x:3.5,y:1.5,radius:0.2,alive:true};
+  brain.update(1/30,player);
+  visible=false;
+  player.x=4.5;
+  brain.update(1/30,player);
+  assert.equal(brain.state,"chase");
+  assert.deepEqual(pathTargets.at(-1),{x:3.5,y:1.5});
+  for(let i=0;i<70;i++)brain.update(1/30,player);
+  assert.equal(brain.state,"patrol");
+});
+
+test("leaving the camp removes camp NPCs and their orphaned sprites", () => {
+  const world=Array.from({length:18},()=>Array(18).fill(1));
+  const player=new Entity({id:"player",x:4,y:4,maxHealth:100,radius:0.24,faction:"player",kind:"player"});
+  const runtime=new HeadlessGameRuntime({world,player,sceneMode:"camp"});
+  runtime.ensureCampMerchant({x:7.5,y:9.7});
+  runtime.ensureCampGuards();
+  assert.equal(runtime.entities.entities.filter(entity=>entity.kind==="camp_guard").length,2);
+  runtime.setScene({world,obstacles:[],sceneMode:"dungeon"});
+  assert.equal(runtime.entities.entities.some(entity=>entity.kind==="camp_guard"),false);
+  assert.equal(runtime.entities.entities.some(entity=>entity.kind==="camp_merchant"),false);
+  assert.equal(runtime.enemyBrains.some(brain=>brain.entity.kind==="camp_guard"),false);
+  assert.equal(runtime.campGuards.length,0);
 });
