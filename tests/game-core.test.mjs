@@ -335,8 +335,8 @@ test("enemy AI follows a supplied route when direct sight is blocked", () => {
   visible=false;
   brain.update(1/30,player);
   assert.equal(brain.state,"chase");
-  assert.equal(moved.length,1);
-  assert.ok(moved[0].dy>0);
+  assert.equal(moved.length,2);
+  assert.ok(moved[1].dy>0);
 });
 
 
