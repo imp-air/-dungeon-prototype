@@ -1,6 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { partitionTavernObjectLayers } from "../game/tavern-renderer.js";
+import { filterTavernLayers, partitionTavernObjectLayers, TEMPORARILY_HIDDEN_TAVERN_LAYERS } from "../game/tavern-renderer.js";
+
+test("staircase art and its unused doorway/sign are hidden without deleting source assets", () => {
+  const layers = [
+    { name: "stairs_up", group: "object" },
+    { name: "stairs_opening", group: "walldeco" },
+    { name: "rooms_sign", group: "walldeco" },
+    { name: "window_c", group: "walldeco" },
+    { name: "registration_desk", group: "object" }
+  ];
+  const visible = filterTavernLayers(layers);
+  assert.deepEqual(visible.map(layer => layer.name), ["window_c", "registration_desk"]);
+  assert.deepEqual(TEMPORARILY_HIDDEN_TAVERN_LAYERS, ["stairs_up", "stairs_opening", "rooms_sign"]);
+});
 
 test("tavern object layers are split around the player by manifest footprint depth", () => {
   const layers = [
