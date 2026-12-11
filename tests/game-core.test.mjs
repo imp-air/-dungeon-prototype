@@ -22,9 +22,10 @@ test("dungeon generation is deterministic with an injected random source", () =>
   const second = generateDungeon({ random: makeRandom() });
 
   assert.deepEqual(first, second);
-  assert.equal(first.world.length, 48);
-  assert.equal(first.world.every(row => row.length === 48), true);
-  assert.ok(first.rooms.length > 0);
+  assert.equal(first.world.length, 72);
+  assert.equal(first.world.every(row => row.length === 72), true);
+  assert.ok(first.rooms.length >= 16, "larger map should fit a healthy number of rooms");
+  assert.ok(first.rooms.every(room => room.w >= 9 && room.h >= 8));
 });
 
 test("collision checks distinguish walkable and blocked tiles", () => {
