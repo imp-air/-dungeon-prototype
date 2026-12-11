@@ -179,6 +179,7 @@ import { LocalHostSession } from "./game/local-session.js";
 import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup } from "./game/expedition-group.js";
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
+import { createTavernLayerRenderer } from "./game/tavern-renderer.js";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
@@ -413,16 +414,28 @@ let tavernIsoImageLoaded=false;
 tavernIsoImage.onload=()=>{
  tavernIsoImageLoaded=true;
  if(sceneMode==="tavern")document.getElementById("hint").textContent="ТАВЕРНА · ДОСКА ОБЪЯВЛЕНИЙ";
- console.info("Tavern scene image loaded",tavernIsoImage.naturalWidth,tavernIsoImage.naturalHeight);
+ console.info("Tavern fallback image loaded",tavernIsoImage.naturalWidth,tavernIsoImage.naturalHeight);
 };
 tavernIsoImage.onerror=()=>{
  tavernIsoImageLoaded=false;
- const message="Не удалось загрузить tavern_iso_preview.webp";
- console.error(message,tavernIsoImage.src);
- captureGameError(new Error(message),{phase:"tavern_image_load",url:tavernIsoImage.src});
- if(sceneMode==="tavern")document.getElementById("hint").textContent="ТАВЕРНА · ОШИБКА ЗАГРУЗКИ СЦЕНЫ";
+ console.warn("Не удалось загрузить tavern_iso_preview.webp",tavernIsoImage.src);
 };
 tavernIsoImage.src=new URL("./assets/tavern_iso_preview.webp?rev=20261211-01",import.meta.url).href;
+const tavernLayerRenderer=createTavernLayerRenderer({
+ ctx,
+ screenPoint,
+ getPlayerPosition:()=>getRenderPosition(player),
+ onLoad:count=>{
+  console.info("Tavern layered scene ready",count,"layers");
+  if(sceneMode==="tavern")document.getElementById("hint").textContent="ТАВЕРНА · СЦЕНА ИЗ "+count+" СЛОЁВ";
+ },
+ onError:error=>{
+  console.error("Tavern layered scene failed; using fallback",error);
+  captureGameError(error,{phase:"tavern_layer_load"});
+  if(sceneMode==="tavern")document.getElementById("hint").textContent="ТАВЕРНА · РЕЗЕРВНАЯ СЦЕНА";
+ }
+});
+tavernLayerRenderer.load();
 function drawCampVendor(){
  const stall=screenPoint(7.5,9.7),x=stall.x,y=stall.y;
  // Counter and awning remain in place even if the merchant leaves his post.
@@ -467,8 +480,8 @@ function drawTavernTile(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.beginPat
 function drawTavernObject(x,y,kind){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(sx,sy+5,kind==="bar"?42:kind==="table"?22:15,8,0,0,Math.PI*2);ctx.fill();if(kind==="stairs"){ctx.fillStyle="#3c2b20";ctx.fillRect(sx-24,sy-45,48,47);for(let i=0;i<6;i++){ctx.fillStyle=i%2?"#8b6945":"#a17b50";ctx.fillRect(sx-22,sy-43+i*7,44,5);ctx.strokeStyle="#4a3424";ctx.strokeRect(sx-22,sy-43+i*7,44,5);}ctx.fillStyle="#c59b64";ctx.fillRect(sx+23,sy-46,4,49);}else if(kind==="board"){ctx.fillStyle="#493021";ctx.fillRect(sx-24,sy-47,48,34);ctx.fillStyle="#986c43";ctx.fillRect(sx-21,sy-44,42,28);for(let i=0;i<4;i++){ctx.fillStyle="#e4d5b1";ctx.fillRect(sx-16+i*9,sy-39+(i%2)*5,7,12);}ctx.strokeStyle="#d8b66f";ctx.lineWidth=2;ctx.strokeRect(sx-24,sy-47,48,34);}else if(kind==="fireplace"){ctx.fillStyle="#4d4b50";ctx.fillRect(sx-31,sy-62,62,55);ctx.fillStyle="#17171b";ctx.fillRect(sx-22,sy-49,44,38);ctx.fillStyle="#e45d22";ctx.beginPath();ctx.moveTo(sx-15,sy-10);ctx.lineTo(sx-10,sy-38);ctx.lineTo(sx,sy-18);ctx.lineTo(sx+8,sy-45);ctx.lineTo(sx+17,sy-10);ctx.closePath();ctx.fill();ctx.fillStyle="#ffd06b";ctx.beginPath();ctx.moveTo(sx-7,sy-9);ctx.lineTo(sx,sy-32);ctx.lineTo(sx+10,sy-9);ctx.closePath();ctx.fill();}else if(kind==="bar"){ctx.fillStyle="#4a3020";ctx.fillRect(sx-42,sy-30,84,27);ctx.fillStyle="#a77948";ctx.fillRect(sx-44,sy-34,88,8);ctx.fillStyle="#6a472d";ctx.fillRect(sx-38,sy-26,5,22);ctx.fillRect(sx+33,sy-26,5,22);for(let i=0;i<5;i++){ctx.fillStyle=["#77935b","#a7a16c","#547d9a"][i%3];ctx.fillRect(sx-29+i*14,sy-48-(i%2)*3,5,13);}}else if(kind==="table"){ctx.fillStyle="#70492c";ctx.beginPath();ctx.ellipse(sx,sy-8,22,11,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#bd9460";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#4c3322";ctx.fillRect(sx-3,sy-7,6,14);ctx.fillStyle="#e7c77d";ctx.fillRect(sx-3,sy-14,3,5);}else if(kind==="bench"){ctx.fillStyle="#805a38";ctx.fillRect(sx-28,sy-14,56,9);ctx.fillStyle="#4b3424";ctx.fillRect(sx-22,sy-5,5,9);ctx.fillRect(sx+17,sy-5,5,9);}else if(kind==="barrel"){ctx.fillStyle="#795031";ctx.beginPath();ctx.ellipse(sx,sy-10,11,8,0,0,Math.PI*2);ctx.fill();ctx.fillRect(sx-11,sy-10,22,18);ctx.strokeStyle="#b18a5c";ctx.lineWidth=2;ctx.strokeRect(sx-11,sy-10,22,18);}}
 function drawTavernScene(){
  ctx.fillStyle="#17151a";ctx.fillRect(0,0,W,H);
- // Keep a camera-following fallback beneath the scene image. This prevents
- // an empty screen if the image is decoded but its placement is off-viewport.
+ if(tavernLayerRenderer.drawBehindPlayer())return;
+ // Fallback remains available until every manifest layer has loaded.
  for(let sum=0;sum<30;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){
   const y=sum-x;
   if(y<TAVERN_DEPTH)drawTavernTile(x,y);
@@ -478,6 +491,9 @@ function drawTavernScene(){
   const left=W/2-cam.x-404,top=H/2-cam.y-133;
   ctx.drawImage(tavernIsoImage,left,top,1000,633);
  }
+}
+function drawTavernForeground(){
+ tavernLayerRenderer.drawInFrontOfPlayer();
 }
 
 function drawGate(x,y){
@@ -890,7 +906,7 @@ function frame(t){
   drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);drawDungeonProps();drawLoot();
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
- drawPlayer();drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
+ drawPlayer();if(sceneMode==="tavern")drawTavernForeground();drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
