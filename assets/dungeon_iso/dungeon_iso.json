@@ -1,0 +1,922 @@
+{
+ "name": "dungeon_iso",
+ "projection": "isometric 2:1",
+ "halfW": 64,
+ "halfH": 32,
+ "zUnit": 72,
+ "worldToScreen": "sx = (x - y) * halfW ; sy = (x + y) * halfH - z * zUnit  (x,y tile coords; z in tile-heights, 1 tile-height = zUnit px)",
+ "placing": "For a tile (tx,ty): draw the PNG at ( (tx-ty)*halfW - anchor.x , (tx+ty)*halfH - anchor.y ). 2-wide props use size [2,1] and are anchored at their left cell.",
+ "gameScaleHint": "Rendered at half-width 64. If your game uses TILE=32, draw at scale 0.5.",
+ "drawOrder": "all floor sprites first; then walls/props sorted by (x + width + y + 1) of their footprint, back to front.",
+ "sprites": [
+  {
+   "name": "floor_stone_a",
+   "file": "assets/dungeon_iso/floor/floor_stone_a.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_stone_b",
+   "file": "assets/dungeon_iso/floor/floor_stone_b.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_stone_big",
+   "file": "assets/dungeon_iso/floor/floor_stone_big.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_cracked",
+   "file": "assets/dungeon_iso/floor/floor_cracked.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_mossy",
+   "file": "assets/dungeon_iso/floor/floor_mossy.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_dark",
+   "file": "assets/dungeon_iso/floor/floor_dark.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_carpet",
+   "file": "assets/dungeon_iso/floor/floor_carpet.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_rune",
+   "file": "assets/dungeon_iso/floor/floor_rune.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "glow": [
+    0.5,
+    0.5,
+    0.2
+   ]
+  },
+  {
+   "name": "floor_puddle",
+   "file": "assets/dungeon_iso/floor/floor_puddle.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_blood",
+   "file": "assets/dungeon_iso/floor/floor_blood.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_bones",
+   "file": "assets/dungeon_iso/floor/floor_bones.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_grate",
+   "file": "assets/dungeon_iso/floor/floor_grate.png",
+   "kind": "floor",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "floor_stairs_down",
+   "file": "assets/dungeon_iso/floor/floor_stairs_down.png",
+   "kind": "floor",
+   "w": 131,
+   "h": 67,
+   "anchor": [
+    65,
+    1
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "exit": "stairs_down"
+  },
+  {
+   "name": "wall_plain",
+   "file": "assets/dungeon_iso/walls/wall_plain.png",
+   "kind": "wall",
+   "w": 129,
+   "h": 231,
+   "anchor": [
+    64,
+    166
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.3
+  },
+  {
+   "name": "wall_mossy",
+   "file": "assets/dungeon_iso/walls/wall_mossy.png",
+   "kind": "wall",
+   "w": 129,
+   "h": 231,
+   "anchor": [
+    64,
+    166
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.3
+  },
+  {
+   "name": "wall_cracked",
+   "file": "assets/dungeon_iso/walls/wall_cracked.png",
+   "kind": "wall",
+   "w": 129,
+   "h": 231,
+   "anchor": [
+    64,
+    166
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.3
+  },
+  {
+   "name": "wall_torch_y",
+   "file": "assets/dungeon_iso/walls/wall_torch_y.png",
+   "kind": "wall",
+   "w": 141,
+   "h": 231,
+   "anchor": [
+    76,
+    166
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.3,
+   "light": {
+    "at": [
+     0.5,
+     1.05,
+     1.6
+    ],
+    "kind": "warm",
+    "radius": 4.0,
+    "flicker": true
+   },
+   "note": "torch on the +y face (back wall running along x)"
+  },
+  {
+   "name": "wall_torch_x",
+   "file": "assets/dungeon_iso/walls/wall_torch_x.png",
+   "kind": "wall",
+   "w": 140,
+   "h": 231,
+   "anchor": [
+    64,
+    166
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.3,
+   "light": {
+    "at": [
+     1.05,
+     0.5,
+     1.6
+    ],
+    "kind": "warm",
+    "radius": 4.0,
+    "flicker": true
+   },
+   "note": "torch on the +x face (back wall running along y)"
+  },
+  {
+   "name": "wall_low_plain",
+   "file": "assets/dungeon_iso/walls/wall_low_plain.png",
+   "kind": "wall",
+   "w": 129,
+   "h": 101,
+   "anchor": [
+    64,
+    36
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.5,
+   "note": "low wall for the front edges of a cut-away room"
+  },
+  {
+   "name": "wall_low_mossy",
+   "file": "assets/dungeon_iso/walls/wall_low_mossy.png",
+   "kind": "wall",
+   "w": 129,
+   "h": 101,
+   "anchor": [
+    64,
+    36
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.5,
+   "note": "low wall for the front edges of a cut-away room"
+  },
+  {
+   "name": "gate_y",
+   "file": "assets/dungeon_iso/walls/gate_y.png",
+   "kind": "wall",
+   "w": 129,
+   "h": 231,
+   "anchor": [
+    64,
+    166
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "height": 2.3,
+   "note": "doorway; passage runs along y"
+  },
+  {
+   "name": "gate_x",
+   "file": "assets/dungeon_iso/walls/gate_x.png",
+   "kind": "wall",
+   "w": 129,
+   "h": 231,
+   "anchor": [
+    64,
+    166
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "height": 2.3,
+   "note": "doorway; passage runs along x"
+  },
+  {
+   "name": "prop_pillar",
+   "file": "assets/dungeon_iso/props/prop_pillar.png",
+   "kind": "prop",
+   "w": 120,
+   "h": 238,
+   "anchor": [
+    60,
+    162
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.35
+  },
+  {
+   "name": "prop_pillar_broken",
+   "file": "assets/dungeon_iso/props/prop_pillar_broken.png",
+   "kind": "prop",
+   "w": 124,
+   "h": 151,
+   "anchor": [
+    62,
+    75
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.35
+  },
+  {
+   "name": "prop_brazier",
+   "file": "assets/dungeon_iso/props/prop_brazier.png",
+   "kind": "prop",
+   "w": 140,
+   "h": 180,
+   "anchor": [
+    69,
+    104
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.4,
+   "light": {
+    "at": [
+     0.5,
+     0.5,
+     1.1
+    ],
+    "kind": "warm",
+    "radius": 4.8,
+    "flicker": true
+   }
+  },
+  {
+   "name": "prop_barrel",
+   "file": "assets/dungeon_iso/props/prop_barrel.png",
+   "kind": "prop",
+   "w": 116,
+   "h": 117,
+   "anchor": [
+    58,
+    41
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.78
+  },
+  {
+   "name": "prop_crate",
+   "file": "assets/dungeon_iso/props/prop_crate.png",
+   "kind": "prop",
+   "w": 146,
+   "h": 112,
+   "anchor": [
+    73,
+    36
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.6
+  },
+  {
+   "name": "prop_crates_stack",
+   "file": "assets/dungeon_iso/props/prop_crates_stack.png",
+   "kind": "prop",
+   "w": 150,
+   "h": 144,
+   "anchor": [
+    76,
+    68
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.12
+  },
+  {
+   "name": "prop_chest",
+   "file": "assets/dungeon_iso/props/prop_chest.png",
+   "kind": "prop",
+   "w": 132,
+   "h": 109,
+   "anchor": [
+    66,
+    33
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.62,
+   "interact": "chest"
+  },
+  {
+   "name": "prop_urn",
+   "file": "assets/dungeon_iso/props/prop_urn.png",
+   "kind": "prop",
+   "w": 96,
+   "h": 109,
+   "anchor": [
+    48,
+    33
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.78
+  },
+  {
+   "name": "prop_skulls",
+   "file": "assets/dungeon_iso/props/prop_skulls.png",
+   "kind": "prop",
+   "w": 74,
+   "h": 44,
+   "anchor": [
+    40,
+    -8
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "height": 0.3
+  },
+  {
+   "name": "prop_rubble",
+   "file": "assets/dungeon_iso/props/prop_rubble.png",
+   "kind": "prop",
+   "w": 83,
+   "h": 43,
+   "anchor": [
+    44,
+    -11
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "height": 0.25
+  },
+  {
+   "name": "prop_altar",
+   "file": "assets/dungeon_iso/props/prop_altar.png",
+   "kind": "prop",
+   "w": 104,
+   "h": 162,
+   "anchor": [
+    52,
+    104
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.4,
+   "light": {
+    "at": [
+     0.5,
+     0.5,
+     1.3
+    ],
+    "kind": "warm",
+    "radius": 3.0,
+    "flicker": true
+   }
+  },
+  {
+   "name": "prop_sarcophagus",
+   "file": "assets/dungeon_iso/props/prop_sarcophagus.png",
+   "kind": "prop",
+   "w": 172,
+   "h": 143,
+   "anchor": [
+    54,
+    54
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "blocks": true,
+   "height": 0.82
+  },
+  {
+   "name": "prop_weapon_rack",
+   "file": "assets/dungeon_iso/props/prop_weapon_rack.png",
+   "kind": "prop",
+   "w": 114,
+   "h": 168,
+   "anchor": [
+    57,
+    92
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_table",
+   "file": "assets/dungeon_iso/props/prop_table.png",
+   "kind": "prop",
+   "w": 212,
+   "h": 158,
+   "anchor": [
+    74,
+    50
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "blocks": true,
+   "height": 0.76
+  },
+  {
+   "name": "prop_stool",
+   "file": "assets/dungeon_iso/props/prop_stool.png",
+   "kind": "prop",
+   "w": 94,
+   "h": 90,
+   "anchor": [
+    47,
+    15
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.5
+  }
+ ],
+ "legend": {
+  "#": "wall",
+  "T": "wall_torch",
+  "g": "gate",
+  "l": "wall_low",
+  ".": "floor_stone",
+  ",": "floor_dark",
+  "c": "floor_carpet",
+  "r": "floor_rune",
+  "e": "floor_puddle",
+  "f": "floor_blood",
+  "k": "floor_bones",
+  "p": "prop_pillar",
+  "P": "prop_pillar_broken",
+  "b": "prop_brazier",
+  "s": "prop_sarcophagus (2 wide; next cell 'S')",
+  "a": "prop_altar",
+  "B": "prop_barrel",
+  "X": "prop_crate",
+  "Y": "prop_crates_stack",
+  "C": "prop_chest",
+  "U": "prop_urn",
+  "w": "prop_weapon_rack",
+  "t": "prop_table (2 wide; next cell 'S')",
+  "o": "prop_stool",
+  "K": "prop_skulls",
+  "R": "prop_rubble",
+  "v": "floor_stairs_down",
+  "S": "(second cell of a 2-wide prop)"
+ },
+ "rooms": {
+  "crypt": {
+   "title": "Склеп",
+   "tiles": [
+    11,
+    9
+   ],
+   "rows": [
+    "##T#g###T##",
+    "#.b..a..b.l",
+    "T.p.....p.l",
+    "#.sS.r.sS.l",
+    "g....K....l",
+    "#.sS..e.R.l",
+    "T.p...v.p.l",
+    "#.b..k..b.l",
+    "lllllllllll"
+   ],
+   "origin": [
+    636,
+    247
+   ],
+   "canvas": [
+    1400,
+    947
+   ],
+   "lights": [
+    {
+     "id": "rune_5_3",
+     "x": 5.5,
+     "y": 3.5,
+     "z": 0.2,
+     "radiusTiles": 3.0,
+     "intensity": 0.5,
+     "color": "cool"
+    },
+    {
+     "id": "torch_2_0",
+     "x": 2.5,
+     "y": 1.0,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    },
+    {
+     "id": "torch_8_0",
+     "x": 8.5,
+     "y": 1.0,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    },
+    {
+     "id": "brazier_2_1",
+     "x": 2.5,
+     "y": 1.5,
+     "z": 1.2,
+     "radiusTiles": 5.0,
+     "intensity": 0.95,
+     "color": "warm"
+    },
+    {
+     "id": "altar_5_1",
+     "x": 5.5,
+     "y": 1.5,
+     "z": 1.2,
+     "radiusTiles": 3.0,
+     "intensity": 0.5,
+     "color": "warm"
+    },
+    {
+     "id": "brazier_8_1",
+     "x": 8.5,
+     "y": 1.5,
+     "z": 1.2,
+     "radiusTiles": 5.0,
+     "intensity": 0.95,
+     "color": "warm"
+    },
+    {
+     "id": "torch_0_2",
+     "x": 1.0,
+     "y": 2.5,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    },
+    {
+     "id": "torch_0_6",
+     "x": 1.0,
+     "y": 6.5,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    },
+    {
+     "id": "stairs_6_6",
+     "x": 6.5,
+     "y": 6.5,
+     "z": 0.2,
+     "radiusTiles": 2.6,
+     "intensity": 0.35,
+     "color": "cool"
+    },
+    {
+     "id": "brazier_2_7",
+     "x": 2.5,
+     "y": 7.5,
+     "z": 1.2,
+     "radiusTiles": 5.0,
+     "intensity": 0.95,
+     "color": "warm"
+    },
+    {
+     "id": "brazier_8_7",
+     "x": 8.5,
+     "y": 7.5,
+     "z": 1.2,
+     "radiusTiles": 5.0,
+     "intensity": 0.95,
+     "color": "warm"
+    }
+   ]
+  },
+  "guardroom": {
+   "title": "Караульная",
+   "tiles": [
+    10,
+    8
+   ],
+   "rows": [
+    "##T#g###T#",
+    "#w.w..BXYl",
+    "T..cccc..l",
+    "#..ctSc.bl",
+    "g..cooc..l",
+    "#.k....vCl",
+    "T.U......l",
+    "llllllllll"
+   ],
+   "origin": [
+    572,
+    247
+   ],
+   "canvas": [
+    1272,
+    883
+   ],
+   "lights": [
+    {
+     "id": "torch_2_0",
+     "x": 2.5,
+     "y": 1.0,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    },
+    {
+     "id": "torch_8_0",
+     "x": 8.5,
+     "y": 1.0,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    },
+    {
+     "id": "torch_0_2",
+     "x": 1.0,
+     "y": 2.5,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    },
+    {
+     "id": "brazier_8_3",
+     "x": 8.5,
+     "y": 3.5,
+     "z": 1.2,
+     "radiusTiles": 5.0,
+     "intensity": 0.95,
+     "color": "warm"
+    },
+    {
+     "id": "stairs_7_5",
+     "x": 7.5,
+     "y": 5.5,
+     "z": 0.2,
+     "radiusTiles": 2.6,
+     "intensity": 0.35,
+     "color": "cool"
+    },
+    {
+     "id": "torch_0_6",
+     "x": 1.0,
+     "y": 6.5,
+     "z": 1.5,
+     "radiusTiles": 4.2,
+     "intensity": 0.75,
+     "color": "warm"
+    }
+   ]
+  }
+ }
+}
