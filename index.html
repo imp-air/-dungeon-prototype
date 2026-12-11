@@ -660,9 +660,10 @@ function drawMinimap(){
 function drawTile(x,y){
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
  if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
+ const h=campHash(x,y,51);
  if(!dungeonAssetRenderer.ready){
   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
-  const h=campHash(x,y,51);ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
+  ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
  }
  if(h>.72){ctx.strokeStyle='#252b3a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(sx-7+h*5,sy+TILE*.5-3);ctx.lineTo(sx-2,sy+TILE*.5+1);ctx.lineTo(sx+1,sy+TILE*.5-1);ctx.stroke();}else if(h<.13){ctx.fillStyle='#555b6b';ctx.fillRect(sx-10,sy+TILE*.5-2,2,2);ctx.fillRect(sx+6,sy+TILE*.5+3,1.5,1.5);}
  // low wall faces on exposed edges
