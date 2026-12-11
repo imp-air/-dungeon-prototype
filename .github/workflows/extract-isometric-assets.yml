@@ -1,0 +1,94 @@
+name: Extract isometric environment assets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tavern_iso_assets.zip"
+      - "dungeon_iso_assets.zip"
+      - ".github/workflows/extract-isometric-assets.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate and extract complete packs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import shutil
+
+          packs = [
+              ("tavern_iso_assets.zip", "assets/tavern_iso", "tavern_iso"),
+              ("dungeon_iso_assets.zip", "assets/dungeon_iso", "dungeon_iso"),
+          ]
+
+          for archive_name, target_name, pack_name in packs:
+              archive = Path(archive_name)
+              target = Path(target_name)
+              if not archive.is_file():
+                  raise SystemExit(f"Missing archive: {archive}")
+
+              with ZipFile(archive) as zf:
+                  bad = zf.testzip()
+                  if bad:
+                      raise SystemExit(f"Corrupt member in {archive}: {bad}")
+                  members = [n for n in zf.namelist() if not n.endswith("/")]
+                  stage = Path(".asset-extract") / pack_name
+                  if stage.exists():
+                      shutil.rmtree(stage)
+                  stage.mkdir(parents=True)
+
+                  for name in members:
+                      p = PurePosixPath(name)
+                      if p.is_absolute() or ".." in p.parts:
+                          raise SystemExit(f"Unsafe archive path: {name}")
+                      # The PNG layers are already under assets/<pack>/ in the ZIP.
+                      if len(p.parts) >= 3 and p.parts[:2] == ("assets", pack_name):
+                          relative = Path(*p.parts[2:])
+                      # Keep pack documentation, manifests and full scene/sheet images.
+                      elif len(p.parts) == 1:
+                          relative = Path(p.name)
+                      else:
+                          continue
+                      destination = stage / relative
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      with zf.open(name) as src, destination.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+
+              extracted = [p for p in stage.rglob("*") if p.is_file()]
+              if len(extracted) != len(members):
+                  raise SystemExit(
+                      f"{pack_name}: extracted {len(extracted)} of {len(members)} files"
+                  )
+              if target.exists():
+                  shutil.rmtree(target)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copytree(stage, target)
+              print(f"{pack_name}: extracted {len(extracted)} files into {target}")
+
+          shutil.rmtree(".asset-extract", ignore_errors=True)
+          PY
+
+      - name: Commit extracted asset packs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/tavern_iso assets/dungeon_iso
+          if git diff --cached --quiet; then
+            echo "No extracted asset changes."
+            exit 0
+          fi
+          git commit -m "Extract complete tavern and dungeon isometric assets"
+          git push
