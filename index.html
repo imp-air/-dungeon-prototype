@@ -177,7 +177,7 @@ import { applyDamage, applyHealing } from "./game/damage.js";
 import { EnemyAI } from "./game/enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup } from "./game/expedition-group.js";
-import { generateDungeon } from "./game/dungeon-generator.js";
+import { generateDungeon } from "./game/dungeon-generator.js?v=20261211-08";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js";
 import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-07";
@@ -216,7 +216,7 @@ const previousRenderPositions=new Map();let renderAlpha=0,previousAttackAnimatio
 let weaponMode="sword",bowCooldown=0,arrows=[],aimPointer=null,aimOrigin=null,aimVector=null;
 const BOW={cooldown:.52,damage:16,speed:16.875,life:1.1};
 const ATTACK_RANGE=1.18,ATTACK_DURATION=.28,ATTACK_WINDOW_DURATION=.42;
-const TILE=32, COLS=48, ROWS=48; // Closer camera framing; user setting will be configurable later.
+const TILE=32, COLS=72, ROWS=72; // Expanded dungeon footprint for larger rooms and four-tile corridors.
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
 addEventListener('resize',resize);resize();
 // DUNGEON GENERATION: layout construction lives in the DOM-free Game Core module.
