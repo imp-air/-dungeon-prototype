@@ -13,10 +13,12 @@ import { HeadlessGameRuntime } from "../game/headless-runtime.js";
 import { Entity } from "../entities.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
-  const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
   const makeRandom = () => {
-    let index = 0;
-    return () => sequence[index++ % sequence.length];
+    let state = 1;
+    return () => {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return state / 0x100000000;
+    };
   };
   const first = generateDungeon({ random: makeRandom() });
   const second = generateDungeon({ random: makeRandom() });
