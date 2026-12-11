@@ -19,6 +19,7 @@ export function partitionTavernObjectLayers(layers, playerX, playerY) {
 export function createTavernLayerRenderer({ ctx, screenPoint, getPlayerPosition, onLoad, onError }) {
   let manifest = null;
   let loadedLayers = [];
+  let lightingLayers = null;
   let loadPromise = null;
 
   function drawLayer(layer) {
@@ -48,12 +49,24 @@ export function createTavernLayerRenderer({ ctx, screenPoint, getPlayerPosition,
         if (failed.length) {
           throw new Error("Не загрузились слои таверны: " + failed.map(layer => layer.name).join(", "));
         }
+        const loadLightingImage = path => new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Не удалось загрузить карту освещения: " + path));
+          image.src = new URL("../assets/tavern_iso/lighting/" + path + "?v=20261211-03", import.meta.url).href;
+        });
+        const [darkness, glow] = await Promise.all([
+          loadLightingImage("light_darkness.png"),
+          loadLightingImage("light_glow_screen.png")
+        ]);
+        lightingLayers = { darkness, glow };
         loadedLayers = results.sort((a, b) => a.order - b.order);
         onLoad?.(loadedLayers.length);
         return true;
       } catch (error) {
         manifest = null;
         loadedLayers = [];
+        lightingLayers = null;
         onError?.(error);
         return false;
       }
@@ -84,10 +97,25 @@ export function createTavernLayerRenderer({ ctx, screenPoint, getPlayerPosition,
     }
   }
 
+  function drawLightingOverlays() {
+    if (!manifest || !lightingLayers) return;
+    const anchor = screenPoint(0, 0);
+    const scale = 0.5;
+    const left = anchor.x - manifest.origin[0] * scale;
+    const top = anchor.y - manifest.origin[1] * scale;
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(lightingLayers.darkness, left, top, manifest.width * scale, manifest.height * scale);
+    ctx.globalCompositeOperation = "screen";
+    ctx.drawImage(lightingLayers.glow, left, top, manifest.width * scale, manifest.height * scale);
+    ctx.restore();
+  }
+
   return {
     load,
     drawBehindPlayer,
     drawInFrontOfPlayer,
+    drawLightingOverlays,
     get ready() { return loadedLayers.length > 0; },
     get layerCount() { return loadedLayers.length; }
   };
