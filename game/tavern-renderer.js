@@ -1,5 +1,19 @@
 // Layered isometric tavern renderer.
 // Coordinates and draw order come directly from assets/tavern_iso/tavern_iso.json.
+
+// Temporarily hidden until the staircase and wall opening are redesigned.
+// Source art stays in the asset pack so the feature can be restored later.
+export const TEMPORARILY_HIDDEN_TAVERN_LAYERS = Object.freeze([
+  "stairs_up",
+  "stairs_opening",
+  "rooms_sign"
+]);
+
+export function filterTavernLayers(layers) {
+  const hidden = new Set(TEMPORARILY_HIDDEN_TAVERN_LAYERS);
+  return layers.filter(layer => !hidden.has(layer.name));
+}
+
 export function partitionTavernObjectLayers(layers, playerX, playerY) {
   const playerDepth = playerX + playerY;
   const behind = [];
@@ -60,7 +74,7 @@ export function createTavernLayerRenderer({ ctx, screenPoint, getPlayerPosition,
           loadLightingImage("light_glow_screen.png")
         ]);
         lightingLayers = { darkness, glow };
-        loadedLayers = results.sort((a, b) => a.order - b.order);
+        loadedLayers = filterTavernLayers(results.sort((a, b) => a.order - b.order));
         onLoad?.(loadedLayers.length);
         return true;
       } catch (error) {
