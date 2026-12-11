@@ -13,18 +13,21 @@ import { HeadlessGameRuntime } from "../game/headless-runtime.js";
 import { Entity } from "../entities.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
-  const sequence = Array.from({ length: 20000 }, (_, i) => ((i * 73) % 997) / 997);
   const makeRandom = () => {
-    let index = 0;
-    return () => sequence[index++ % sequence.length];
+    let state = 1;
+    return () => {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return state / 0x100000000;
+    };
   };
   const first = generateDungeon({ random: makeRandom() });
   const second = generateDungeon({ random: makeRandom() });
 
   assert.deepEqual(first, second);
-  assert.equal(first.world.length, 48);
-  assert.equal(first.world.every(row => row.length === 48), true);
-  assert.ok(first.rooms.length > 0);
+  assert.equal(first.world.length, 72);
+  assert.equal(first.world.every(row => row.length === 72), true);
+  assert.ok(first.rooms.length >= 16, "larger map should fit a healthy number of rooms");
+  assert.ok(first.rooms.every(room => room.w >= 9 && room.h >= 8));
 });
 
 test("collision checks distinguish walkable and blocked tiles", () => {
