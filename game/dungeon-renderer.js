@@ -34,7 +34,7 @@ export function getDungeonFloorSpriteName(x, y) {
 }
 
 // Each exposed tile contributes at most one wall segment per visual layer.
-// +x/+y are the far sides of the isometric diamond; -x/-y are the near sides.
+// -x/-y are the far sides of the isometric diamond; +x/+y are the near sides.
 export function getDungeonWallCells(world, layer = "back") {
   if (!Array.isArray(world) || !["back", "front"].includes(layer)) return [];
   const walls = [];
@@ -42,8 +42,8 @@ export function getDungeonWallCells(world, layer = "back") {
     for (let x = 0; x < (world[y]?.length || 0); x++) {
       if (!isWalkable(world, x, y)) continue;
       const exposed = layer === "back"
-        ? { x: !isWalkable(world, x + 1, y), y: !isWalkable(world, x, y + 1) }
-        : { x: !isWalkable(world, x - 1, y), y: !isWalkable(world, x, y - 1) };
+        ? { x: !isWalkable(world, x - 1, y), y: !isWalkable(world, x, y - 1) }
+        : { x: !isWalkable(world, x + 1, y), y: !isWalkable(world, x, y + 1) };
       if (!exposed.x && !exposed.y) continue;
       const hash = stableHash(x, y, layer === "back" ? 7 : 19);
       let sprite;
