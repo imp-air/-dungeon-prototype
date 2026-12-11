@@ -179,7 +179,7 @@ import { LocalHostSession } from "./game/local-session.js";
 import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup } from "./game/expedition-group.js";
 import { generateDungeon } from "./game/dungeon-generator.js?v=20261211-08";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
-import { createTavernLayerRenderer } from "./game/tavern-renderer.js";
+import { createTavernLayerRenderer } from "./game/tavern-renderer.js?v=20261211-11";
 import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-10";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
@@ -1101,9 +1101,15 @@ document.getElementById("menuBackButton").addEventListener("click",()=>{
  mainMenu.hidden=false;
 });
 let localHostSession=null,currentExpeditionGroup=null;
-document.getElementById("localModeButton").addEventListener("click",()=>{
- if(localHostSession?.status==="running")return;
+const localModeButton=document.getElementById("localModeButton");
+localModeButton.addEventListener("click",async()=>{
+ if(localHostSession?.status==="running"||localModeButton.disabled)return;
+ localModeButton.disabled=true;
+ localModeButton.textContent="Подготовка таверны…";
+ mainMenu.querySelector(".menuNote").textContent="Подготавливаем сцену и освещение. Игровой мир откроется после завершения загрузки.";
  try{
+  const tavernReady=await tavernLayerRenderer.load();
+  if(!tavernReady||!tavernLayerRenderer.ready)throw new Error("Слои таверны не готовы. Проверьте соединение и попробуйте ещё раз.");
   localHostSession=new LocalHostSession({maxPlayers:8});
   const sessionInfo=localHostSession.start();
   gameRandom=createSeededRandom(localHostSession.seed);
@@ -1118,7 +1124,9 @@ document.getElementById("localModeButton").addEventListener("click",()=>{
  }catch(error){
   captureGameError(error,{game_version:GAME_VERSION,build_id:BUILD_ID,phase:"local_session_start"});
   console.error("Не удалось запустить локальную сессию",error);
-  mainMenu.querySelector(".menuNote").textContent="Ошибка запуска локальной сессии: "+error.message;
+  localModeButton.disabled=false;
+  localModeButton.textContent="Локальная игра";
+  mainMenu.querySelector(".menuNote").textContent="Не удалось подготовить таверну: "+error.message;
  }
 });
 })();

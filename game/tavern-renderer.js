@@ -81,6 +81,7 @@ export function createTavernLayerRenderer({ ctx, screenPoint, getPlayerPosition,
         manifest = null;
         loadedLayers = [];
         lightingLayers = null;
+        loadPromise = null;
         onError?.(error);
         return false;
       }
