@@ -1,0 +1,94 @@
+// Layered isometric tavern renderer.
+// Coordinates and draw order come directly from assets/tavern_iso/tavern_iso.json.
+export function partitionTavernObjectLayers(layers, playerX, playerY) {
+  const playerDepth = playerX + playerY;
+  const behind = [];
+  const inFront = [];
+  for (const layer of layers) {
+    const footprint = layer.footprint;
+    if (!footprint || footprint.length !== 4) {
+      inFront.push(layer);
+      continue;
+    }
+    const objectDepth = (footprint[0] + footprint[1] + footprint[2] + footprint[3]) / 2;
+    (objectDepth < playerDepth ? behind : inFront).push(layer);
+  }
+  return { behind, inFront };
+}
+
+export function createTavernLayerRenderer({ ctx, screenPoint, getPlayerPosition, onLoad, onError }) {
+  let manifest = null;
+  let loadedLayers = [];
+  let loadPromise = null;
+
+  function drawLayer(layer) {
+    const image = layer.image;
+    if (!image || !image.complete || !image.naturalWidth) return;
+    const anchor = screenPoint(0, 0);
+    const scale = 0.5;
+    const left = anchor.x - manifest.origin[0] * scale + layer.x * scale;
+    const top = anchor.y - manifest.origin[1] * scale + layer.y * scale;
+    ctx.drawImage(image, left, top, layer.w * scale, layer.h * scale);
+  }
+
+  async function load() {
+    if (loadPromise) return loadPromise;
+    loadPromise = (async () => {
+      try {
+        const response = await fetch(new URL("../assets/tavern_iso/tavern_iso.json", import.meta.url));
+        if (!response.ok) throw new Error("Не удалось загрузить манифест таверны: HTTP " + response.status);
+        manifest = await response.json();
+        const results = await Promise.all(manifest.layers.map(layer => new Promise(resolve => {
+          const image = new Image();
+          image.onload = () => resolve({ ...layer, image });
+          image.onerror = () => resolve({ ...layer, image: null, failed: true });
+          image.src = new URL("../" + layer.file + "?v=20261211-02", import.meta.url).href;
+        })));
+        const failed = results.filter(layer => layer.failed);
+        if (failed.length) {
+          throw new Error("Не загрузились слои таверны: " + failed.map(layer => layer.name).join(", "));
+        }
+        loadedLayers = results.sort((a, b) => a.order - b.order);
+        onLoad?.(loadedLayers.length);
+        return true;
+      } catch (error) {
+        manifest = null;
+        loadedLayers = [];
+        onError?.(error);
+        return false;
+      }
+    })();
+    return loadPromise;
+  }
+
+  function drawBehindPlayer() {
+    if (!manifest || !loadedLayers.length) return false;
+    const player = getPlayerPosition();
+    const objectLayers = loadedLayers.filter(layer => layer.group === "object");
+    const { behind } = partitionTavernObjectLayers(objectLayers, player.x, player.y);
+    for (const layer of loadedLayers) {
+      if (layer.group !== "object" && layer.group !== "overhead") drawLayer(layer);
+    }
+    for (const layer of behind) drawLayer(layer);
+    return true;
+  }
+
+  function drawInFrontOfPlayer() {
+    if (!manifest || !loadedLayers.length) return;
+    const player = getPlayerPosition();
+    const objectLayers = loadedLayers.filter(layer => layer.group === "object");
+    const { inFront } = partitionTavernObjectLayers(objectLayers, player.x, player.y);
+    for (const layer of inFront) drawLayer(layer);
+    for (const layer of loadedLayers) {
+      if (layer.group === "overhead") drawLayer(layer);
+    }
+  }
+
+  return {
+    load,
+    drawBehindPlayer,
+    drawInFrontOfPlayer,
+    get ready() { return loadedLayers.length > 0; },
+    get layerCount() { return loadedLayers.length; }
+  };
+}
