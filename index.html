@@ -180,6 +180,7 @@ import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup }
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js";
+import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
@@ -421,7 +422,14 @@ tavernIsoImage.onerror=()=>{
  console.warn("Не удалось загрузить tavern_iso_preview.webp",tavernIsoImage.src);
 };
 tavernIsoImage.src=new URL("./assets/tavern_iso_preview.webp?rev=20261211-01",import.meta.url).href;
-const tavernLayerRenderer=createTavernLayerRenderer({
+const dungeonAssetRenderer=createDungeonAssetRenderer({
+  ctx,
+  screenPoint,
+  onLoad:count=>console.info("Dungeon isometric asset pack ready",count,"sprites"),
+  onError:error=>{console.error("Dungeon asset pack failed; using procedural fallback",error);captureGameError(error,{phase:"dungeon_asset_load"});}
+ });
+ dungeonAssetRenderer.load();
+ const tavernLayerRenderer=createTavernLayerRenderer({
  ctx,
  screenPoint,
  getPlayerPosition:()=>getRenderPosition(player),
@@ -652,8 +660,11 @@ function drawMinimap(){
 function drawTile(x,y){
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
  if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
- ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
- const h=campHash(x,y,51);ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
+ const h=campHash(x,y,51);
+ if(!dungeonAssetRenderer.ready){
+  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
+  ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
+ }
  if(h>.72){ctx.strokeStyle='#252b3a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(sx-7+h*5,sy+TILE*.5-3);ctx.lineTo(sx-2,sy+TILE*.5+1);ctx.lineTo(sx+1,sy+TILE*.5-1);ctx.stroke();}else if(h<.13){ctx.fillStyle='#555b6b';ctx.fillRect(sx-10,sy+TILE*.5-2,2,2);ctx.fillRect(sx+6,sy+TILE*.5+3,1.5,1.5);}
  // low wall faces on exposed edges
  if(wallCell(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill();ctx.strokeStyle='#343d52';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx-TILE+5,sy+TILE*.5+4);ctx.lineTo(sx-3,sy+TILE+4);ctx.stroke();if(campHash(x,y,61)>.62){ctx.fillStyle='#42495a';ctx.fillRect(sx-TILE+8,sy+TILE*.5+3,4,2);}}
@@ -901,9 +912,11 @@ function frame(t){
   drawGate(campGate.x,campGate.y);
  }else{
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
-  // Draw dungeon tiles in diagonal order so walls overlap naturally.
-  for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawTile(x,y)}
-  drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);drawDungeonProps();drawLoot();
+  // Draw asset-based stone floor first, then the existing cut-away wall edges.
+  for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x]){dungeonAssetRenderer.drawFloorTile(x,y);drawTile(x,y)}}
+  drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);
+  if(!dungeonAssetRenderer.drawProps(dungeonProps))drawDungeonProps();
+  dungeonAssetRenderer.drawFloorExit(floorExit.x,floorExit.y);drawLoot();
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
  drawPlayer();if(sceneMode==="tavern"){drawTavernForeground();tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
