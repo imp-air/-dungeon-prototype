@@ -16,9 +16,8 @@ export function createTavernWorld() {
 }
 
 // Conservative circles approximating the furniture footprints from the
-// supplied manifest. They keep the main walking lanes open for the preview.
+// supplied manifest. The staircase obstacle is omitted while its art is hidden.
 export const TAVERN_OBSTACLES = Object.freeze([
-  { x: 1.0, y: 2.2, r: 0.9, kind: "stairs" },
   { x: 0.43, y: 5.0, r: 0.55, kind: "key_cabinet" },
   { x: 2.0, y: 6.9, r: 1.05, kind: "registration_desk" },
   { x: 4.6, y: 4.8, r: 0.42, kind: "table_1" },
