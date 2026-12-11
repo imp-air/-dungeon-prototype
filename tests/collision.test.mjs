@@ -12,8 +12,8 @@ const room = [
 
 test("front wall collision margin stops actors before the visible wall edge", () => {
   assert.equal(DUNGEON_WALL_COLLISION_MARGIN, 0.12);
-  assert.equal(isPositionBlocked(room, 1.7, 1.5, 0.24), true);
-  assert.equal(isPositionBlocked(room, 1.5, 1.5, 0.24), false);
+  assert.equal(isPositionBlocked(room, 2.7, 1.5, 0.24), true);
+  assert.equal(isPositionBlocked(room, 2.5, 1.5, 0.24), false);
 });
 
 test("wall collision margin does not block the center of a room", () => {
