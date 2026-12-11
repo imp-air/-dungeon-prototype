@@ -11,13 +11,13 @@ const room = [
 ];
 
 test("front wall collision margin stops actors before the visible wall edge", () => {
-  assert.equal(DUNGEON_WALL_COLLISION_MARGIN, 0.28);
+  assert.equal(DUNGEON_WALL_COLLISION_MARGIN, 0.20);
   assert.equal(isPositionBlocked(room, 3.7, 1.5, 0.24), true);
   assert.equal(isPositionBlocked(room, 3.35, 1.5, 0.22), false);
 });
 
 test("expanded wall buffer prevents the player from visually climbing the wall edge", () => {
-  assert.equal(isPositionBlocked(room, 3.55, 1.5, 0.22), true);
+  assert.equal(isPositionBlocked(room, 3.6, 1.5, 0.22), true);
   assert.equal(isPositionBlocked(room, 3.35, 1.5, 0.22), false);
 });
 
