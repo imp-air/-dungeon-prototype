@@ -180,7 +180,7 @@ import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup }
 import { generateDungeon } from "./game/dungeon-generator.js";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js";
-import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-06";
+import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-07";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
@@ -914,12 +914,13 @@ function frame(t){
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
   // Draw asset-based stone floor first, then the existing cut-away wall edges.
   for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x]){const tileDrawn=dungeonAssetRenderer.drawFloorTile(x,y);drawTile(x,y,!tileDrawn)}}
+  dungeonAssetRenderer.drawWalls(world,"back");
   drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);
   if(!dungeonAssetRenderer.drawProps(dungeonProps))drawDungeonProps();
   dungeonAssetRenderer.drawFloorExit(floorExit.x,floorExit.y);drawLoot();
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
- drawPlayer();if(sceneMode==="tavern"){drawTavernForeground();tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
+ drawPlayer();if(sceneMode==="dungeon")dungeonAssetRenderer.drawWalls(world,"front");if(sceneMode==="tavern"){drawTavernForeground();tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
