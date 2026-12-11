@@ -53,7 +53,7 @@ export function getDungeonWallCells(world, layer = "back") {
       } else {
         sprite = FRONT_WALL_VARIANTS[hash % FRONT_WALL_VARIANTS.length];
       }
-      walls.push({ x, y, sprite, layer });
+      walls.push({ x, y, sprite, layer, sides: [ ...(exposed.x ? ["x"] : []), ...(exposed.y ? ["y"] : []) ] });
     }
   }
   return walls.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y || a.x - b.x);
@@ -62,12 +62,16 @@ export function getDungeonWallCells(world, layer = "back") {
 export function getDungeonWallOcclusionAlpha(wall, entities = []) {
   if (!wall || wall.layer !== "front" || !Array.isArray(entities)) return 1;
   const centerX = wall.x + 0.5, centerY = wall.y + 0.5;
-  const isOccluded = entities.some(entity =>
-    entity && entity.alive !== false &&
-    Number.isFinite(entity.x) && Number.isFinite(entity.y) &&
-    Math.abs(entity.x - centerX) <= 0.62 &&
-    Math.abs(entity.y - centerY) <= 0.62
-  );
+  const sides = Array.isArray(wall.sides) && wall.sides.length ? wall.sides : ["x", "y"];
+  const isOccluded = entities.some(entity => {
+    if (!entity || entity.alive === false ||
+        !Number.isFinite(entity.x) || !Number.isFinite(entity.y)) return false;
+    // Fade a three-segment run along the same exposed wall edge, not just
+    // the single tile directly covering the actor.
+    return sides.some(side => side === "x"
+      ? Math.abs(entity.x - centerX) <= 0.72 && Math.abs(entity.y - centerY) <= 1.62
+      : Math.abs(entity.y - centerY) <= 0.72 && Math.abs(entity.x - centerX) <= 1.62);
+  });
   return isOccluded ? 0.28 : 1;
 }
 
