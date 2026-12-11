@@ -1,11 +1,12 @@
 // Pure dungeon layout generation.
 // This module has no DOM, Canvas, player, or rendering dependencies.
+export const DUNGEON_CORRIDOR_WIDTH = 4;
 
 export function generateDungeon({
-  cols = 48,
-  rows = 48,
-  roomTarget = 14,
-  maxAttempts = 500,
+  cols = 72,
+  rows = 72,
+  roomTarget = 20,
+  maxAttempts = 1600,
   random = Math.random,
 } = {}) {
   const rand = (min, max) => Math.floor(random() * (max - min + 1)) + min;
@@ -16,18 +17,19 @@ export function generateDungeon({
     if (x >= 0 && y >= 0 && x < cols && y < rows) world[y][x] = 1;
   };
 
+  // Larger rooms need a little breathing room so wide corridors remain legible.
   let attempts = 0;
   while (rooms.length < roomTarget && attempts++ < maxAttempts) {
-    const w = rand(5, 10);
-    const h = rand(5, 9);
-    const x = rand(1, cols - w - 2);
-    const y = rand(1, rows - h - 2);
+    const w = rand(9, 14);
+    const h = rand(8, 12);
+    const x = rand(2, cols - w - 3);
+    const y = rand(2, rows - h - 3);
 
     const overlaps = rooms.some(room =>
-      x < room.x + room.w + 2 &&
-      x + w + 2 > room.x &&
-      y < room.y + room.h + 2 &&
-      y + h + 2 > room.y
+      x < room.x + room.w + 1 &&
+      x + w + 1 > room.x &&
+      y < room.y + room.h + 1 &&
+      y + h + 1 > room.y
     );
     if (overlaps) continue;
 
@@ -45,16 +47,18 @@ export function generateDungeon({
 
   rooms.sort((a, b) => a.cx - b.cx);
 
+  // Four tiles across, centered on the route. The -1..+2 offsets keep
+  // the corridor width even and make L-turn junctions a full 4x4 opening.
+  const halfWidthStart = -1;
+  const halfWidthEnd = DUNGEON_CORRIDOR_WIDTH - 2;
   const carveHorizontal = (x1, x2, y) => {
     for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
-      carve(x, y);
-      carve(x, y + 1);
+      for (let offset = halfWidthStart; offset <= halfWidthEnd; offset++) carve(x, y + offset);
     }
   };
   const carveVertical = (y1, y2, x) => {
     for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
-      carve(x, y);
-      carve(x + 1, y);
+      for (let offset = halfWidthStart; offset <= halfWidthEnd; offset++) carve(x + offset, y);
     }
   };
 
@@ -70,7 +74,7 @@ export function generateDungeon({
     }
   }
 
-  const startRoom = rooms[0] || { cx: 4, cy: 4, x: 3, y: 3 };
+  const startRoom = rooms[0] || { cx: 4, cy: 4, x: 3, y: 3, w: 8, h: 8 };
   const lastRoom = rooms[rooms.length - 1] || startRoom;
   const exitRoom = rooms.reduce((farthest, room) =>
     Math.hypot(room.cx - startRoom.cx, room.cy - startRoom.cy) >
