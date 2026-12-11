@@ -1,7 +1,7 @@
 // Pure collision checks for the shared gameplay simulation.
 // Coordinates and radii are measured in world-grid cells.
 
-export const DUNGEON_WALL_COLLISION_MARGIN = 0.28;
+export const DUNGEON_WALL_COLLISION_MARGIN = 0.20;
 
 function distanceToSegment(x, y, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1;
