@@ -57,11 +57,16 @@ export function createDungeonAssetRenderer({ ctx, screenPoint, onLoad, onError }
           const image = new Image();
           image.onload = () => resolve({ ...sprite, image });
           image.onerror = () => resolve({ ...sprite, image: null });
-          image.src = new URL("../" + sprite.file + "?v=20261211-01", import.meta.url).href;
+          image.src = new URL("../" + sprite.file + "?v=20261211-06", import.meta.url).href;
         })));
         const failed = loaded.filter(sprite => !sprite.image);
-        if (failed.length) throw new Error("Не загрузились спрайты подземелья: " + failed.map(sprite => sprite.name).join(", "));
-        sprites = new Map(loaded.map(sprite => [sprite.name, sprite]));
+        sprites = new Map(loaded.filter(sprite => sprite.image).map(sprite => [sprite.name, sprite]));
+        const requiredFloors = ["floor_stone_a", "floor_stone_b", "floor_stone_big", "floor_cracked", "floor_mossy", "floor_dark"];
+        const missingFloors = requiredFloors.filter(name => !sprites.has(name));
+        if (missingFloors.length === requiredFloors.length) {
+          throw new Error("Не загрузились основные напольные спрайты: " + missingFloors.join(", "));
+        }
+        if (failed.length) console.warn("Часть необязательных спрайтов подземелья не загрузилась:", failed.map(sprite => sprite.name));
         onLoad?.(sprites.size);
         return true;
       } catch (error) {
