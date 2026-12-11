@@ -49,6 +49,16 @@ test("front walls become transparent for any live entity occupying their tile", 
   assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: wall.x + 2, y: wall.y + 2 }]), 1);
 });
 
+test("front wall occlusion fades the covered segment and two neighbors along its edge", () => {
+  const wall = { x: 2, y: 2, layer: "front", sides: ["x"] };
+  for (const entity of [
+    { x: 2.5, y: 1.5 },
+    { x: 2.5, y: 2.5 },
+    { x: 2.5, y: 3.5 }
+  ]) assert.equal(getDungeonWallOcclusionAlpha(wall, [entity]), 0.28);
+  assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: 2.5, y: 4.5 }]), 1);
+});
+
 test("back walls are never faded by entity overlap", () => {
   const wall = getDungeonWallCells(room, "back")[0];
   assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: wall.x + 0.5, y: wall.y + 0.5 }]), 1);
