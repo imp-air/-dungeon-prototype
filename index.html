@@ -906,7 +906,7 @@ function frame(t){
   drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);drawDungeonProps();drawLoot();
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
- drawPlayer();if(sceneMode==="tavern")drawTavernForeground();drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
+ drawPlayer();if(sceneMode==="tavern"){drawTavernForeground();tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
