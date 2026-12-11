@@ -180,7 +180,7 @@ import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup }
 import { generateDungeon } from "./game/dungeon-generator.js?v=20261211-08";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js?v=20261211-11";
-import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-10";
+import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-12";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
@@ -922,7 +922,7 @@ function frame(t){
   dungeonAssetRenderer.drawFloorExit(floorExit.x,floorExit.y);drawLoot();
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
- drawPlayer();if(sceneMode==="dungeon")dungeonAssetRenderer.drawWalls(world,"front");if(sceneMode==="tavern"){drawTavernForeground();tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
+ drawPlayer();if(sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){drawLighting();drawMinimap();}
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getDungeonWallCells } from "../game/dungeon-renderer.js";
+import { getDungeonWallCells, getDungeonWallOcclusionAlpha } from "../game/dungeon-renderer.js";
 
 const room = [
   [0, 0, 0, 0, 0],
@@ -39,4 +39,17 @@ test("interior floor cells do not receive wall sprites", () => {
   const front = getDungeonWallCells(room, "front");
   assert.equal(back.some(wall => wall.x === 2 && wall.y === 2), false);
   assert.equal(front.some(wall => wall.x === 2 && wall.y === 2), false);
+});
+
+
+test("front walls become transparent for any live entity occupying their tile", () => {
+  const wall = getDungeonWallCells(room, "front")[0];
+  assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: wall.x + 0.5, y: wall.y + 0.5 }]), 0.28);
+  assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: wall.x + 0.5, y: wall.y + 0.5, alive: false }]), 1);
+  assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: wall.x + 2, y: wall.y + 2 }]), 1);
+});
+
+test("back walls are never faded by entity overlap", () => {
+  const wall = getDungeonWallCells(room, "back")[0];
+  assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: wall.x + 0.5, y: wall.y + 0.5 }]), 1);
 });

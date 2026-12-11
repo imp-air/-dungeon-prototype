@@ -59,6 +59,18 @@ export function getDungeonWallCells(world, layer = "back") {
   return walls.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y || a.x - b.x);
 }
 
+export function getDungeonWallOcclusionAlpha(wall, entities = []) {
+  if (!wall || wall.layer !== "front" || !Array.isArray(entities)) return 1;
+  const centerX = wall.x + 0.5, centerY = wall.y + 0.5;
+  const isOccluded = entities.some(entity =>
+    entity && entity.alive !== false &&
+    Number.isFinite(entity.x) && Number.isFinite(entity.y) &&
+    Math.abs(entity.x - centerX) <= 0.62 &&
+    Math.abs(entity.y - centerY) <= 0.62
+  );
+  return isOccluded ? 0.28 : 1;
+}
+
 export function getDungeonSpriteRect(sprite, point, scale = 0.5) {
   return {
     x: point.x - sprite.anchor[0] * scale,
@@ -73,12 +85,15 @@ export function createDungeonAssetRenderer({ ctx, screenPoint, onLoad, onError }
   let sprites = new Map();
   let loadPromise = null;
 
-  function drawSprite(name, x, y) {
+  function drawSprite(name, x, y, alpha = 1) {
     const sprite = sprites.get(name);
     if (!sprite?.image?.complete || !sprite.image.naturalWidth) return false;
     const point = screenPoint(x, y);
     const rect = getDungeonSpriteRect(sprite, point);
+    const previousAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = previousAlpha * alpha;
     ctx.drawImage(sprite.image, rect.x, rect.y, rect.width, rect.height);
+    ctx.globalAlpha = previousAlpha;
     return true;
   }
 
@@ -120,10 +135,13 @@ export function createDungeonAssetRenderer({ ctx, screenPoint, onLoad, onError }
     return drawSprite(getDungeonFloorSpriteName(x, y), x, y);
   }
 
-  function drawWalls(world, layer = "back") {
+  function drawWalls(world, layer = "back", entities = []) {
     if (!manifest) return false;
     const walls = getDungeonWallCells(world, layer);
-    for (const wall of walls) drawSprite(wall.sprite, wall.x + 0.5, wall.y + 0.5);
+    for (const wall of walls) {
+      const alpha = layer === "front" ? getDungeonWallOcclusionAlpha(wall, entities) : 1;
+      drawSprite(wall.sprite, wall.x + 0.5, wall.y + 0.5, alpha);
+    }
     return true;
   }
 
