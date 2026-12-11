@@ -180,7 +180,7 @@ import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup }
 import { generateDungeon } from "./game/dungeon-generator.js?v=20261211-08";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js";
-import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-07";
+import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261211-10";
 import { isPositionBlocked } from "./game/collision.js";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
@@ -658,15 +658,17 @@ function drawMinimap(){
 }
 // RENDERING: tiles are drawn in diagonal order for the isometric perspective.
 function drawTile(x,y,drawFallback=false){
+ // Procedural diamonds and legacy low-wall faces are fallback artwork only.
+ // Painting them over loaded sprites duplicates the same geometry with a
+ // different anchor, which makes the texture layout appear crooked.
+ if(!drawFallback)return;
  const p=iso(x,y),sx=p.x-cam.x+W/2,sy=p.y-cam.y+H/2;
  if(sx<-TILE*3||sx>W+TILE*3||sy<-TILE*3||sy>H+TILE*3)return;
  const h=campHash(x,y,51);
- if(!dungeonAssetRenderer.ready){
-  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
-  ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
- }
+ ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx-TILE,sy+TILE*.5);ctx.closePath();
+ ctx.fillStyle=((x+y)%2===0)?'#34394a':'#303546';ctx.fill();ctx.strokeStyle='#42495d';ctx.lineWidth=.6;ctx.stroke();
  if(h>.72){ctx.strokeStyle='#252b3a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(sx-7+h*5,sy+TILE*.5-3);ctx.lineTo(sx-2,sy+TILE*.5+1);ctx.lineTo(sx+1,sy+TILE*.5-1);ctx.stroke();}else if(h<.13){ctx.fillStyle='#555b6b';ctx.fillRect(sx-10,sy+TILE*.5-2,2,2);ctx.fillRect(sx+6,sy+TILE*.5+3,1.5,1.5);}
- // low wall faces on exposed edges
+ // Keep legacy wall faces only where the corresponding asset tile failed.
  if(wallCell(x,y-1)){ctx.beginPath();ctx.moveTo(sx-TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx-TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#202536';ctx.fill();ctx.strokeStyle='#343d52';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx-TILE+5,sy+TILE*.5+4);ctx.lineTo(sx-3,sy+TILE+4);ctx.stroke();if(campHash(x,y,61)>.62){ctx.fillStyle='#42495a';ctx.fillRect(sx-TILE+8,sy+TILE*.5+3,4,2);}}
  if(wallCell(x-1,y)){ctx.beginPath();ctx.moveTo(sx+TILE,sy+TILE*.5);ctx.lineTo(sx,sy+TILE);ctx.lineTo(sx,sy+TILE+7);ctx.lineTo(sx+TILE,sy+TILE*.5+7);ctx.closePath();ctx.fillStyle='#282e40';ctx.fill();ctx.strokeStyle='#41495b';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx+TILE-5,sy+TILE*.5+4);ctx.lineTo(sx+3,sy+TILE+4);ctx.stroke();if(campHash(x,y,62)>.65){ctx.fillStyle='#4b5262';ctx.fillRect(sx+TILE-12,sy+TILE*.5+4,4,2);}}
 }
