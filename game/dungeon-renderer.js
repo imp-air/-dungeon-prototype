@@ -1,7 +1,5 @@
 // Isometric dungeon sprite renderer.
-// Uses the supplied Kenney-style pack while leaving procedural generation,
-// movement, collision and enemy simulation untouched.
-
+// The world grid remains the source of truth for both floor and wall collision.
 export const DUNGEON_PROP_SPRITES = Object.freeze({
   crate: "prop_crate",
   barrel: "prop_barrel",
@@ -9,18 +7,56 @@ export const DUNGEON_PROP_SPRITES = Object.freeze({
 });
 
 const FLOOR_VARIANTS = Object.freeze([
-  "floor_stone_a",
-  "floor_stone_b",
-  "floor_stone_big",
-  "floor_cracked",
-  "floor_mossy",
-  "floor_dark"
+  "floor_stone_a", "floor_stone_b", "floor_stone_big",
+  "floor_cracked", "floor_mossy", "floor_dark"
 ]);
 
+const BACK_WALL_VARIANTS = Object.freeze([
+  "wall_plain", "wall_mossy", "wall_cracked"
+]);
+
+const FRONT_WALL_VARIANTS = Object.freeze([
+  "wall_low_plain", "wall_low_mossy"
+]);
+
+function stableHash(x, y, salt = 0) {
+  let value = Math.imul(x + 17 + salt, 374761393) ^ Math.imul(y + 31 - salt, 668265263);
+  value = Math.imul(value ^ (value >>> 13), 1274126177);
+  return (value ^ (value >>> 16)) >>> 0;
+}
+
+function isWalkable(world, x, y) {
+  return world[y]?.[x] === 1;
+}
+
 export function getDungeonFloorSpriteName(x, y) {
-  // Stable per-cell variation: floors do not flicker or reshuffle between frames.
-  const value = Math.abs(Math.imul(x + 17, 374761393) ^ Math.imul(y + 31, 668265263));
-  return FLOOR_VARIANTS[value % FLOOR_VARIANTS.length];
+  return FLOOR_VARIANTS[stableHash(x, y) % FLOOR_VARIANTS.length];
+}
+
+// Each exposed tile contributes at most one wall segment per visual layer.
+// +x/+y are the far sides of the isometric diamond; -x/-y are the near sides.
+export function getDungeonWallCells(world, layer = "back") {
+  if (!Array.isArray(world) || !["back", "front"].includes(layer)) return [];
+  const walls = [];
+  for (let y = 0; y < world.length; y++) {
+    for (let x = 0; x < (world[y]?.length || 0); x++) {
+      if (!isWalkable(world, x, y)) continue;
+      const exposed = layer === "back"
+        ? { x: !isWalkable(world, x + 1, y), y: !isWalkable(world, x, y + 1) }
+        : { x: !isWalkable(world, x - 1, y), y: !isWalkable(world, x, y - 1) };
+      if (!exposed.x && !exposed.y) continue;
+      const hash = stableHash(x, y, layer === "back" ? 7 : 19);
+      let sprite;
+      if (layer === "back") {
+        if (hash % 9 === 0) sprite = exposed.y ? "wall_torch_y" : "wall_torch_x";
+        else sprite = BACK_WALL_VARIANTS[hash % BACK_WALL_VARIANTS.length];
+      } else {
+        sprite = FRONT_WALL_VARIANTS[hash % FRONT_WALL_VARIANTS.length];
+      }
+      walls.push({ x, y, sprite, layer });
+    }
+  }
+  return walls.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y || a.x - b.x);
 }
 
 export function getDungeonSpriteRect(sprite, point, scale = 0.5) {
@@ -57,7 +93,7 @@ export function createDungeonAssetRenderer({ ctx, screenPoint, onLoad, onError }
           const image = new Image();
           image.onload = () => resolve({ ...sprite, image });
           image.onerror = () => resolve({ ...sprite, image: null });
-          image.src = new URL("../" + sprite.file + "?v=20261211-06", import.meta.url).href;
+          image.src = new URL("../" + sprite.file + "?v=20261211-07", import.meta.url).href;
         })));
         const failed = loaded.filter(sprite => !sprite.image);
         sprites = new Map(loaded.filter(sprite => sprite.image).map(sprite => [sprite.name, sprite]));
@@ -66,7 +102,7 @@ export function createDungeonAssetRenderer({ ctx, screenPoint, onLoad, onError }
         if (missingFloors.length === requiredFloors.length) {
           throw new Error("Не загрузились основные напольные спрайты: " + missingFloors.join(", "));
         }
-        if (failed.length) console.warn("Часть необязательных спрайтов подземелья не загрузилась:", failed.map(sprite => sprite.name));
+        if (failed.length) console.warn("Часть спрайтов подземелья не загрузилась:", failed.map(sprite => sprite.name));
         onLoad?.(sprites.size);
         return true;
       } catch (error) {
@@ -82,6 +118,13 @@ export function createDungeonAssetRenderer({ ctx, screenPoint, onLoad, onError }
   function drawFloorTile(x, y) {
     if (!manifest) return false;
     return drawSprite(getDungeonFloorSpriteName(x, y), x, y);
+  }
+
+  function drawWalls(world, layer = "back") {
+    if (!manifest) return false;
+    const walls = getDungeonWallCells(world, layer);
+    for (const wall of walls) drawSprite(wall.sprite, wall.x + 0.5, wall.y + 0.5);
+    return true;
   }
 
   function drawProps(props) {
@@ -102,6 +145,7 @@ export function createDungeonAssetRenderer({ ctx, screenPoint, onLoad, onError }
   return {
     load,
     drawFloorTile,
+    drawWalls,
     drawProps,
     drawFloorExit,
     get ready() { return sprites.size > 0; },
