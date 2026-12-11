@@ -22,7 +22,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          if [ ! -f "tavern_iso_assets.zip" ] || [ ! -f "dungeon_iso_assets.zip" ]; then
+            echo "Source ZIP archives are absent; extracted assets are already committed. Skipping import."
+            exit 0
+          fi
+          python3 - <<'PY
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
           import shutil

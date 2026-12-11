@@ -22,7 +22,10 @@ jobs:
           set -euo pipefail
           archive="PSX_Fantasy_Free_3_Characters.zip"
           target="assets/psxFantasy"
-          test -f "$archive"
+          if [ ! -f "$archive" ]; then
+            echo "Source ZIP archive is absent; extracted PSX assets are already committed. Skipping import."
+            exit 0
+          fi
           mkdir -p "$target"
           unzip -oq "$archive" -d "$target"
           echo "Extracted files:"
