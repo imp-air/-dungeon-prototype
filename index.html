@@ -178,7 +178,7 @@ import { EnemyAI } from "./game/enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup } from "./game/expedition-group.js";
 import { generateDungeon } from "./game/dungeon-generator.js?v=20261211-08";
-import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
+import { createTavernWorld, createTavernCollisionWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js?v=20261211-11";
 import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261212-04";
 import { isPositionBlocked, TAVERN_BOUNDARY_CLEARANCE } from "./game/collision.js?v=20261212-05";
@@ -410,6 +410,7 @@ function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++
 function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:11.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
  const TAVERN_WORLD=createTavernWorld();
+const TAVERN_COLLISION_WORLD=createTavernCollisionWorld();
 const tavernIsoImage=new Image();
 let tavernIsoImageLoaded=false;
 tavernIsoImage.onload=()=>{
@@ -519,7 +520,8 @@ const PLAYER_RADIUS=.24;
 // COLLISION: circle-vs-tile checks prevent the player snagging on wall corners.
 function solid(x,y,r=PLAYER_RADIUS){
  const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
- return isPositionBlocked(world,x,y,r,obstacles,sceneMode==="dungeon",sceneMode==="tavern"?TAVERN_BOUNDARY_CLEARANCE:r);
+ const collisionWorld=sceneMode==="tavern"?TAVERN_COLLISION_WORLD:world;
+ return isPositionBlocked(collisionWorld,x,y,r,obstacles,sceneMode==="dungeon",sceneMode==="tavern"?TAVERN_BOUNDARY_CLEARANCE:r);
 }
 function move(dx,dy){
  if(!player.alive)return;

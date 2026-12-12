@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isPositionBlocked, DUNGEON_WALL_COLLISION_MARGIN, TAVERN_BOUNDARY_CLEARANCE } from "../game/collision.js";
-import { createTavernWorld, TAVERN_SPAWN } from "../game/tavern-layout.js";
+import { createTavernWorld, createTavernCollisionWorld, TAVERN_SPAWN } from "../game/tavern-layout.js";
 import { moveWithCollision } from "../game/movement.js";
 
 const room = Array.from({ length: 7 }, (_, y) =>
@@ -50,11 +50,12 @@ test("tavern-style grid does not inherit dungeon wall sprite footprints", () => 
 
 
 test("tavern player can approach the outer floor edge more closely", () => {
-  const tavern = createTavernWorld();
+  const tavern = createTavernCollisionWorld();
   assert.equal(TAVERN_BOUNDARY_CLEARANCE, 0.02);
-  assert.equal(isPositionBlocked(tavern, 2.5, 10.82, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
-  assert.equal(isPositionBlocked(tavern, 2.5, 10.92, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
-  assert.equal(isPositionBlocked(tavern, 2.5, 10.99, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), true);
+  // The visual wall row remains at y=11, but the collision wall is now at y=12.
+  assert.equal(isPositionBlocked(tavern, 2.5, 11.82, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
+  assert.equal(isPositionBlocked(tavern, 2.5, 11.92, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
+  assert.equal(isPositionBlocked(tavern, 2.5, 11.99, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), true);
 });
 
 test("tavern furniture keeps the full actor collision radius", () => {
@@ -65,7 +66,7 @@ test("tavern furniture keeps the full actor collision radius", () => {
 
 
 test("tavern movement reaches the visible front floor edge without crossing it", () => {
-  const tavern = createTavernWorld();
+  const tavern = createTavernCollisionWorld();
   const player = { ...TAVERN_SPAWN, radius: 0.24 };
   const moved = moveWithCollision(
     player,
@@ -76,6 +77,6 @@ test("tavern movement reaches the visible front floor edge without crossing it",
     ),
     0.01
   );
-  assert.ok(moved.y > 10.94, `player should approach the front edge; got y=${moved.y}`);
-  assert.ok(moved.y < 11, `player must remain inside the tavern; got y=${moved.y}`);
+  assert.ok(moved.y > 11.9, `player should approach the shifted front boundary; got y=${moved.y}`);
+  assert.ok(moved.y < 12, `player must remain inside the shifted collision boundary; got y=${moved.y}`);
 });
