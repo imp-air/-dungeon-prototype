@@ -2,43 +2,38 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isPositionBlocked, DUNGEON_WALL_COLLISION_MARGIN } from "../game/collision.js";
 
-const room = [
-  [0, 0, 0, 0, 0],
-  [0, 1, 1, 1, 0],
-  [0, 1, 1, 1, 0],
-  [0, 1, 1, 1, 0],
-  [0, 0, 0, 0, 0]
-];
+const room = Array.from({ length: 7 }, (_, y) =>
+  Array.from({ length: 7 }, (_, x) => x >= 1 && x <= 5 && y >= 1 && y <= 5 ? 1 : 0)
+);
 
-test("front wall collision margin stops actors before the visible wall edge", () => {
-  assert.equal(DUNGEON_WALL_COLLISION_MARGIN, 0.20);
-  assert.equal(isPositionBlocked(room, 3.7, 1.5, 0.24), true);
-  assert.equal(isPositionBlocked(room, 3.35, 1.5, 0.22), false);
+test("wall collision uses the lower base footprint of the upper wall sprites", () => {
+  assert.equal(DUNGEON_WALL_COLLISION_MARGIN, 0.05);
+  // Upper/left wall base is inset from the grid seam by the sprite anchor.
+  assert.equal(isPositionBlocked(room, 2.4, 3.5, 0.22), true);
+  assert.equal(isPositionBlocked(room, 2.15, 3.5, 0.22), false);
+  assert.equal(isPositionBlocked(room, 3.5, 2.4, 0.22), true);
+  assert.equal(isPositionBlocked(room, 3.5, 2.15, 0.22), false);
 });
 
-test("expanded wall buffer prevents the player from visually climbing the wall edge", () => {
-  assert.equal(isPositionBlocked(room, 3.6, 1.5, 0.22), true);
-  assert.equal(isPositionBlocked(room, 3.35, 1.5, 0.22), false);
+test("front low wall collision preserves the visual underhang", () => {
+  assert.equal(isPositionBlocked(room, 5.4, 3.5, 0.22), true);
+  assert.equal(isPositionBlocked(room, 5.1, 3.5, 0.22), false);
+  assert.equal(isPositionBlocked(room, 3.5, 5.4, 0.22), true);
+  assert.equal(isPositionBlocked(room, 3.5, 5.1, 0.22), false);
 });
 
-test("back wall seam blocks entry from the far sides of the room", () => {
-  assert.equal(isPositionBlocked(room, 2.5, 1.35, 0.22), true);
-  assert.equal(isPositionBlocked(room, 1.35, 2.5, 0.22), true);
-  assert.equal(isPositionBlocked(room, 2.5, 1.55, 0.22), false);
-  assert.equal(isPositionBlocked(room, 1.55, 2.5, 0.22), false);
+test("wall base geometry leaves the central room walkable", () => {
+  assert.equal(isPositionBlocked(room, 3.5, 3.5, 0.24), false);
 });
 
-test("wall collision margin does not block the center of a room", () => {
-  assert.equal(isPositionBlocked(room, 2.5, 2.5, 0.24), false);
+test("a multi-cell corridor remains passable between wall bases", () => {
+  const corridor = Array.from({ length: 7 }, (_, y) =>
+    Array.from({ length: 7 }, (_, x) => x >= 1 && x <= 5 && y >= 1 && y <= 5 ? 1 : 0)
+  );
+  assert.equal(isPositionBlocked(corridor, 3.5, 3.5, 0.24), false);
+  assert.equal(isPositionBlocked(corridor, 3.5, 4.5, 0.24), false);
 });
 
-test("an opening between walkable cells remains passable", () => {
-  const corridor = [
-    [0, 0, 0, 0, 0],
-    [0, 1, 1, 1, 0],
-    [0, 0, 1, 0, 0],
-    [0, 0, 1, 0, 0],
-    [0, 0, 0, 0, 0]
-  ];
-  assert.equal(isPositionBlocked(corridor, 2.5, 2.5, 0.24), false);
+test("ordinary solid obstacles still block actors", () => {
+  assert.equal(isPositionBlocked(room, 3.5, 3.5, 0.24, [{ x: 3.5, y: 3.5, r: 0.3 }]), true);
 });
