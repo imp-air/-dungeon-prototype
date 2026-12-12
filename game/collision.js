@@ -6,7 +6,7 @@
 export const DUNGEON_WALL_COLLISION_MARGIN = 0.05;
 
 // Tavern-only clearance between the player's foot point and the outer room edge.
-export const TAVERN_BOUNDARY_CLEARANCE = 0.10;
+export const TAVERN_BOUNDARY_CLEARANCE = 0.02;
 
 function distanceToSegment(x, y, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1;

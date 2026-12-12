@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isPositionBlocked, DUNGEON_WALL_COLLISION_MARGIN, TAVERN_BOUNDARY_CLEARANCE } from "../game/collision.js";
-import { createTavernWorld } from "../game/tavern-layout.js";
+import { createTavernWorld, TAVERN_SPAWN } from "../game/tavern-layout.js";
+import { moveWithCollision } from "../game/movement.js";
 
 const room = Array.from({ length: 7 }, (_, y) =>
   Array.from({ length: 7 }, (_, x) => x >= 1 && x <= 5 && y >= 1 && y <= 5 ? 1 : 0)
@@ -50,13 +51,31 @@ test("tavern-style grid does not inherit dungeon wall sprite footprints", () => 
 
 test("tavern player can approach the outer floor edge more closely", () => {
   const tavern = createTavernWorld();
-  assert.equal(TAVERN_BOUNDARY_CLEARANCE, 0.10);
+  assert.equal(TAVERN_BOUNDARY_CLEARANCE, 0.02);
   assert.equal(isPositionBlocked(tavern, 2.5, 10.82, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
-  assert.equal(isPositionBlocked(tavern, 2.5, 10.92, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), true);
+  assert.equal(isPositionBlocked(tavern, 2.5, 10.92, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
+  assert.equal(isPositionBlocked(tavern, 2.5, 10.99, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), true);
 });
 
 test("tavern furniture keeps the full actor collision radius", () => {
   const tavern = createTavernWorld();
   const obstacle = [{ x: 2.5, y: 10.5, r: 0.2 }];
   assert.equal(isPositionBlocked(tavern, 2.5, 10.82, 0.24, obstacle, false, TAVERN_BOUNDARY_CLEARANCE), true);
+});
+
+
+test("tavern movement reaches the visible front floor edge without crossing it", () => {
+  const tavern = createTavernWorld();
+  const player = { ...TAVERN_SPAWN, radius: 0.24 };
+  const moved = moveWithCollision(
+    player,
+    0,
+    3,
+    (x, y, radius) => isPositionBlocked(
+      tavern, x, y, radius, [], false, TAVERN_BOUNDARY_CLEARANCE
+    ),
+    0.01
+  );
+  assert.ok(moved.y > 10.94, `player should approach the front edge; got y=${moved.y}`);
+  assert.ok(moved.y < 11, `player must remain inside the tavern; got y=${moved.y}`);
 });
