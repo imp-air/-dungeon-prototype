@@ -11,6 +11,7 @@ import { hasLineOfSight, findGridPath } from "../game/pathfinding.js";
 import { EnemyAI } from "../game/enemy-ai.js";
 import { HeadlessGameRuntime } from "../game/headless-runtime.js";
 import { Entity } from "../entities.js";
+import { createTavernWorld, TAVERN_SPAWN, TAVERN_OBSTACLES } from "../game/tavern-layout.js";
 
 test("dungeon generation is deterministic with an injected random source", () => {
   const makeRandom = () => {
@@ -444,4 +445,18 @@ test("enemy navigates around a barrel instead of circling against it", () => {
   for (let i = 0; i < 240; i++) runtime.step(1 / 30);
   const endDistance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
   assert.ok(endDistance < startDistance - 1.5, "enemy should route around barrel; distance " + startDistance + " -> " + endDistance);
+});
+
+
+test("tavern spawn is clear and the player can move immediately", () => {
+  const world = createTavernWorld();
+  const player = new Entity({ x: TAVERN_SPAWN.x, y: TAVERN_SPAWN.y, radius: 0.24, faction: "player", kind: "player" });
+  const runtime = new HeadlessGameRuntime({
+    world, player, obstacles: TAVERN_OBSTACLES, sceneMode: "tavern",
+    random: () => 0.5,
+  });
+  assert.equal(runtime.isBlocked(player.x, player.y, player.radius), false);
+  runtime.setInput({ x: 1, y: 0 });
+  runtime.step(0.1);
+  assert.ok(player.x > TAVERN_SPAWN.x, "player should move horizontally from tavern spawn");
 });

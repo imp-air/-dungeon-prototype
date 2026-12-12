@@ -1,7 +1,7 @@
 // Isometric 18x12 tavern layout. Coordinates follow the scene manifest.
 export const TAVERN_SIZE = 18;
 export const TAVERN_DEPTH = 12;
-export const TAVERN_SPAWN = Object.freeze({ x: 2.6, y: 10.8 });
+export const TAVERN_SPAWN = Object.freeze({ x: 2.6, y: 10.5 });
 export const TAVERN_BOARD = Object.freeze({ x: 4.7, y: 1.9 });
 
 // The cutaway walls are visible in the scene image; the grid keeps their

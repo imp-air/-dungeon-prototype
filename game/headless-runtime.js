@@ -250,7 +250,7 @@ export class HeadlessGameRuntime {
   }
 
   isBlocked(x, y, radius) {
-    return isPositionBlocked(this.world, x, y, radius, this.obstacles);
+    return isPositionBlocked(this.world, x, y, radius, this.obstacles, this.sceneMode === "dungeon");
   }
 
   moveEntity(entity, dx, dy, delta, speed) {
