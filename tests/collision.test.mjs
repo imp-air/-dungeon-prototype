@@ -21,6 +21,13 @@ test("expanded wall buffer prevents the player from visually climbing the wall e
   assert.equal(isPositionBlocked(room, 3.35, 1.5, 0.22), false);
 });
 
+test("back wall seam blocks entry from the far sides of the room", () => {
+  assert.equal(isPositionBlocked(room, 2.5, 1.35, 0.22), true);
+  assert.equal(isPositionBlocked(room, 1.35, 2.5, 0.22), true);
+  assert.equal(isPositionBlocked(room, 2.5, 1.55, 0.22), false);
+  assert.equal(isPositionBlocked(room, 1.55, 2.5, 0.22), false);
+});
+
 test("wall collision margin does not block the center of a room", () => {
   assert.equal(isPositionBlocked(room, 2.5, 2.5, 0.24), false);
 });
