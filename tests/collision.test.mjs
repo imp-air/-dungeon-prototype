@@ -37,3 +37,11 @@ test("a multi-cell corridor remains passable between wall bases", () => {
 test("ordinary solid obstacles still block actors", () => {
   assert.equal(isPositionBlocked(room, 3.5, 3.5, 0.24, [{ x: 3.5, y: 3.5, r: 0.3 }]), true);
 });
+
+
+test("tavern-style grid does not inherit dungeon wall sprite footprints", () => {
+  // A walkable cell beside the left perimeter is valid in a non-dungeon
+  // scene; its decorative/cutaway wall has no dungeon sprite-base collision.
+  assert.equal(isPositionBlocked(room, 2.6, 3.5, 0.24, [], true), true);
+  assert.equal(isPositionBlocked(room, 2.6, 3.5, 0.24, [], false), false);
+});
