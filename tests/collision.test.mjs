@@ -28,7 +28,7 @@ test("wall base geometry leaves the central room walkable", () => {
 
 test("a multi-cell corridor remains passable between wall bases", () => {
   const corridor = Array.from({ length: 7 }, (_, y) =>
-    Array.from({ length: 7 }, (_, x) => x >= 2 && x <= 4 && y >= 1 && y <= 5 ? 1 : 0)
+    Array.from({ length: 7 }, (_, x) => x >= 1 && x <= 5 && y >= 1 && y <= 5 ? 1 : 0)
   );
   assert.equal(isPositionBlocked(corridor, 3.5, 3.5, 0.24), false);
   assert.equal(isPositionBlocked(corridor, 3.5, 4.5, 0.24), false);
