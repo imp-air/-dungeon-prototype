@@ -12,7 +12,7 @@ function distanceToSegment(x, y, x1, y1, x2, y2) {
   return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
 
-export function isPositionBlocked(world, x, y, radius, obstacles = []) {
+export function isPositionBlocked(world, x, y, radius, obstacles = [], useWallBaseGeometry = true) {
   // Wall PNGs are drawn at (tileX + 0.5, tileY + 0.5). In the 2:1
   // isometric projection, the lower contact diamond extends one world cell
   // from that anchor. Collision therefore follows the base diamond, not the
@@ -34,6 +34,7 @@ export function isPositionBlocked(world, x, y, radius, obstacles = []) {
     }
   }
 
+  if (useWallBaseGeometry) {
   for (let tileY = minY; tileY <= maxY; tileY++) {
     for (let tileX = minX; tileX <= maxX; tileX++) {
       if (world[tileY]?.[tileX] !== 1) continue;
@@ -52,6 +53,7 @@ export function isPositionBlocked(world, x, y, radius, obstacles = []) {
       if (world[tileY + 1]?.[tileX] !== undefined && world[tileY + 1][tileX] !== 1 &&
           distanceToSegment(x, y, tileX + 0.5, tileY + 0.5, tileX + 1.5, tileY + 0.5) < wallRadius) return true;
     }
+  }
   }
 
   for (const obstacle of obstacles) {
