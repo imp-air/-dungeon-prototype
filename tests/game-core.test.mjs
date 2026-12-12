@@ -310,11 +310,11 @@ test("enemy line of sight is blocked by solid dungeon walls", () => {
 });
 
 test("grid pathfinding routes around walls without cutting blocked corners", () => {
-  const world=Array.from({length:10},()=>Array(10).fill(1));
-  for(let y=0;y<6;y++)world[y][4]=0;
-  const path=findGridPath(world,{x:2.5,y:2.5},{x:6.5,y:2.5});
+  const world=Array.from({length:12},()=>Array(12).fill(1));
+  for(let y=0;y<8;y++)world[y][5]=0;
+  const path=findGridPath(world,{x:2.5,y:2.5},{x:9.5,y:2.5});
   assert.ok(path.length>2);
-  assert.ok(path.some(point=>point.y>=6));
+  assert.ok(path.some(point=>point.y>=8));
   assert.equal(path.every(point=>world[Math.floor(point.y)]?.[Math.floor(point.x)]===1),true);
 });
 
