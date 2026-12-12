@@ -13,10 +13,10 @@ const room = [
 test("dungeon walls are generated only along exposed walkable cells", () => {
   const back = getDungeonWallCells(room, "back");
   const front = getDungeonWallCells(room, "front");
-  assert.equal(back.length, 5);
-  assert.equal(front.length, 5);
+  assert.equal(back.length, 6);
+  assert.equal(front.length, 6);
   for (const wall of [...back, ...front]) {
-    assert.equal(room[wall.y][wall.x], 1);
+    assert.notEqual(room[wall.y]?.[wall.x], 1);
     assert.ok(["back", "front"].includes(wall.layer));
     assert.ok(wall.sprite.startsWith(wall.layer === "back" ? "wall_" : "wall_low_"));
   }
@@ -39,6 +39,8 @@ test("interior floor cells do not receive wall sprites", () => {
   const front = getDungeonWallCells(room, "front");
   assert.equal(back.some(wall => wall.x === 2 && wall.y === 2), false);
   assert.equal(front.some(wall => wall.x === 2 && wall.y === 2), false);
+  assert.ok(back.every(wall => wall.x === 0 || wall.y === 0));
+  assert.ok(front.every(wall => wall.x === 4 || wall.y === 4));
 });
 
 
