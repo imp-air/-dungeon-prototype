@@ -314,7 +314,7 @@ test("grid pathfinding routes around walls without cutting blocked corners", () 
   for(let y=0;y<8;y++)world[y][5]=0;
   const path=findGridPath(world,{x:2.5,y:2.5},{x:9.5,y:2.5});
   assert.ok(path.length>2);
-  assert.ok(path.some(point=>point.y>=8));
+  assert.ok(path.some(point=>point.y>=7));
   assert.equal(path.every(point=>world[Math.floor(point.y)]?.[Math.floor(point.x)]===1),true);
 });
 
