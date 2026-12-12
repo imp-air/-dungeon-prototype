@@ -28,12 +28,17 @@ export function isPositionBlocked(world, x, y, radius, obstacles = []) {
     }
   }
 
-  // The wall artwork extends into the walkable tile. Keep actors slightly
-  // farther from exposed +x/+y edges so their feet cannot visually climb it.
+  // Wall sprites overhang the walkable tile on all exposed sides. Collision
+  // must follow the floor/wall seam, not only the near (+x/+y) edges.
   const wallRadius = radius + DUNGEON_WALL_COLLISION_MARGIN;
   for (let tileY = minY; tileY <= maxY; tileY++) {
     for (let tileX = minX; tileX <= maxX; tileX++) {
       if (world[tileY]?.[tileX] !== 1) continue;
+
+      if (world[tileY]?.[tileX - 1] !== 1 &&
+          distanceToSegment(x, y, tileX, tileY, tileX, tileY + 1) < wallRadius) return true;
+      if (world[tileY - 1]?.[tileX] !== 1 &&
+          distanceToSegment(x, y, tileX, tileY, tileX + 1, tileY) < wallRadius) return true;
       if (world[tileY]?.[tileX + 1] !== 1 &&
           distanceToSegment(x, y, tileX + 1, tileY, tileX + 1, tileY + 1) < wallRadius) return true;
       if (world[tileY + 1]?.[tileX] !== 1 &&
