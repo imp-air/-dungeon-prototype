@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isPositionBlocked, DUNGEON_WALL_COLLISION_MARGIN } from "../game/collision.js";
+import { isPositionBlocked, DUNGEON_WALL_COLLISION_MARGIN, TAVERN_BOUNDARY_CLEARANCE } from "../game/collision.js";
+import { createTavernWorld } from "../game/tavern-layout.js";
 
 const room = Array.from({ length: 7 }, (_, y) =>
   Array.from({ length: 7 }, (_, x) => x >= 1 && x <= 5 && y >= 1 && y <= 5 ? 1 : 0)
@@ -44,4 +45,18 @@ test("tavern-style grid does not inherit dungeon wall sprite footprints", () => 
   // scene; its decorative/cutaway wall has no dungeon sprite-base collision.
   assert.equal(isPositionBlocked(room, 2.6, 3.5, 0.24, [], true), true);
   assert.equal(isPositionBlocked(room, 2.6, 3.5, 0.24, [], false), false);
+});
+
+
+test("tavern player can approach the outer floor edge more closely", () => {
+  const tavern = createTavernWorld();
+  assert.equal(TAVERN_BOUNDARY_CLEARANCE, 0.10);
+  assert.equal(isPositionBlocked(tavern, 2.5, 10.82, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
+  assert.equal(isPositionBlocked(tavern, 2.5, 10.92, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), true);
+});
+
+test("tavern furniture keeps the full actor collision radius", () => {
+  const tavern = createTavernWorld();
+  const obstacle = [{ x: 2.5, y: 10.5, r: 0.2 }];
+  assert.equal(isPositionBlocked(tavern, 2.5, 10.82, 0.24, obstacle, false, TAVERN_BOUNDARY_CLEARANCE), true);
 });
