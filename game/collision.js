@@ -5,6 +5,9 @@
 // actual wall offset. Do not use the former large visual-height buffer here.
 export const DUNGEON_WALL_COLLISION_MARGIN = 0.05;
 
+// Tavern-only clearance between the player's foot point and the outer room edge.
+export const TAVERN_BOUNDARY_CLEARANCE = 0.10;
+
 function distanceToSegment(x, y, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1;
   const lengthSquared = dx * dx + dy * dy;
@@ -12,7 +15,7 @@ function distanceToSegment(x, y, x1, y1, x2, y2) {
   return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
 
-export function isPositionBlocked(world, x, y, radius, obstacles = [], useWallBaseGeometry = true) {
+export function isPositionBlocked(world, x, y, radius, obstacles = [], useWallBaseGeometry = true, boundaryRadius = radius) {
   // Wall PNGs are drawn at (tileX + 0.5, tileY + 0.5). In the 2:1
   // isometric projection, the lower contact diamond extends one world cell
   // from that anchor. Collision therefore follows the base diamond, not the
@@ -26,10 +29,17 @@ export function isPositionBlocked(world, x, y, radius, obstacles = [], useWallBa
   for (let tileY = Math.floor(y - radius); tileY <= Math.floor(y + radius); tileY++) {
     for (let tileX = Math.floor(x - radius); tileX <= Math.floor(x + radius); tileX++) {
       if (world[tileY]?.[tileX] !== 1) {
+        const row = world[tileY];
+        const outsideMap = !row || tileX < 0 || tileX >= row.length;
+        const perimeterCell = !outsideMap && (
+          tileY === 0 || tileY === world.length - 1 || tileX === 0 || tileX === row.length - 1
+        );
+        const cellRadius = outsideMap || perimeterCell ? Math.min(radius, boundaryRadius) : radius;
+        if (cellRadius <= 0) continue;
         const nearestX = Math.max(tileX, Math.min(x, tileX + 1));
         const nearestY = Math.max(tileY, Math.min(y, tileY + 1));
         const dx = x - nearestX, dy = y - nearestY;
-        if (dx * dx + dy * dy < radius * radius) return true;
+        if (dx * dx + dy * dy < cellRadius * cellRadius) return true;
       }
     }
   }
