@@ -1,7 +1,9 @@
 // Pure collision checks for the shared gameplay simulation.
 // Coordinates and radii are measured in world-grid cells.
 
-export const DUNGEON_WALL_COLLISION_MARGIN = 0.20;
+// Keep a small numerical cushion; the sprite's base footprint supplies the
+// actual wall offset. Do not use the former large visual-height buffer here.
+export const DUNGEON_WALL_COLLISION_MARGIN = 0.05;
 
 function distanceToSegment(x, y, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1;
@@ -11,38 +13,33 @@ function distanceToSegment(x, y, x1, y1, x2, y2) {
 }
 
 export function isPositionBlocked(world, x, y, radius, obstacles = []) {
-  const minX = Math.floor(x - radius - DUNGEON_WALL_COLLISION_MARGIN);
-  const maxX = Math.floor(x + radius + DUNGEON_WALL_COLLISION_MARGIN);
-  const minY = Math.floor(y - radius - DUNGEON_WALL_COLLISION_MARGIN);
-  const maxY = Math.floor(y + radius + DUNGEON_WALL_COLLISION_MARGIN);
-
-  for (let tileY = Math.floor(y - radius); tileY <= Math.floor(y + radius); tileY++) {
-    for (let tileX = Math.floor(x - radius); tileX <= Math.floor(x + radius); tileX++) {
-      if (world[tileY]?.[tileX]) continue;
-
-      const nearestX = Math.max(tileX, Math.min(x, tileX + 1));
-      const nearestY = Math.max(tileY, Math.min(y, tileY + 1));
-      const dx = x - nearestX;
-      const dy = y - nearestY;
-      if (dx * dx + dy * dy < radius * radius) return true;
-    }
-  }
-
-  // Wall sprites overhang the walkable tile on all exposed sides. Collision
-  // must follow the floor/wall seam, not only the near (+x/+y) edges.
+  // Wall PNGs are drawn at (tileX + 0.5, tileY + 0.5). In the 2:1
+  // isometric projection, the lower contact diamond extends one world cell
+  // from that anchor. Collision therefore follows the base diamond, not the
+  // grid edge at the top of the tall wall texture.
   const wallRadius = radius + DUNGEON_WALL_COLLISION_MARGIN;
+  const minX = Math.floor(x - wallRadius - 1.5);
+  const maxX = Math.floor(x + wallRadius - 0.5);
+  const minY = Math.floor(y - wallRadius - 1.5);
+  const maxY = Math.floor(y + wallRadius - 0.5);
+
   for (let tileY = minY; tileY <= maxY; tileY++) {
     for (let tileX = minX; tileX <= maxX; tileX++) {
       if (world[tileY]?.[tileX] !== 1) continue;
 
+      // Back (upper) walls: the player approaches the lower/front sides of
+      // the base diamond. These are +x and +y in world-grid coordinates.
       if (world[tileY]?.[tileX - 1] !== 1 &&
-          distanceToSegment(x, y, tileX, tileY, tileX, tileY + 1) < wallRadius) return true;
+          distanceToSegment(x, y, tileX + 1.5, tileY + 0.5, tileX + 1.5, tileY + 1.5) < wallRadius) return true;
       if (world[tileY - 1]?.[tileX] !== 1 &&
-          distanceToSegment(x, y, tileX, tileY, tileX + 1, tileY) < wallRadius) return true;
+          distanceToSegment(x, y, tileX + 0.5, tileY + 1.5, tileX + 1.5, tileY + 1.5) < wallRadius) return true;
+
+      // Front (low) walls: the player approaches the upper/back sides of
+      // their base diamond, leaving the intended visual overhang traversable.
       if (world[tileY]?.[tileX + 1] !== 1 &&
-          distanceToSegment(x, y, tileX + 1, tileY, tileX + 1, tileY + 1) < wallRadius) return true;
+          distanceToSegment(x, y, tileX + 0.5, tileY + 0.5, tileX + 0.5, tileY + 1.5) < wallRadius) return true;
       if (world[tileY + 1]?.[tileX] !== 1 &&
-          distanceToSegment(x, y, tileX, tileY + 1, tileX + 1, tileY + 1) < wallRadius) return true;
+          distanceToSegment(x, y, tileX + 0.5, tileY + 0.5, tileX + 1.5, tileY + 0.5) < wallRadius) return true;
     }
   }
 
