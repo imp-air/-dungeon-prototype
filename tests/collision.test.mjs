@@ -72,7 +72,8 @@ test("tavern movement reaches the visible front floor edge without crossing it",
     3,
     (x, y, radius) => isPositionBlocked(
       tavern, x, y, radius, [], false, TAVERN_BOUNDARY_CLEARANCE
-    )
+    ),
+    0.01
   );
   assert.ok(moved.y > 10.94, `player should approach the front edge; got y=${moved.y}`);
   assert.ok(moved.y < 11, `player must remain inside the tavern; got y=${moved.y}`);
