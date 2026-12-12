@@ -23,22 +23,33 @@ export function isPositionBlocked(world, x, y, radius, obstacles = []) {
   const minY = Math.floor(y - wallRadius - 1.5);
   const maxY = Math.floor(y + wallRadius - 0.5);
 
+  for (let tileY = Math.floor(y - radius); tileY <= Math.floor(y + radius); tileY++) {
+    for (let tileX = Math.floor(x - radius); tileX <= Math.floor(x + radius); tileX++) {
+      if (world[tileY]?.[tileX] !== 1) {
+        const nearestX = Math.max(tileX, Math.min(x, tileX + 1));
+        const nearestY = Math.max(tileY, Math.min(y, tileY + 1));
+        const dx = x - nearestX, dy = y - nearestY;
+        if (dx * dx + dy * dy < radius * radius) return true;
+      }
+    }
+  }
+
   for (let tileY = minY; tileY <= maxY; tileY++) {
     for (let tileX = minX; tileX <= maxX; tileX++) {
       if (world[tileY]?.[tileX] !== 1) continue;
 
       // Back (upper) walls: the player approaches the lower/front sides of
       // the base diamond. These are +x and +y in world-grid coordinates.
-      if (world[tileY]?.[tileX - 1] !== 1 &&
+      if (world[tileY]?.[tileX - 1] !== undefined && world[tileY][tileX - 1] !== 1 &&
           distanceToSegment(x, y, tileX + 1.5, tileY + 0.5, tileX + 1.5, tileY + 1.5) < wallRadius) return true;
-      if (world[tileY - 1]?.[tileX] !== 1 &&
+      if (world[tileY - 1]?.[tileX] !== undefined && world[tileY - 1][tileX] !== 1 &&
           distanceToSegment(x, y, tileX + 0.5, tileY + 1.5, tileX + 1.5, tileY + 1.5) < wallRadius) return true;
 
       // Front (low) walls: the player approaches the upper/back sides of
       // their base diamond, leaving the intended visual overhang traversable.
-      if (world[tileY]?.[tileX + 1] !== 1 &&
+      if (world[tileY]?.[tileX + 1] !== undefined && world[tileY][tileX + 1] !== 1 &&
           distanceToSegment(x, y, tileX + 0.5, tileY + 0.5, tileX + 0.5, tileY + 1.5) < wallRadius) return true;
-      if (world[tileY + 1]?.[tileX] !== 1 &&
+      if (world[tileY + 1]?.[tileX] !== undefined && world[tileY + 1][tileX] !== 1 &&
           distanceToSegment(x, y, tileX + 0.5, tileY + 0.5, tileX + 1.5, tileY + 0.5) < wallRadius) return true;
     }
   }
