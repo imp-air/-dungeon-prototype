@@ -53,7 +53,8 @@ test("tavern player can approach the outer floor edge more closely", () => {
   const tavern = createTavernWorld();
   assert.equal(TAVERN_BOUNDARY_CLEARANCE, 0.02);
   assert.equal(isPositionBlocked(tavern, 2.5, 10.82, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
-  assert.equal(isPositionBlocked(tavern, 2.5, 10.92, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), true);
+  assert.equal(isPositionBlocked(tavern, 2.5, 10.92, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), false);
+  assert.equal(isPositionBlocked(tavern, 2.5, 10.99, 0.24, [], false, TAVERN_BOUNDARY_CLEARANCE), true);
 });
 
 test("tavern furniture keeps the full actor collision radius", () => {
