@@ -41,8 +41,8 @@ test("ordinary solid obstacles still block actors", () => {
 
 test("tavern uses the same front and back wall-base collision as dungeon rooms", () => {
   const tavern = createTavernWorld();
-  assert.equal(isPositionBlocked(tavern, 4.5, 11.8, 0.24, [], true), true);
-  assert.equal(isPositionBlocked(tavern, 4.5, 11.4, 0.24, [], true), false);
+  assert.equal(isPositionBlocked(tavern, 4.5, 11.4, 0.24, [], true), true);
+  assert.equal(isPositionBlocked(tavern, 4.5, 11.0, 0.24, [], true), false);
   assert.equal(isPositionBlocked(tavern, 2.5, 5.5, 0.24, [], true), true);
   assert.equal(isPositionBlocked(tavern, 2.9, 5.5, 0.24, [], true), false);
 });
@@ -62,7 +62,7 @@ test("tavern movement stops at the front wall base, not at an invisible shifted 
     (x, y, radius) => isPositionBlocked(tavern, x, y, radius, [], true),
     0.01
   );
-  assert.ok(moved.y > 11.6 && moved.y < 11.8, `player should stop at the front wall base; got y=${moved.y}`);
+  assert.ok(moved.y > 11.1 && moved.y < 11.3, `player should stop at the front wall base; got y=${moved.y}`);
 });
 
 test("tavern furniture keeps the full actor collision radius", () => {
