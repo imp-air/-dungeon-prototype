@@ -1,13 +1,13 @@
 // Enemy decisions are isolated from entity health and rendering.
 export class EnemyAI {
-  constructor(entity,{patrolPoints=[],move,onAttack,canSee=()=>true,canReach=()=>true,findPath=()=>[],detectRange=5.2,attackRange=0.88,attackCooldown=1.15,chaseSpeed=1.35,patrolSpeed=0.62,pathRefresh=0.35,memoryDuration=3.5,trackDuration=1.5}={}) {
+  constructor(entity,{patrolPoints=[],move,onAttack,canSee=()=>true,canReach=()=>true,findPath=()=>[],detectRange=5.2,attackRange=0.88,attackCooldown=1.15,chaseSpeed=1.35,patrolSpeed=0.62,pathRefresh=0.35,memoryDuration=3.5,trackDuration=1.5,lockRange=1.5}={}) {
     this.entity=entity;this.patrolPoints=patrolPoints;this.move=move||(()=>{});
     this.onAttack=onAttack||(()=>{});this.canSee=canSee;this.canReach=canReach;this.findPath=findPath;
     this.detectRange=detectRange;this.attackRange=attackRange;
     this.attackCooldown=attackCooldown;this.chaseSpeed=chaseSpeed;this.patrolSpeed=patrolSpeed;
     this.pathRefresh=pathRefresh;this.pathTimer=0;this.path=[];this.pathTarget=null;
     this.memoryDuration=memoryDuration;this.memoryTimer=0;this.lastSeen=null;
-    this.trackDuration=trackDuration;this.unseenTime=Infinity;
+    this.trackDuration=trackDuration;this.lockRange=lockRange;this.unseenTime=Infinity;
     this.cooldown=0;this.patrolIndex=0;this.state="patrol";
   }
   followPath(dt,speed=this.chaseSpeed) {
@@ -35,7 +35,7 @@ export class EnemyAI {
       if(this.cooldown===0){this.onAttack(e,player);this.cooldown=this.attackCooldown;}
       return;
     }
-    const visible=distance<=this.detectRange&&this.canSee(e,player);
+    const visible=distance<=this.lockRange||(distance<=this.detectRange&&this.canSee(e,player));
     if(visible){
       this.lastSeen={x:player.x,y:player.y};this.memoryTimer=this.memoryDuration;this.unseenTime=0;this.state="chase";
       const length=distance||1,nx=dx/length,ny=dy/length;
