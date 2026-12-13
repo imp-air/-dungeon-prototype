@@ -365,7 +365,7 @@ test("enemy remembers the last visible player position briefly behind cover", ()
   assert.equal(brain.state,"chase");
   assert.deepEqual(pathTargets.at(-1),{x:3.5,y:1.5});
   for(let i=0;i<150;i++)brain.update(1/30,player);
-  assert.equal(brain.state,"return");
+  assert.equal(brain.state,"patrol");
 });
 
 test("leaving the camp removes camp NPCs and their orphaned sprites", () => {
