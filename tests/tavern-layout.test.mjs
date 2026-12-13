@@ -7,12 +7,14 @@ function blocked(x, y) {
   return TAVERN_OBSTACLES.some(o => Math.hypot(x - o.x, y - o.y) < o.r + 0.24);
 }
 
-test("isometric tavern uses the 18x12 floor and leaves its west exit open", () => {
+test("isometric tavern uses the 18x13 floor and leaves its west exit open", () => {
   const world = createTavernWorld();
   assert.equal(world.length, TAVERN_DEPTH);
   assert.equal(world[0].length, TAVERN_SIZE);
   assert.equal(world[10][0], 1);
   assert.equal(world[11][0], 1);
+  assert.equal(world[11][8], 1, "the former front-wall row becomes walkable");
+  assert.equal(world[12][8], 0, "the front wall boundary moves one cell outward");
   assert.equal(world[9][0], 0);
   assert.equal(world[10][1], 1);
   assert.equal(world[10][17], 0);
