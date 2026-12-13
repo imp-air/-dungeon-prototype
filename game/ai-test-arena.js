@@ -43,7 +43,7 @@ export function createAiTestArena() {
 
   const enemies = [
     { id: "ai-test-open", x: 12.5, y: 5.5, patrolPoints: [{x:11.5,y:5.5},{x:15.5,y:5.5}] },
-    { id: "ai-test-cross", x: 17.5, y: 14.5, patrolPoints: [{x:19.5,y:14.5},{x:20.5,y:16.5}] },
+    { id: "ai-test-cross", x: 19.5, y: 14.5, patrolPoints: [{x:20.5,y:14.5},{x:20.5,y:16.5}] },
     { id: "ai-test-corner", x: 29.5, y: 11.5, patrolPoints: [{x:29.5,y:11.5},{x:32.5,y:14.5}] },
     { id: "ai-test-corridor", x: 5.5, y: 35.5, patrolPoints: [{x:5.5,y:35.5},{x:7.5,y:30.5}] },
     { id: "ai-test-furniture-a", x: 23.5, y: 30.5, patrolPoints: [{x:23.5,y:30.5},{x:28.5,y:32.5}] },
