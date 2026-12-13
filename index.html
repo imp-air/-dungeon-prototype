@@ -244,7 +244,7 @@ function generate(nextFloor=false){
 function enterAiTestArena(){
  if(sceneMode!=="dungeon"||!gameRuntime){cheatNote.textContent="Полигон можно открыть из подземелья. Сначала вернитесь в подземелье.";return;}
  const arena=createAiTestArena();
- aiTestState={world,rooms,mapBounds,dungeonProps,explored,playerX:player.x,playerY:player.y,enemies:[...entityManager.entities],lootDrops:[...lootDrops],coins};
+ aiTestState={world,rooms,mapBounds,dungeonProps,explored,playerX:player.x,playerY:player.y,playerHealth:player.health,playerAlive:player.alive,enemies:[...entityManager.entities],enemyBrains:[...enemyBrains],lootDrops:[...lootDrops],coins};
  sceneMode="ai_test";world=arena.world;rooms=[];mapBounds=null;dungeonProps=arena.obstacles;explored=[];
  player.x=arena.spawn.x;player.y=arena.spawn.y;player.alive=true;player.health=player.maxHealth;
  const testEnemies=arena.enemies.map(spec=>{const enemy=new Entity({id:spec.id,x:spec.x,y:spec.y,maxHealth:100,radius:.24,faction:"enemy",kind:"enemy"});enemy.patrolPoints=spec.patrolPoints;return enemy;});
@@ -258,9 +258,9 @@ function returnFromAiTestArena(){
  if(sceneMode!=="ai_test"||!aiTestState)return;
  const saved=aiTestState;aiTestState=null;sceneMode="dungeon";
  world=saved.world;rooms=saved.rooms;mapBounds=saved.mapBounds;dungeonProps=saved.dungeonProps;explored=saved.explored;
- player.x=saved.playerX;player.y=saved.playerY;
+ player.x=saved.playerX;player.y=saved.playerY;player.health=saved.playerHealth;player.alive=saved.playerAlive;
  gameRuntime.setWorld({world,enemies:saved.enemies,obstacles:dungeonProps,sceneMode:"dungeon",lootDrops:saved.lootDrops,coins:saved.coins});
- entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;arrows=gameRuntime.projectiles;lootDrops=gameRuntime.lootDrops;coins=gameRuntime.coins;
+ entityManager.entities=gameRuntime.entities.entities;gameRuntime.enemyBrains=saved.enemyBrains;enemyBrains=gameRuntime.enemyBrains;arrows=gameRuntime.projectiles;lootDrops=gameRuntime.lootDrops;coins=gameRuntime.coins;
  joy={x:0,y:0};activePointer=null;aimPointer=null;aimOrigin=null;aimVector=null;pendingAttack=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};visibilityCache={x:NaN,y:NaN,time:0,points:[]};
  document.getElementById("hint").textContent="ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ";updateInteractionUI();
