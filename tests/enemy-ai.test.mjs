@@ -34,8 +34,11 @@ test("enemy chases inside detection range and patrols outside it", () => {
   assert.equal(brain.state, "chase");
   assert.deepEqual(moves.at(-1).slice(1), [1, 0, 1 / 30, 1.35]);
   brain.update(3.6, { x: 8, y: 0, alive: true });
-  assert.equal(brain.state, "patrol");
-  assert.deepEqual(moves.at(-1).slice(1), [1, 0, 3.6, 0.62]);
+  assert.equal(brain.state, "search", "enemy should investigate the last known position before returning");
+  brain.update(2.6, { x: 8, y: 0, alive: true });
+  assert.equal(brain.state, "return");
+  brain.update(0.1, { x: 8, y: 0, alive: true });
+  assert.deepEqual(moves.at(-1).slice(1), [1, 0, 0.1, 0.62]);
 });
 
 test("enemy advances patrol index after reaching a patrol point", () => {
@@ -105,5 +108,54 @@ test("enemy keeps the player acquired inside the close-range lock radius even wi
   assert.equal(moves.length, 1, "close-range lock should continue pursuit through temporary occlusion");
   player.x = 1.6;
   brain.update(0.1, player);
-  assert.equal(brain.state, "patrol", "outside lock radius and without sight, ordinary memory rules apply");
+  assert.equal(brain.state, "search", "outside lock radius, the enemy should investigate before returning");
+});
+
+
+test("enemy investigates the last seen position, then physically returns to its home position", () => {
+  const enemy = makeEnemy({ x: 1, y: 0 });
+  let visible = true;
+  const destinations = [];
+  const brain = new EnemyAI(enemy, {
+    memoryDuration: 0.2,
+    trackDuration: 0,
+    searchDuration: 0.3,
+    canSee: () => visible,
+    canReach: () => false,
+    findPath: (_actor, target) => { destinations.push({ ...target }); return []; },
+  });
+  const player = { x: 3, y: 0, radius: 0.24, alive: true };
+  brain.update(0.1, player);
+  visible = false;
+  brain.update(0.3, player);
+  assert.equal(brain.state, "search");
+  assert.deepEqual(brain.searchTarget, { x: 3, y: 0 });
+  brain.update(0.31, player);
+  assert.equal(brain.state, "return");
+  enemy.x = 0.3;
+  brain.update(0.1, player);
+  assert.deepEqual(destinations.at(-1), { x: 1, y: 0 }, "return path should target the original position when no patrol route exists");
+});
+
+test("enemy returns to its patrol route after finishing the search", () => {
+  const enemy = makeEnemy();
+  let visible = true;
+  const destinations = [];
+  const brain = new EnemyAI(enemy, {
+    patrolPoints: [{ x: 0, y: 2 }],
+    memoryDuration: 0.1,
+    trackDuration: 0,
+    searchDuration: 0.1,
+    canSee: () => visible,
+    canReach: () => false,
+    findPath: (_actor, target) => { destinations.push({ ...target }); return []; },
+  });
+  brain.update(0.05, { x: 3, y: 0, alive: true });
+  visible = false;
+  brain.update(0.2, { x: 3, y: 0, alive: true });
+  assert.equal(brain.state, "search");
+  brain.update(0.11, { x: 3, y: 0, alive: true });
+  assert.equal(brain.state, "return");
+  brain.update(0.05, { x: 3, y: 0, alive: true });
+  assert.deepEqual(destinations.at(-1), { x: 0, y: 2 }, "return path should target the current patrol waypoint");
 });
