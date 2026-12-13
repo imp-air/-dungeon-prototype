@@ -73,7 +73,6 @@ export class EnemyAI {
     this.unseenTime+=dt;
     if(this.unseenTime<=this.trackDuration&&distance<=this.detectRange*1.5){
       this.lastSeen={x:player.x,y:player.y};
-      this.memoryTimer=this.memoryDuration;
     }
     this.memoryTimer=Math.max(0,this.memoryTimer-dt);
     const rememberedTarget=this.memoryTimer>0?this.lastSeen:null;
@@ -89,6 +88,7 @@ export class EnemyAI {
     if(this.state==="chase"||this.state==="attack"){
       this.state="search";this.searchTarget=this.lastSeen?{...this.lastSeen}:{x:e.x,y:e.y};
       this.searchTimer=this.searchDuration;this.path=[];this.pathTarget=null;this.pathTimer=0;
+      return;
     }
     if(this.state==="search"){
       this.moveToward(this.searchTarget,dt,this.patrolSpeed);
