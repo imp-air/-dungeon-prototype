@@ -113,7 +113,7 @@ test("enemy keeps the player acquired inside the close-range lock radius even wi
 
 
 test("enemy investigates the last seen position, then physically returns to its home position", () => {
-  const enemy = makeEnemy();
+  const enemy = makeEnemy({ x: 1, y: 0 });
   let visible = true;
   const destinations = [];
   const brain = new EnemyAI(enemy, {
@@ -133,7 +133,7 @@ test("enemy investigates the last seen position, then physically returns to its 
   brain.update(0.31, player);
   assert.equal(brain.state, "return");
   brain.update(0.1, player);
-  assert.deepEqual(destinations.at(-1), { x: 0, y: 0 }, "return path should target the original position when no patrol route exists");
+  assert.deepEqual(destinations.at(-1), { x: 1, y: 0 }, "return path should target the original position when no patrol route exists");
 });
 
 test("enemy returns to its patrol route after finishing the search", () => {
