@@ -178,10 +178,10 @@ import { EnemyAI } from "./game/enemy-ai.js";
 import { LocalHostSession } from "./game/local-session.js";
 import { createExpeditionGroup, launchExpeditionGroup, validateExpeditionGroup } from "./game/expedition-group.js";
 import { generateDungeon } from "./game/dungeon-generator.js?v=20261211-08";
-import { createTavernWorld, createTavernCollisionWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
+import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js?v=20261211-11";
 import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261212-04";
-import { isPositionBlocked, TAVERN_BOUNDARY_CLEARANCE } from "./game/collision.js?v=20261212-05";
+import { isPositionBlocked } from "./game/collision.js?v=20261213-01";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
 import { createEnemyLootDrops } from "./game/loot.js";
@@ -410,7 +410,6 @@ function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++
 function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:11.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
 const CAMP_OBSTACLES=campObstacles();
  const TAVERN_WORLD=createTavernWorld();
-const TAVERN_COLLISION_WORLD=createTavernCollisionWorld();
 const tavernIsoImage=new Image();
 let tavernIsoImageLoaded=false;
 tavernIsoImage.onload=()=>{
@@ -522,7 +521,7 @@ let debugHitboxes=false,debugTexturesHidden=false;
 function drawDebugHitboxes(){
  const drawCircle=(x,y,r,stroke)=>{ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,p=screenPoint(x+Math.cos(a)*r,y+Math.sin(a)*r);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}ctx.closePath();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();};
  const drawCell=(x,y)=>{const p=screenPoint(x,y);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TILE,p.y+TILE*.5);ctx.lineTo(p.x,p.y+TILE);ctx.lineTo(p.x-TILE,p.y+TILE*.5);ctx.closePath();ctx.strokeStyle="#ff4f67";ctx.lineWidth=1.5;ctx.stroke();};
- const collisionMap=sceneMode==="tavern"?TAVERN_COLLISION_WORLD:world;
+ const collisionMap=world;
  if(sceneMode!=="camp"&&Array.isArray(collisionMap))for(let y=0;y<collisionMap.length;y++)for(let x=0;x<(collisionMap[y]?.length||0);x++)if(!collisionMap[y][x])drawCell(x,y);
  const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
  for(const obstacle of obstacles)drawCircle(obstacle.x,obstacle.y,obstacle.r,"#ffb347");
@@ -532,8 +531,7 @@ function drawDebugHitboxes(){
 }
 function solid(x,y,r=PLAYER_RADIUS){
  const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
- const collisionWorld=sceneMode==="tavern"?TAVERN_COLLISION_WORLD:world;
- return isPositionBlocked(collisionWorld,x,y,r,obstacles,sceneMode==="dungeon",sceneMode==="tavern"?TAVERN_BOUNDARY_CLEARANCE:r);
+ return isPositionBlocked(world,x,y,r,obstacles,sceneMode==="dungeon"||sceneMode==="tavern",r);
 }
 function move(dx,dy){
  if(!player.alive)return;
