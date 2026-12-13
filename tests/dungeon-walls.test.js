@@ -63,3 +63,13 @@ test("back walls are never faded by entity overlap", () => {
   const wall = getDungeonWallCells(room, "back")[0];
   assert.equal(getDungeonWallOcclusionAlpha(wall, [{ x: wall.x + 0.5, y: wall.y + 0.5 }]), 1);
 });
+
+
+test("front-all mode uses near-wall sprites on every exposed side", () => {
+  const walls = getDungeonWallCells(room, "front-all");
+  assert.ok(walls.length > 0);
+  assert.ok(walls.every(wall => wall.layer === "front" && wall.sprite.startsWith("wall_low_")));
+  const exposedSides = new Set(walls.flatMap(wall => wall.sides));
+  assert.ok(exposedSides.has("x"));
+  assert.ok(exposedSides.has("y"));
+});

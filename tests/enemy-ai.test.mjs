@@ -87,3 +87,23 @@ test("enemy routes back to patrol instead of pushing into a wall", () => {
   brain.update(1 / 30, { x: 20, y: 0, alive: true });
   assert.deepEqual(moves.at(-1).slice(1, 3), [0, 1]);
 });
+
+
+test("enemy keeps the player acquired inside the close-range lock radius even without line of sight", () => {
+  const enemy = makeEnemy();
+  let visible = false;
+  const moves = [];
+  const brain = new EnemyAI(enemy, {
+    lockRange: 1.5,
+    memoryDuration: 0,
+    canSee: () => visible,
+    move: (...args) => moves.push(args),
+  });
+  const player = { x: 1.4, y: 0, radius: 0.24, alive: true };
+  brain.update(0.1, player);
+  assert.equal(brain.state, "chase");
+  assert.equal(moves.length, 1, "close-range lock should continue pursuit through temporary occlusion");
+  player.x = 1.6;
+  brain.update(0.1, player);
+  assert.equal(brain.state, "patrol", "outside lock radius and without sight, ordinary memory rules apply");
+});

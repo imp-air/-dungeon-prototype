@@ -36,24 +36,27 @@ export function getDungeonFloorSpriteName(x, y) {
 // Each exposed tile contributes at most one wall segment per visual layer.
 // -x/-y are the far sides of the isometric diamond; +x/+y are the near sides.
 export function getDungeonWallCells(world, layer = "back") {
-  if (!Array.isArray(world) || !["back", "front"].includes(layer)) return [];
+  if (!Array.isArray(world) || !["back", "front", "front-all"].includes(layer)) return [];
   const walls = [];
   for (let y = 0; y < world.length; y++) {
     for (let x = 0; x < (world[y]?.length || 0); x++) {
       if (!isWalkable(world, x, y)) continue;
       const exposed = layer === "back"
         ? { x: !isWalkable(world, x - 1, y), y: !isWalkable(world, x, y - 1) }
-        : { x: !isWalkable(world, x + 1, y), y: !isWalkable(world, x, y + 1) };
+        : layer === "front"
+          ? { x: !isWalkable(world, x + 1, y), y: !isWalkable(world, x, y + 1) }
+          : { x: !isWalkable(world, x - 1, y) || !isWalkable(world, x + 1, y), y: !isWalkable(world, x, y - 1) || !isWalkable(world, x, y + 1) };
       if (!exposed.x && !exposed.y) continue;
-      const hash = stableHash(x, y, layer === "back" ? 7 : 19);
+      const visualLayer = layer === "front-all" ? "front" : layer;
+      const hash = stableHash(x, y, visualLayer === "back" ? 7 : 19);
       let sprite;
-      if (layer === "back") {
+      if (visualLayer === "back") {
         if (hash % 9 === 0) sprite = exposed.y ? "wall_torch_y" : "wall_torch_x";
         else sprite = BACK_WALL_VARIANTS[hash % BACK_WALL_VARIANTS.length];
       } else {
         sprite = FRONT_WALL_VARIANTS[hash % FRONT_WALL_VARIANTS.length];
       }
-      walls.push({ x, y, sprite, layer, sides: [ ...(exposed.x ? ["x"] : []), ...(exposed.y ? ["y"] : []) ] });
+      walls.push({ x, y, sprite, layer: visualLayer, sides: [ ...(exposed.x ? ["x"] : []), ...(exposed.y ? ["y"] : []) ] });
     }
   }
   return walls.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y || a.x - b.x);
