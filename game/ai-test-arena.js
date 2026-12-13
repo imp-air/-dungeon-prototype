@@ -47,7 +47,7 @@ export function createAiTestArena() {
     { id: "ai-test-corner", x: 29.5, y: 11.5, patrolPoints: [{x:29.5,y:11.5},{x:32.5,y:14.5}] },
     { id: "ai-test-corridor", x: 5.5, y: 35.5, patrolPoints: [{x:5.5,y:35.5},{x:7.5,y:30.5}] },
     { id: "ai-test-furniture-a", x: 21.5, y: 30.5, patrolPoints: [{x:21.5,y:30.5},{x:22.5,y:32.5}] },
-    { id: "ai-test-furniture-b", x: 34.5, y: 23.5, patrolPoints: [{x:34.5,y:23.5},{x:30.5,y:21.5}] },
+    { id: "ai-test-furniture-b", x: 30.5, y: 21.5, patrolPoints: [{x:29.5,y:21.5},{x:30.5,y:20.5}] },
     { id: "ai-test-pack-a", x: 16.5, y: 26.5, patrolPoints: [{x:16.5,y:26.5},{x:15.5,y:29.5}] },
     { id: "ai-test-pack-b", x: 17.5, y: 27.5, patrolPoints: [{x:17.5,y:27.5},{x:14.5,y:29.5}] },
     { id: "ai-test-pack-c", x: 16.5, y: 28.5, patrolPoints: [{x:16.5,y:28.5},{x:15.5,y:31.5}] },
