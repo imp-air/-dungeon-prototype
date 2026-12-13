@@ -1,6 +1,6 @@
 // Enemy decisions are isolated from entity health and rendering.
 export class EnemyAI {
-  constructor(entity,{patrolPoints=[],move,onAttack,canSee=()=>true,canReach=()=>true,findPath=()=>[],detectRange=5.2,attackRange=0.88,attackCooldown=1.15,chaseSpeed=1.35,patrolSpeed=0.62,pathRefresh=0.35,memoryDuration=3.5,trackDuration=1.5,lockRange=1.5}={}) {
+  constructor(entity,{patrolPoints=[],move,onAttack,canSee=()=>true,canReach=()=>true,findPath=()=>[],detectRange=5.2,attackRange=0.88,attackCooldown=1.15,chaseSpeed=1.35,patrolSpeed=0.62,pathRefresh=0.35,memoryDuration=3.5,trackDuration=1.5,lockRange=1.5,searchDuration=2.5}={}) {
     this.entity=entity;this.patrolPoints=patrolPoints;this.move=move||(()=>{});
     this.onAttack=onAttack||(()=>{});this.canSee=canSee;this.canReach=canReach;this.findPath=findPath;
     this.detectRange=detectRange;this.attackRange=attackRange;
@@ -8,6 +8,8 @@ export class EnemyAI {
     this.pathRefresh=pathRefresh;this.pathTimer=0;this.path=[];this.pathTarget=null;
     this.memoryDuration=memoryDuration;this.memoryTimer=0;this.lastSeen=null;
     this.trackDuration=trackDuration;this.lockRange=lockRange;this.unseenTime=Infinity;
+    this.searchDuration=searchDuration;this.searchTimer=0;this.searchTarget=null;
+    this.home={x:entity.x,y:entity.y};
     this.cooldown=0;this.patrolIndex=0;this.state="patrol";
   }
   followPath(dt,speed=this.chaseSpeed) {
@@ -17,6 +19,21 @@ export class EnemyAI {
     const target=this.path[0],dx=target.x-e.x,dy=target.y-e.y,length=Math.hypot(dx,dy)||1;
     this.move(e,dx/length,dy/length,dt,speed);
     return true;
+  }
+  moveToward(target,dt,speed) {
+    const e=this.entity,dx=target.x-e.x,dy=target.y-e.y,distance=Math.hypot(dx,dy);
+    if(distance<0.16){this.path=[];this.pathTarget=null;return true;}
+    if(this.canReach(e,target)){
+      this.path=[];this.pathTarget=null;
+      this.move(e,dx/distance,dy/distance,dt,speed);
+      return false;
+    }
+    const cell={x:Math.floor(target.x),y:Math.floor(target.y)};
+    if(this.pathTimer===0||!this.path.length||this.pathTarget?.x!==cell.x||this.pathTarget?.y!==cell.y){
+      this.path=this.findPath(e,target)||[];this.pathTarget=cell;this.pathTimer=this.pathRefresh;
+    }
+    this.followPath(dt,speed);
+    return false;
   }
   nextPatrolPoint() {
     this.patrolIndex=(this.patrolIndex+1)%this.patrolPoints.length;
@@ -37,7 +54,8 @@ export class EnemyAI {
     }
     const visible=distance<=this.lockRange||(distance<=this.detectRange&&this.canSee(e,player));
     if(visible){
-      this.lastSeen={x:player.x,y:player.y};this.memoryTimer=this.memoryDuration;this.unseenTime=0;this.state="chase";
+      this.lastSeen={x:player.x,y:player.y};this.memoryTimer=this.memoryDuration;this.unseenTime=0;
+      this.searchTimer=0;this.searchTarget=null;this.state="chase";
       const length=distance||1,nx=dx/length,ny=dy/length;
       if(this.canReach(e,player)){
         const beforeX=e.x,beforeY=e.y;
@@ -51,17 +69,44 @@ export class EnemyAI {
       }
       this.followPath(dt);return;
     }
+
     this.unseenTime+=dt;
-    if(this.unseenTime<=this.trackDuration&&distance<=this.detectRange*1.5)this.lastSeen={x:player.x,y:player.y};
+    if(this.unseenTime<=this.trackDuration&&distance<=this.detectRange*1.5){
+      this.lastSeen={x:player.x,y:player.y};
+      this.memoryTimer=this.memoryDuration;
+    }
     this.memoryTimer=Math.max(0,this.memoryTimer-dt);
     const rememberedTarget=this.memoryTimer>0?this.lastSeen:null;
-    const targetCell=rememberedTarget?{x:Math.floor(rememberedTarget.x),y:Math.floor(rememberedTarget.y)}:null;
-    const targetChanged=targetCell&&(!this.pathTarget||this.pathTarget.x!==targetCell.x||this.pathTarget.y!==targetCell.y);
-    if(targetCell&&(targetChanged||this.pathTimer===0)){
-      this.path=this.findPath(e,rememberedTarget)||[];this.pathTarget=targetCell;this.pathTimer=this.pathRefresh;
+    if(rememberedTarget){
+      this.state="chase";
+      const targetCell={x:Math.floor(rememberedTarget.x),y:Math.floor(rememberedTarget.y)};
+      if(!this.pathTarget||this.pathTarget.x!==targetCell.x||this.pathTarget.y!==targetCell.y||this.pathTimer===0){
+        this.path=this.findPath(e,rememberedTarget)||[];this.pathTarget=targetCell;this.pathTimer=this.pathRefresh;
+      }
+      this.followPath(dt);return;
     }
-    if(targetCell){this.state="chase";this.followPath(dt);return;}
-    if(this.state!=="patrol"){this.path=[];this.pathTarget=null;this.pathTimer=0;}
+
+    if(this.state==="chase"||this.state==="attack"){
+      this.state="search";this.searchTarget=this.lastSeen?{...this.lastSeen}:{x:e.x,y:e.y};
+      this.searchTimer=this.searchDuration;this.path=[];this.pathTarget=null;this.pathTimer=0;
+    }
+    if(this.state==="search"){
+      this.moveToward(this.searchTarget,dt,this.patrolSpeed);
+      this.searchTimer=Math.max(0,this.searchTimer-dt);
+      if(this.searchTimer===0){
+        this.state="return";this.path=[];this.pathTarget=null;this.pathTimer=0;
+      }
+      return;
+    }
+    if(this.state==="return"){
+      const returnTarget=this.patrolPoints.length?this.patrolPoints[this.patrolIndex]:this.home;
+      if(this.moveToward(returnTarget,dt,this.patrolSpeed)){
+        this.state="patrol";this.lastSeen=null;this.searchTarget=null;this.unseenTime=Infinity;
+        this.path=[];this.pathTarget=null;this.pathTimer=0;
+      }
+      return;
+    }
+
     this.lastSeen=null;this.state="patrol";
     if(!this.patrolPoints.length)return;
     const target=this.patrolPoints[this.patrolIndex],tx=target.x-e.x,ty=target.y-e.y,remaining=Math.hypot(tx,ty);
