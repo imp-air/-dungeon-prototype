@@ -1,7 +1,7 @@
 // Isometric 18x12 tavern layout. Coordinates follow the scene manifest.
 export const TAVERN_SIZE = 18;
 export const TAVERN_DEPTH = 12;
-export const TAVERN_SPAWN = Object.freeze({ x: 2.6, y: 10.5 });
+export const TAVERN_SPAWN = Object.freeze({ x: 3.2, y: 9.5 });
 export const TAVERN_BOARD = Object.freeze({ x: 4.7, y: 1.9 });
 
 // The cutaway walls are visible in the scene image; the grid keeps their
@@ -15,22 +15,6 @@ export function createTavernWorld() {
   );
 }
 
-// Collision uses a separate grid: the visible front wall stays where it is,
-// while its logical boundary is moved one cell outward (south).
-export function createTavernCollisionWorld() {
-  const visualWorld = createTavernWorld();
-  const collisionWorld = visualWorld
-    .slice(0, TAVERN_DEPTH - 1)
-    .map(row => [...row]);
-
-  // Keep the west doorway open, make the former front-wall row walkable,
-  // and place the logical front boundary one cell farther south.
-  collisionWorld.push(Array.from({ length: TAVERN_SIZE }, (_, x) =>
-    x === TAVERN_SIZE - 1 ? 0 : 1
-  ));
-  collisionWorld.push(Array(TAVERN_SIZE).fill(0));
-  return collisionWorld;
-}
 // Conservative circles approximating the furniture footprints from the
 // supplied manifest. The staircase obstacle is omitted while its art is hidden.
 export const TAVERN_OBSTACLES = Object.freeze([
