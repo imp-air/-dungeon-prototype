@@ -132,6 +132,7 @@ test("enemy investigates the last seen position, then physically returns to its 
   assert.deepEqual(brain.searchTarget, { x: 3, y: 0 });
   brain.update(0.31, player);
   assert.equal(brain.state, "return");
+  enemy.x = 2;
   brain.update(0.1, player);
   assert.deepEqual(destinations.at(-1), { x: 1, y: 0 }, "return path should target the original position when no patrol route exists");
 });
