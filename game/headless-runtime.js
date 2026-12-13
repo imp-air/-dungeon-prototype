@@ -3,7 +3,7 @@
 // A browser client may render its state; a server host may advance the same runtime.
 import { Entity, EntityManager } from "../entities.js";
 import { EnemyAI } from "./enemy-ai.js";
-import { hasLineOfSight, findGridPath } from "./pathfinding.js";
+import { hasLineOfSight, findGridPath, canWalkStraight } from "./pathfinding.js";
 import { applyDamage } from "./damage.js";
 import { isPositionBlocked } from "./collision.js";
 import { moveWithCollision } from "./movement.js";
@@ -280,9 +280,11 @@ export class HeadlessGameRuntime {
       patrolPoints: entity.patrolPoints || [],
       move: (actor, dx, dy, delta, speed) => this.moveEntity(actor, dx, dy, delta, speed),
       canSee: (actor, target) => hasLineOfSight(this.world, actor, target, {
-        // Visibility must account for the full enemy body, not just its center.
-        // Otherwise an enemy may see around a barrel while being unable to move past it.
+        obstacles: this.obstacles, radius: 0.05,
+      }),
+      canReach: (actor, target) => canWalkStraight(this.world, actor, target, {
         obstacles: this.obstacles, radius: actor.radius || 0.28,
+        stopShort: (actor.radius || 0.28) + (target.radius || 0),
       }),
       findPath: (actor, target) => findGridPath(this.world, actor, target, {
         obstacles: this.obstacles, radius: actor.radius || 0.28,

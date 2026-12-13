@@ -55,3 +55,35 @@ test("dead enemy or dead player stops AI updates", () => {
   brain.update(0.5, { x: 1, y: 0, alive: false });
   assert.equal(brain.cooldown, 1);
 });
+
+
+test("enemy keeps tracking the player briefly after losing sight", () => {
+  const enemy = makeEnemy();
+  let visible = true;
+  const targets = [];
+  const brain = new EnemyAI(enemy, {
+    canSee: () => visible,
+    findPath: (_actor, target) => { targets.push({ ...target }); return []; },
+  });
+  const player = { x: 3, y: 0, radius: 0.24, alive: true };
+  brain.update(0.1, player);
+  visible = false;
+  player.y = 1;
+  brain.update(0.1, player);
+  assert.deepEqual(targets.at(-1), { x: 3, y: 1 });
+  player.y = 2;
+  brain.update(1.5, player);
+  assert.deepEqual(brain.lastSeen, { x: 3, y: 1 }, "short tracking must end");
+});
+
+test("enemy routes back to patrol instead of pushing into a wall", () => {
+  const moves = [];
+  const brain = new EnemyAI(makeEnemy(), {
+    patrolPoints: [{ x: 3, y: 0 }],
+    canReach: () => false,
+    findPath: () => [{ x: 0, y: 1 }],
+    move: (...args) => moves.push(args),
+  });
+  brain.update(1 / 30, { x: 20, y: 0, alive: true });
+  assert.deepEqual(moves.at(-1).slice(1, 3), [0, 1]);
+});

@@ -40,7 +40,12 @@ test("arena contains cross walls, corner turns, corridor gates and varied furnit
 
 test("arena provides separate patrol groups for solo and crowd tests", () => {
   const arena = createAiTestArena();
-  assert.ok(arena.enemies.length >= 8);
+  assert.ok(arena.enemies.length >= 28);
   assert.ok(arena.enemies.some(enemy => enemy.id.includes("pack")));
   assert.ok(arena.enemies.every(enemy => enemy.patrolPoints.length >= 2));
+  const swarm = arena.enemies.filter(enemy => enemy.id.startsWith("ai-test-swarm-"));
+  assert.equal(swarm.length, 20);
+  for (const enemy of swarm) {
+    assert.equal(isPositionBlocked(arena.world, enemy.x, enemy.y, 0.28, arena.obstacles), false, enemy.id);
+  }
 });
