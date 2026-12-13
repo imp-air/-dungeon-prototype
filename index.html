@@ -960,14 +960,14 @@ function frame(t){
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
   // Draw asset-based stone floor first, then the existing cut-away wall edges.
   for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x]){const tileDrawn=!debugTexturesHidden&&dungeonAssetRenderer.drawFloorTile(x,y);drawTile(x,y,!tileDrawn)}}
-  if(!debugTexturesHidden)dungeonAssetRenderer.drawWalls(world,"back");
+  if(!debugTexturesHidden)dungeonAssetRenderer.drawWalls(world,sceneMode==="ai_test"?"front-all":"back");
   if(sceneMode==="dungeon"){drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);}
   if(debugTexturesHidden||!dungeonAssetRenderer.drawProps(dungeonProps))drawDungeonProps();
   if(sceneMode==="dungeon")dungeonAssetRenderer.drawFloorExit(floorExit.x,floorExit.y);drawLoot();
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
  if(sceneMode==="ai_test")drawAiTestArenaLabels();
- drawPlayer();if(sceneMode==="dungeon"&&!debugTexturesHidden){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
+ drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
