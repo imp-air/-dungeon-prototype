@@ -49,7 +49,7 @@ export function createAiTestArena() {
     { id: "ai-test-furniture-a", x: 21.5, y: 30.5, patrolPoints: [{x:21.5,y:30.5},{x:22.5,y:32.5}] },
     { id: "ai-test-furniture-b", x: 30.5, y: 21.5, patrolPoints: [{x:29.5,y:21.5},{x:30.5,y:20.5}] },
     { id: "ai-test-pack-a", x: 16.5, y: 26.5, patrolPoints: [{x:16.5,y:26.5},{x:15.5,y:29.5}] },
-    { id: "ai-test-pack-b", x: 17.5, y: 27.5, patrolPoints: [{x:17.5,y:27.5},{x:14.5,y:29.5}] },
+    { id: "ai-test-pack-b", x: 15.5, y: 27.5, patrolPoints: [{x:15.5,y:27.5},{x:15.5,y:29.5}] },
     { id: "ai-test-pack-c", x: 16.5, y: 28.5, patrolPoints: [{x:16.5,y:28.5},{x:15.5,y:31.5}] },
   ];
   return { world, obstacles, enemies, spawn: { ...AI_TEST_ARENA_SPAWN }, size };
