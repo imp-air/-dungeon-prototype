@@ -52,5 +52,18 @@ export function createAiTestArena() {
     { id: "ai-test-pack-b", x: 15.5, y: 27.5, patrolPoints: [{x:15.5,y:27.5},{x:15.5,y:29.5}] },
     { id: "ai-test-pack-c", x: 16.5, y: 28.5, patrolPoints: [{x:16.5,y:28.5},{x:15.5,y:31.5}] },
   ];
+  // Dedicated open swarm lane: twenty enemies begin separated and patrol in a compact block.
+  for (let row = 0; row < 4; row++) {
+    for (let column = 0; column < 5; column++) {
+      const x = 2.5 + column * 1.25;
+      const y = 16.5 + row * 1.35;
+      enemies.push({
+        id: "ai-test-swarm-" + (row * 5 + column + 1),
+        x, y,
+        patrolPoints: [{ x: x - 0.3, y }, { x: x + 0.3, y }],
+      });
+    }
+  }
+
   return { world, obstacles, enemies, spawn: { ...AI_TEST_ARENA_SPAWN }, size };
 }
