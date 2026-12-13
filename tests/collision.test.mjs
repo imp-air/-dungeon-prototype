@@ -41,8 +41,8 @@ test("ordinary solid obstacles still block actors", () => {
 
 test("tavern uses the same front and back wall-base collision as dungeon rooms", () => {
   const tavern = createTavernWorld();
-  assert.equal(isPositionBlocked(tavern, 2.5, 10.5, 0.24, [], true), true);
-  assert.equal(isPositionBlocked(tavern, 2.5, 10.1, 0.24, [], true), false);
+  assert.equal(isPositionBlocked(tavern, 4.5, 10.5, 0.24, [], true), true);
+  assert.equal(isPositionBlocked(tavern, 4.5, 10.1, 0.24, [], true), false);
   assert.equal(isPositionBlocked(tavern, 2.5, 5.5, 0.24, [], true), true);
   assert.equal(isPositionBlocked(tavern, 2.9, 5.5, 0.24, [], true), false);
 });
