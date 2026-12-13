@@ -169,7 +169,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
    <canvas id="minimap" width="632" height="448"></canvas>
   </div>
  </div>
- <div id="inventoryOverlay"><div id="inventoryPanel"><div id="inventoryHeader"><span>ИНВЕНТАРЬ</span><div style="display:flex;gap:6px"><button id="statsToggle" type="button" aria-expanded="false">Характеристики</button><button id="socialToggle" type="button" aria-expanded="false">Социальное</button><button id="inventoryClose">Закрыть ✕</button></div></div><div id="inventoryLayout"><section id="characterPanel"><div class="inventoryLabel">ПЕРСОНАЖ И СНАРЯЖЕНИЕ</div><div id="characterPreview"><div class="inventoryHero"><i></i></div></div><div id="equipmentSlots"><div class="equipmentSlot">Голова</div><div class="equipmentSlot">Амулет</div><div class="equipmentSlot">Плащ</div><div class="equipmentSlot">Оружие</div><div class="equipmentSlot">Броня</div><div class="equipmentSlot">Щит</div><div class="equipmentSlot">Перчатки</div><div class="equipmentSlot">Пояс</div><div class="equipmentSlot">Обувь</div></div></section><section id="backpackPanel"><div class="inventoryLabel">РЮКЗАК</div><div id="backpackGrid"></div><div id="inventoryContext">Выберите предмет, чтобы открыть действия.</div><div id="inventoryCoinTotal">Всего монет: <span id="inventoryCoinValue">0</span></div></section></div><section id="socialPanel" class="socialSection" hidden><h3>СОЦИАЛЬНОЕ СОСТОЯНИЕ</h3><div class="socialRow"><span>Статус подключения</span><strong>Локальная сессия</strong></div><div class="socialRow"><span>Друзья</span><strong>0</strong></div><div class="socialRow"><span>Постоянное объединение</span><strong>Не создано</strong></div><h3 style="margin-top:14px">ТЕКУЩАЯ ЭКСПЕДИЦИЯ</h3><div class="socialRow"><span>Состояние группы</span><strong id="socialExpeditionStatus">Не сформирована</strong></div><div class="socialRow"><span>Задание</span><strong id="socialMissionName">—</strong></div><div class="socialRow"><span>Формат</span><strong id="socialMissionMode">—</strong></div><div class="socialRow"><span>Участники</span><strong id="socialMemberCount">0/8</strong></div><div id="socialMembers" class="socialMembers"><div class="socialEmpty">Группа ещё не создана.</div></div><div id="socialInvitations" class="socialMuted">Приглашений нет.</div><p class="socialMuted">Группа экспедиции существует только для выбранного задания и не заменяет друзей или постоянное объединение.</p></section><section id="statsPanel" hidden><h3>ХАРАКТЕРИСТИКИ ПЕРСОНАЖА</h3><div class="statRow"><span>Уровень</span><strong id="rpgLevel">1</strong></div><div id="statsMeta">Опыт: <span id="rpgXp">0 / 100</span></div><div id="statsProgress"><div id="statsProgressFill"></div></div><div class="statRow"><span>Свободные очки</span><strong id="rpgPoints">0</strong></div><div class="statRow"><span>Сила · урон ближнего боя</span><span><strong id="strengthValue">0</strong> <button id="strengthAdd" type="button">+</button></span></div><div class="statRow"><span>Ловкость · скорость движения</span><span><strong id="agilityValue">0</strong> <button id="agilityAdd" type="button">+</button></span></div><div id="statsMeta">Сила не влияет на урон лука. Каждое очко ловкости увеличивает скорость на 5%, каждое очко силы добавляет 3 единицы урона ближнего боя.</div></section></div></div></div><div id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div id="shopPanel"><div id="shopHeader"><span id="shopTitle">ЛАВКА ПУТНИКА</span><button id="shopClose" type="button">Закрыть ✕</button></div><div id="shopColumns"><section class="shopSection"><div class="shopLabel">ВАШ РЮКЗАК · ВЫБЕРИТЕ ПРЕДМЕТ ДЛЯ ПРОДАЖИ</div><div id="shopBackpackGrid"></div><div id="shopDescription">Выберите предмет или товар.</div><div id="shopActions"><label for="shopQuantity" class="shopLabel">Количество</label><input id="shopQuantity" type="number" min="1" step="1" value="1"><button id="shopSell" type="button" disabled>Продать</button><button id="shopBuy" type="button" disabled>Купить</button></div><div id="shopBalance">Золото: <span id="shopGold">0</span></div></section><section class="shopSection"><div class="shopLabel">ТОВАРЫ ТОРГОВЦА</div><div id="shopItemsGrid"></div></section></div></div></div><div id="cheatOverlay" role="dialog" aria-modal="true" aria-labelledby="cheatTitle"><div id="cheatPanel"><div id="cheatHeader"><span id="cheatTitle">ВРЕМЕННЫЕ ЧИТЫ</span><button id="cheatClose" type="button">Закрыть ✕</button></div><div class="cheatRow"><label for="cheatGold">Золото</label><input id="cheatGold" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatGoldApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatStrength">Сила</label><input id="cheatStrength" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatStrengthApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatAgility">Ловкость</label><input id="cheatAgility" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatAgilityApply" type="button">Установить</button></div><div class="cheatRow"><span>Туман войны на карте</span><span></span><button id="cheatRevealMap" type="button" aria-pressed="false">Отключить</button></div><div class="cheatRow"><span>Показать хитбоксы</span><span></span><button id="cheatHitboxes" type="button" aria-pressed="false">Включить</button></div><div class="cheatRow"><span>Отключить текстуры</span><span></span><button id="cheatTextures" type="button" aria-pressed="false">Включить</button></div><div class="cheatRow"><span>Переход к арке лагеря</span><span></span><button id="cheatCampGate" type="button">Перенос</button></div><p id="cheatNote">Значения устанавливаются напрямую. Очки прокачки не расходуются.</p></div></div><div id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div id="deathCard"><h1 id="deathTitle">ВЫ ПОГИБЛИ</h1><p id="deathText">Подземелье оказалось сильнее.</p><button id="deathReturn">вы дед</button></div></div>
+ <div id="inventoryOverlay"><div id="inventoryPanel"><div id="inventoryHeader"><span>ИНВЕНТАРЬ</span><div style="display:flex;gap:6px"><button id="statsToggle" type="button" aria-expanded="false">Характеристики</button><button id="socialToggle" type="button" aria-expanded="false">Социальное</button><button id="inventoryClose">Закрыть ✕</button></div></div><div id="inventoryLayout"><section id="characterPanel"><div class="inventoryLabel">ПЕРСОНАЖ И СНАРЯЖЕНИЕ</div><div id="characterPreview"><div class="inventoryHero"><i></i></div></div><div id="equipmentSlots"><div class="equipmentSlot">Голова</div><div class="equipmentSlot">Амулет</div><div class="equipmentSlot">Плащ</div><div class="equipmentSlot">Оружие</div><div class="equipmentSlot">Броня</div><div class="equipmentSlot">Щит</div><div class="equipmentSlot">Перчатки</div><div class="equipmentSlot">Пояс</div><div class="equipmentSlot">Обувь</div></div></section><section id="backpackPanel"><div class="inventoryLabel">РЮКЗАК</div><div id="backpackGrid"></div><div id="inventoryContext">Выберите предмет, чтобы открыть действия.</div><div id="inventoryCoinTotal">Всего монет: <span id="inventoryCoinValue">0</span></div></section></div><section id="socialPanel" class="socialSection" hidden><h3>СОЦИАЛЬНОЕ СОСТОЯНИЕ</h3><div class="socialRow"><span>Статус подключения</span><strong>Локальная сессия</strong></div><div class="socialRow"><span>Друзья</span><strong>0</strong></div><div class="socialRow"><span>Постоянное объединение</span><strong>Не создано</strong></div><h3 style="margin-top:14px">ТЕКУЩАЯ ЭКСПЕДИЦИЯ</h3><div class="socialRow"><span>Состояние группы</span><strong id="socialExpeditionStatus">Не сформирована</strong></div><div class="socialRow"><span>Задание</span><strong id="socialMissionName">—</strong></div><div class="socialRow"><span>Формат</span><strong id="socialMissionMode">—</strong></div><div class="socialRow"><span>Участники</span><strong id="socialMemberCount">0/8</strong></div><div id="socialMembers" class="socialMembers"><div class="socialEmpty">Группа ещё не создана.</div></div><div id="socialInvitations" class="socialMuted">Приглашений нет.</div><p class="socialMuted">Группа экспедиции существует только для выбранного задания и не заменяет друзей или постоянное объединение.</p></section><section id="statsPanel" hidden><h3>ХАРАКТЕРИСТИКИ ПЕРСОНАЖА</h3><div class="statRow"><span>Уровень</span><strong id="rpgLevel">1</strong></div><div id="statsMeta">Опыт: <span id="rpgXp">0 / 100</span></div><div id="statsProgress"><div id="statsProgressFill"></div></div><div class="statRow"><span>Свободные очки</span><strong id="rpgPoints">0</strong></div><div class="statRow"><span>Сила · урон ближнего боя</span><span><strong id="strengthValue">0</strong> <button id="strengthAdd" type="button">+</button></span></div><div class="statRow"><span>Ловкость · скорость движения</span><span><strong id="agilityValue">0</strong> <button id="agilityAdd" type="button">+</button></span></div><div id="statsMeta">Сила не влияет на урон лука. Каждое очко ловкости увеличивает скорость на 5%, каждое очко силы добавляет 3 единицы урона ближнего боя.</div></section></div></div></div><div id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div id="shopPanel"><div id="shopHeader"><span id="shopTitle">ЛАВКА ПУТНИКА</span><button id="shopClose" type="button">Закрыть ✕</button></div><div id="shopColumns"><section class="shopSection"><div class="shopLabel">ВАШ РЮКЗАК · ВЫБЕРИТЕ ПРЕДМЕТ ДЛЯ ПРОДАЖИ</div><div id="shopBackpackGrid"></div><div id="shopDescription">Выберите предмет или товар.</div><div id="shopActions"><label for="shopQuantity" class="shopLabel">Количество</label><input id="shopQuantity" type="number" min="1" step="1" value="1"><button id="shopSell" type="button" disabled>Продать</button><button id="shopBuy" type="button" disabled>Купить</button></div><div id="shopBalance">Золото: <span id="shopGold">0</span></div></section><section class="shopSection"><div class="shopLabel">ТОВАРЫ ТОРГОВЦА</div><div id="shopItemsGrid"></div></section></div></div></div><div id="cheatOverlay" role="dialog" aria-modal="true" aria-labelledby="cheatTitle"><div id="cheatPanel"><div id="cheatHeader"><span id="cheatTitle">ВРЕМЕННЫЕ ЧИТЫ</span><button id="cheatClose" type="button">Закрыть ✕</button></div><div class="cheatRow"><label for="cheatGold">Золото</label><input id="cheatGold" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatGoldApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatStrength">Сила</label><input id="cheatStrength" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatStrengthApply" type="button">Установить</button></div><div class="cheatRow"><label for="cheatAgility">Ловкость</label><input id="cheatAgility" type="number" min="0" step="1" inputmode="numeric" value="0"><button id="cheatAgilityApply" type="button">Установить</button></div><div class="cheatRow"><span>Туман войны на карте</span><span></span><button id="cheatRevealMap" type="button" aria-pressed="false">Отключить</button></div><div class="cheatRow"><span>Показать хитбоксы</span><span></span><button id="cheatHitboxes" type="button" aria-pressed="false">Включить</button></div><div class="cheatRow"><span>Отключить текстуры</span><span></span><button id="cheatTextures" type="button" aria-pressed="false">Включить</button></div><div class="cheatRow"><span>Переход к арке лагеря</span><span></span><button id="cheatCampGate" type="button">Перенос</button></div><div class="cheatRow"><span>Полигон ИИ · 40 × 40</span><span></span><button id="cheatAiArena" type="button">Войти</button></div><div class="cheatRow"><span>Вернуться из полигона</span><span></span><button id="cheatAiArenaReturn" type="button">Назад</button></div><p id="cheatNote">Значения устанавливаются напрямую. Очки прокачки не расходуются.</p></div></div><div id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div id="deathCard"><h1 id="deathTitle">ВЫ ПОГИБЛИ</h1><p id="deathText">Подземелье оказалось сильнее.</p><button id="deathReturn">вы дед</button></div></div>
 <script type="module">
 import { Entity, EntityManager } from "./entities.js";
 import { createSeededRandom } from "./game/random.js";
@@ -186,6 +186,7 @@ import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./ga
 import { collectNearbyLoot } from "./game/loot.js";
 import { createEnemyLootDrops } from "./game/loot.js";
 import { createEnemySpawnPlan } from "./game/enemy-spawn.js";
+import { createAiTestArena } from "./game/ai-test-arena.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
@@ -208,7 +209,7 @@ const interactButton=document.getElementById("interactButton");
 const deathOverlay=document.getElementById("deathOverlay");
 let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=null;
 let gameRandom=createSeededRandom(1);
-let sceneMode="dungeon",dungeonState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[],revealAllMap=false;
+let sceneMode="dungeon",dungeonState=null,aiTestState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[],revealAllMap=false;
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
 let gameRuntime=null,pendingAttack=null,worldSnapshotAccumulator=0;
@@ -239,6 +240,30 @@ function generate(nextFloor=false){
   });
  }
  entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;arrows=gameRuntime.projectiles;lootDrops=gameRuntime.lootDrops;updateFloorUI();
+}
+function enterAiTestArena(){
+ if(sceneMode!=="dungeon"||!gameRuntime){cheatNote.textContent="Полигон можно открыть из подземелья. Сначала вернитесь в подземелье.";return;}
+ const arena=createAiTestArena();
+ aiTestState={world,rooms,mapBounds,dungeonProps,explored,playerX:player.x,playerY:player.y,enemies:[...entityManager.entities],lootDrops:[...lootDrops],coins};
+ sceneMode="ai_test";world=arena.world;rooms=[];mapBounds=null;dungeonProps=arena.obstacles;explored=[];
+ player.x=arena.spawn.x;player.y=arena.spawn.y;player.alive=true;player.health=player.maxHealth;
+ const testEnemies=arena.enemies.map(spec=>{const enemy=new Entity({id:spec.id,x:spec.x,y:spec.y,maxHealth:100,radius:.24,faction:"enemy",kind:"enemy"});enemy.patrolPoints=spec.patrolPoints;return enemy;});
+ gameRuntime.setWorld({world,enemies:testEnemies,obstacles:dungeonProps,sceneMode:"dungeon",lootDrops:[],coins});
+ entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;arrows=gameRuntime.projectiles;lootDrops=gameRuntime.lootDrops;
+ joy={x:0,y:0};activePointer=null;aimPointer=null;aimOrigin=null;aimVector=null;pendingAttack=null;
+ cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};visibilityCache={x:NaN,y:NaN,time:0,points:[]};setMapOpen(false);
+ document.getElementById("hint").textContent="ПОЛИГОН ИИ · 40 × 40";updateInteractionUI();
+}
+function returnFromAiTestArena(){
+ if(sceneMode!=="ai_test"||!aiTestState)return;
+ const saved=aiTestState;aiTestState=null;sceneMode="dungeon";
+ world=saved.world;rooms=saved.rooms;mapBounds=saved.mapBounds;dungeonProps=saved.dungeonProps;explored=saved.explored;
+ player.x=saved.playerX;player.y=saved.playerY;
+ gameRuntime.setWorld({world,enemies:saved.enemies,obstacles:dungeonProps,sceneMode:"dungeon",lootDrops:saved.lootDrops,coins:saved.coins});
+ entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;arrows=gameRuntime.projectiles;lootDrops=gameRuntime.lootDrops;coins=gameRuntime.coins;
+ joy={x:0,y:0};activePointer=null;aimPointer=null;aimOrigin=null;aimVector=null;pendingAttack=null;
+ cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};visibilityCache={x:NaN,y:NaN,time:0,points:[]};
+ document.getElementById("hint").textContent="ПРОТОТИП · ИЗОМЕТРИЧЕСКОЕ ПОДЗЕМЕЛЬЕ";updateInteractionUI();
 }
 function enterTavern(){
  if(sceneMode!=="dungeon")return;
@@ -504,6 +529,12 @@ function drawTavernForeground(){
  if(!debugTexturesHidden)tavernLayerRenderer.drawInFrontOfPlayer();
 }
 
+function drawAiTestArenaLabels(){
+ const labels=[["ОТКРЫТАЯ ЗОНА",5.5,2.4],["КРЕСТ",12.5,4.2],["УГЛЫ",27.5,2.4],["КОРИДОРЫ",5.5,21.5],["ИНТЕРЬЕР",29,19.5],["ГРУППА",16,23]];
+ ctx.save();ctx.font="bold 10px system-ui";ctx.textAlign="center";
+ for(const [label,x,y] of labels){const p=screenPoint(x,y);ctx.fillStyle="#101725cc";ctx.fillRect(p.x-43,p.y-10,86,17);ctx.fillStyle="#f0d7a8";ctx.fillText(label,p.x,p.y+2);}
+ ctx.restore();
+}
 function drawGate(x,y){
  const p=screenPoint(x,y),gx=p.x,gy=p.y;
  ctx.fillStyle="#26302088";ctx.beginPath();ctx.ellipse(gx,gy+4,17,7,0,0,Math.PI*2);ctx.fill();
@@ -523,15 +554,15 @@ function drawDebugHitboxes(){
  const drawCell=(x,y)=>{const p=screenPoint(x,y);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TILE,p.y+TILE*.5);ctx.lineTo(p.x,p.y+TILE);ctx.lineTo(p.x-TILE,p.y+TILE*.5);ctx.closePath();ctx.strokeStyle="#ff4f67";ctx.lineWidth=1.5;ctx.stroke();};
  const collisionMap=world;
  if(sceneMode!=="camp"&&Array.isArray(collisionMap))for(let y=0;y<collisionMap.length;y++)for(let x=0;x<(collisionMap[y]?.length||0);x++)if(!collisionMap[y][x])drawCell(x,y);
- const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
+ const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:(sceneMode==="dungeon"||sceneMode==="ai_test")?dungeonProps:[];
  for(const obstacle of obstacles)drawCircle(obstacle.x,obstacle.y,obstacle.r,"#ffb347");
  drawCircle(player.x,player.y,PLAYER_RADIUS,"#46e5ff");
  for(const entity of entityManager.entities||[])if(entity?.alive!==false&&Number.isFinite(entity.x)&&Number.isFinite(entity.y))drawCircle(entity.x,entity.y,entity.radius||.24,"#a8ff68");
  for(const projectile of gameRuntime?.projectiles||[])if(Number.isFinite(projectile.x)&&Number.isFinite(projectile.y))drawCircle(projectile.x,projectile.y,projectile.radius||.12,"#d69cff");
 }
 function solid(x,y,r=PLAYER_RADIUS){
- const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:sceneMode==="dungeon"?dungeonProps:[];
- return isPositionBlocked(world,x,y,r,obstacles,sceneMode==="dungeon"||sceneMode==="tavern",r);
+ const obstacles=sceneMode==="camp"?CAMP_OBSTACLES:sceneMode==="tavern"?TAVERN_OBSTACLES:(sceneMode==="dungeon"||sceneMode==="ai_test")?dungeonProps:[];
+ return isPositionBlocked(world,x,y,r,obstacles,sceneMode==="dungeon"||sceneMode==="tavern"||sceneMode==="ai_test",r);
 }
 function move(dx,dy){
  if(!player.alive)return;
@@ -623,6 +654,7 @@ function drawEnemy(enemy,brain){
  ctx.fillStyle="#e4c28e";ctx.fillRect(x-3,y-5,2,2);ctx.fillRect(x+2,y-5,2,2);
  const width=22;ctx.fillStyle="#321e27";ctx.fillRect(x-width/2,y-15,width,3);
  ctx.fillStyle="#b95b62";ctx.fillRect(x-width/2,y-15,width*(enemy.health/enemy.maxHealth),3);
+ if(sceneMode==="ai_test"){ctx.font="9px system-ui";ctx.textAlign="center";ctx.fillStyle=brain?.state==="chase"?"#ffd18a":"#d4d9e8";ctx.fillText(brain?.state||"—",x,y-24);ctx.textAlign="start";}
  if(brain?.state==="chase"){ctx.fillStyle="#e4b46c";ctx.fillRect(x-1,y-20,2,2);}
 }
 function drawAttackEffect(){
@@ -929,11 +961,12 @@ function frame(t){
   // Draw asset-based stone floor first, then the existing cut-away wall edges.
   for(let sum=0;sum<COLS+ROWS;sum++)for(let x=Math.max(0,sum-ROWS+1);x<=Math.min(COLS-1,sum);x++){const y=sum-x;if(world[y]&&world[y][x]){const tileDrawn=!debugTexturesHidden&&dungeonAssetRenderer.drawFloorTile(x,y);drawTile(x,y,!tileDrawn)}}
   if(!debugTexturesHidden)dungeonAssetRenderer.drawWalls(world,"back");
-  drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);
+  if(sceneMode==="dungeon"){drawGate(dungeonGate.x,dungeonGate.y);drawGate(floorExit.x,floorExit.y);}
   if(debugTexturesHidden||!dungeonAssetRenderer.drawProps(dungeonProps))drawDungeonProps();
-  dungeonAssetRenderer.drawFloorExit(floorExit.x,floorExit.y);drawLoot();
+  if(sceneMode==="dungeon")dungeonAssetRenderer.drawFloorExit(floorExit.x,floorExit.y);drawLoot();
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
+ if(sceneMode==="ai_test")drawAiTestArenaLabels();
  drawPlayer();if(sceneMode==="dungeon"&&!debugTexturesHidden){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
  requestAnimationFrame(frame);
 }
@@ -1067,6 +1100,8 @@ function applyTemporaryCheat(field,inputId,buttonId){
   button._feedbackTimer=setTimeout(()=>{button.classList.remove("applied");button.textContent="Применить";},1100);
  }catch(error){cheatNote.textContent="Не удалось применить значение: "+error.message;}
 }
+document.getElementById("cheatAiArena").addEventListener("click",()=>{enterAiTestArena();if(sceneMode==="ai_test"){cheatNote.textContent="Полигон загружен. Состояние врага подписано над ним.";cheatOverlay.classList.remove("open");}});
+document.getElementById("cheatAiArenaReturn").addEventListener("click",()=>{returnFromAiTestArena();if(sceneMode==="dungeon"){cheatNote.textContent="Возврат в подземелье выполнен.";cheatOverlay.classList.remove("open");}});
 document.getElementById("cheatGoldApply").addEventListener("click",()=>applyTemporaryCheat("coins","cheatGold","cheatGoldApply"));
 document.getElementById("cheatStrengthApply").addEventListener("click",()=>applyTemporaryCheat("strength","cheatStrength","cheatStrengthApply"));
 document.getElementById("cheatAgilityApply").addEventListener("click",()=>applyTemporaryCheat("agility","cheatAgility","cheatAgilityApply"));
