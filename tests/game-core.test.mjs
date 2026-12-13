@@ -354,6 +354,7 @@ test("enemy remembers the last visible player position briefly behind cover", ()
     findPath:(_actor,target)=>{pathTargets.push({...target});return [{x:2.5,y:1.5}];},
     move:(_entity,dx,dy)=>moved.push({dx,dy}),
     memoryDuration:2,
+    trackDuration:0,
     pathRefresh:0.1,
   });
   const player={x:3.5,y:1.5,radius:0.2,alive:true};
@@ -459,4 +460,28 @@ test("tavern spawn is clear and the player can move immediately", () => {
   runtime.setInput({ x: 1, y: 0 });
   runtime.step(0.1);
   assert.ok(player.x > TAVERN_SPAWN.x, "player should move horizontally from tavern spawn");
+});
+
+
+test("paths hug wall collision geometry instead of staying at cell centres", () => {
+  const world = Array.from({ length: 14 }, (_, y) =>
+    Array.from({ length: 14 }, (_, x) => x > 0 && y > 0 && x < 13 && y < 13 ? 1 : 0)
+  );
+  for (let y = 4; y <= 9; y++) world[y][6] = 0;
+  const path = findGridPath(world, { x: 8, y: 3 }, { x: 8, y: 11 }, { radius: 0.28 });
+  assert.ok(path.length > 0);
+  assert.ok(path.every(point => point.x <= 8.25));
+});
+
+test("generated dungeon rooms remain reachable through their actual collision openings", () => {
+  let state = 1;
+  const random = () => { state = (Math.imul(1664525, state) + 1013904223) >>> 0; return state / 0x100000000; };
+  const dungeon = generateDungeon({ random });
+  const start = { x: dungeon.startRoom.cx + 0.5, y: dungeon.startRoom.cy + 0.5 };
+  for (const room of dungeon.rooms) {
+    const target = { x: room.cx + 0.5, y: room.cy + 0.5 };
+    if (Math.hypot(target.x - start.x, target.y - start.y) < 0.01) continue;
+    const path = findGridPath(dungeon.world, start, target, { radius: 0.24 });
+    assert.ok(path.length > 0, "room at " + target.x + "," + target.y + " should have a navigable entrance");
+  }
 });
