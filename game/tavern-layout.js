@@ -15,22 +15,6 @@ export function createTavernWorld() {
   );
 }
 
-// Collision uses a separate grid: the visible front wall stays where it is,
-// while its logical boundary is moved one cell outward (south).
-export function createTavernCollisionWorld() {
-  const visualWorld = createTavernWorld();
-  const collisionWorld = visualWorld
-    .slice(0, TAVERN_DEPTH - 1)
-    .map(row => [...row]);
-
-  // Keep the west doorway open, make the former front-wall row walkable,
-  // and place the logical front boundary one cell farther south.
-  collisionWorld.push(Array.from({ length: TAVERN_SIZE }, (_, x) =>
-    x === TAVERN_SIZE - 1 ? 0 : 1
-  ));
-  collisionWorld.push(Array(TAVERN_SIZE).fill(0));
-  return collisionWorld;
-}
 // Conservative circles approximating the furniture footprints from the
 // supplied manifest. The staircase obstacle is omitted while its art is hidden.
 export const TAVERN_OBSTACLES = Object.freeze([
