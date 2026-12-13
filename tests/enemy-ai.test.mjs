@@ -95,6 +95,7 @@ test("enemy keeps the player acquired inside the close-range lock radius even wi
   const moves = [];
   const brain = new EnemyAI(enemy, {
     lockRange: 1.5,
+    memoryDuration: 0,
     canSee: () => visible,
     move: (...args) => moves.push(args),
   });
