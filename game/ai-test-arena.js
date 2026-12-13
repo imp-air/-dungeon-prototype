@@ -55,7 +55,7 @@ export function createAiTestArena() {
   // Dedicated open swarm lane: twenty enemies begin separated and patrol in a compact block.
   for (let row = 0; row < 4; row++) {
     for (let column = 0; column < 5; column++) {
-      const x = 2.5 + column * 1.25;
+      const x = 3.5 + column * 1.1;
       const y = 16.5 + row * 1.35;
       enemies.push({
         id: "ai-test-swarm-" + (row * 5 + column + 1),
