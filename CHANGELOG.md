@@ -2,7 +2,7 @@
 
 - Added a moving warm light around the fireball and a short-lived light burst at its explosion point.
 - Added a collision-aware player dash with a 1.75-cell travel distance and 1.15-second cooldown.
-- Added a mobile dash button near the movement joystick, a Shift-key shortcut for desktop testing and a short dash trail.
+- Added a mobile dash button beside the right-hand action controls, separate from the left movement joystick; retained the Shift-key shortcut for desktop testing and a short dash trail.
 - Added runtime tests for dash distance, cooldown and wall blocking.
 
 ## 2026-12-14 — Player fireball prototype
@@ -315,3 +315,9 @@ Meaningful project changes are recorded here. Newest entries go first.
 - Procedural isometric dungeon with 14 rooms and two-cell-wide corridors.
 - Mobile joystick, camera follow and rounded wall collision.
 - Initial player-centred radial lighting.
+
+
+## 2026-12-14 — Mobile dash control placement
+
+- Moved the dash button from the movement-joystick area to the right-hand action area, beside the weapon button and above the right action joystick.
+- Left thumb remains dedicated to movement; the right thumb can trigger dash independently.
