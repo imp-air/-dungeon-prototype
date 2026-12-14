@@ -21,6 +21,7 @@ const MELEE_DURATION = 0.28;
 const MELEE_RANGE = 1.18;
 const BOW = Object.freeze({ cooldown: 0.52, damage: 16, speed: 16.875, life: 1.1 });
 const FIREBALL = Object.freeze({ cooldown: 1.1, damage: 18, speed: 5.4, life: 2.4, explosionRadius: 1.2 });
+const DASH = Object.freeze({ distance: 1.75, speed: 11.5, cooldown: 1.15 });
 
 export class HeadlessGameRuntime {
   constructor({
@@ -66,8 +67,11 @@ export class HeadlessGameRuntime {
     this.coins = 0;
     this.inventoryCapacity = 20;
     this.shopStock = createShopStock();
-    this.input = { x: 0, y: 0, attack: null, weapon: "sword" };
+    this.input = { x: 0, y: 0, attack: null, weapon: "sword", dash: false };
     this.facing = { x: 0, y: 1 };
+    this.dashDirection = { x: 0, y: 1 };
+    this.dashRemaining = 0;
+    this.dashCooldown = 0;
     this.playerInvulnerability = 0;
     this.attackCooldown = 0;
     this.attackWindow = 0;
@@ -214,6 +218,7 @@ export class HeadlessGameRuntime {
       this.attackWindow = 0;
       this.attackAnimation = 0;
       this.attackHitTargets.clear();
+      this.dashRemaining = 0;
     }
   }
 
@@ -242,17 +247,21 @@ export class HeadlessGameRuntime {
     this.bowCooldown = 0;
     this.fireballCooldown = 0;
     this.playerInvulnerability = 0;
+    this.dashRemaining = 0;
+    this.dashCooldown = 0;
+    this.dashDirection = { x: 0, y: 1 };
     this.deathNotified = false;
-    this.input = { x: 0, y: 0, attack: null, weapon: "sword" };
+    this.input = { x: 0, y: 0, attack: null, weapon: "sword", dash: false };
   }
 
-  setInput({ x = this.input.x, y = this.input.y, attack = null, weapon = this.input.weapon } = {}) {
+  setInput({ x = this.input.x, y = this.input.y, attack = null, weapon = this.input.weapon, dash = false } = {}) {
     if (![x, y].every(Number.isFinite)) throw new TypeError("Movement input must be finite");
     if (!["sword", "bow", "fireball"].includes(weapon)) throw new TypeError("Unsupported weapon");
+    if (typeof dash !== "boolean") throw new TypeError("Dash input must be boolean");
     if (attack !== null && (!Number.isFinite(attack.x) || !Number.isFinite(attack.y))) {
       throw new TypeError("Attack direction must contain finite coordinates");
     }
-    this.input = { x, y, attack: attack ? normalizeDirection(attack) : null, weapon };
+    this.input = { x, y, attack: attack ? normalizeDirection(attack) : null, weapon, dash };
   }
 
   isBlocked(x, y, radius) {
@@ -300,11 +309,34 @@ export class HeadlessGameRuntime {
     });
   }
 
+  startDash() {
+    if (!this.player.alive || this.sceneMode === "tavern" ||
+        this.dashCooldown > 0 || this.dashRemaining > 0) return false;
+    const movementLength = Math.hypot(this.input.x, this.input.y);
+    const direction = movementLength > 0.08
+      ? { x: this.input.x / movementLength, y: this.input.y / movementLength }
+      : this.facing;
+    this.dashDirection = normalizeDirection(direction);
+    this.dashRemaining = DASH.distance;
+    this.dashCooldown = DASH.cooldown;
+    return true;
+  }
+
   movePlayer(delta) {
     if (!this.player.alive) return;
     const { x, y } = this.input;
     if (this.input.attack === null && Math.hypot(x, y) > 0.08) {
       this.facing = normalizeDirection({ x, y });
+    }
+    if (this.dashRemaining > 0) {
+      const distance = Math.min(this.dashRemaining, DASH.speed * delta);
+      const beforeX = this.player.x, beforeY = this.player.y;
+      this.moveEntity(this.player, this.dashDirection.x, this.dashDirection.y,
+        distance / DASH.speed, DASH.speed);
+      const moved = Math.hypot(this.player.x - beforeX, this.player.y - beforeY);
+      this.dashRemaining = Math.max(0, this.dashRemaining - moved);
+      if (moved + 1e-4 < distance) this.dashRemaining = 0;
+      return;
     }
     this.moveEntity(this.player, x, y, delta, getDerivedPlayerStats(this.rpg).moveSpeed);
   }
@@ -579,6 +611,7 @@ export class HeadlessGameRuntime {
       return this.getSnapshot();
     }
 
+    if (this.input.dash) this.startDash();
     this.movePlayer(delta);
     if (this.input.attack) this.startAttack(this.input.attack);
     // A dead camp merchant must be removed even though no hostile AI remains to tick.
@@ -647,12 +680,14 @@ export class HeadlessGameRuntime {
     this.attackCooldown = Math.max(0, this.attackCooldown - delta);
     this.bowCooldown = Math.max(0, this.bowCooldown - delta);
     this.fireballCooldown = Math.max(0, this.fireballCooldown - delta);
+    this.dashCooldown = Math.max(0, this.dashCooldown - delta);
     this.attackWindow = Math.max(0, this.attackWindow - delta);
     this.attackAnimation = Math.max(0, this.attackAnimation - delta);
     this.player.updateTimers?.(delta);
     this.entities.updateTimers(delta);
 
     this.input.attack = null;
+    this.input.dash = false;
     return this.getSnapshot();
   }
 
@@ -682,6 +717,9 @@ export class HeadlessGameRuntime {
         playerInvulnerability: this.playerInvulnerability,
         bowCooldown: this.bowCooldown,
         fireballCooldown: this.fireballCooldown,
+        dashCooldown: this.dashCooldown,
+        dashRemaining: this.dashRemaining,
+        dashDirection: { ...this.dashDirection },
       },
     };
   }
