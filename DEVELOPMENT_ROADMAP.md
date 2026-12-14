@@ -93,9 +93,12 @@ The local host still runs in the browser tab and does not provide network multip
 
 ### 3. Complete basic player combat and survival
 
+- [ ] Playtest the fireball on mobile: enemy hit, wall hit, multiple targets, caster self-damage and cooldown.
+
 - [ ] Add a clear player defeat state and a reliable restart / continue flow.
 - [ ] Improve attack animation and feedback when an enemy is hit or defeated.
-- [ ] Add ranged combat (bow and projectiles), as part of the original concept.
+- [x] Add a player fireball prototype: slow straight projectile, collision-triggered area damage and friendly fire against the caster.
+- [ ] Expand ranged combat with a balanced bow and additional projectile/effect options.
 - [ ] Tune melee and ranged combat together so both have a useful role.
 
 ### 4. Build out the camp and make the dungeon feel inhabited
