@@ -457,3 +457,16 @@ test("dash cannot be retriggered while its cooldown is active", () => {
   assert.ok(runtime.dashRemaining < remaining, "the second request must not reset the dash distance");
   assert.ok(runtime.dashCooldown > 1);
 });
+
+
+test("dash keeps going while sliding along a wall", () => {
+  const world = Array.from({ length: 12 }, (_, y) =>
+    Array.from({ length: 12 }, (_, x) => (x > 0 && y > 0 && x < 11 && y < 11 ? 1 : 0)));
+  const runtime = new HeadlessGameRuntime({
+    world, sceneMode: "dungeon",
+    player: { x: 3, y: 2.85, radius: 0.24, health: 100, maxHealth: 100, alive: true },
+  });
+  runtime.setInput({ x: 1, y: -1, dash: true });
+  for (let i = 0; i < 8; i++) { runtime.step(1 / 30); runtime.setInput({ x: 0, y: 0 }); }
+  assert.ok(runtime.player.x > 4, "the free axis must keep moving");
+});
