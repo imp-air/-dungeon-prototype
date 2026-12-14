@@ -98,6 +98,8 @@ The local host still runs in the browser tab and does not provide network multip
 - [ ] Add a clear player defeat state and a reliable restart / continue flow.
 - [ ] Improve attack animation and feedback when an enemy is hit or defeated.
 - [x] Add a player fireball prototype: slow straight projectile, collision-triggered area damage and friendly fire against the caster.
+- [x] Add moving fireball light and a brief explosion flash.
+- [x] Add a collision-aware player dash with a mobile control and cooldown.
 - [ ] Expand ranged combat with a balanced bow and additional projectile/effect options.
 - [ ] Tune melee and ranged combat together so both have a useful role.
 
