@@ -1,3 +1,10 @@
+## 2026-12-14 — Player fireball prototype
+
+- Added a third player weapon: a slow, straight-flying fireball with a 1.2-cell area blast.
+- The blast damages every nearby enemy and also the caster when they are inside its radius; wall and enemy impacts both trigger the explosion.
+- Added a distinct fireball visual and aim guide. Weapon button cycles sword → bow → fireball; keyboard shortcuts 1/2/3 select each weapon.
+- Added automated coverage for explosive projectile impacts, multi-target area damage and friendly fire.
+
 ## 2026-12-09 — Enemy navigation foundation
 
 - Added wall-aware line-of-sight checks for enemy detection.
