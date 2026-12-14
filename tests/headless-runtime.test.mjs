@@ -413,3 +413,47 @@ test("runtime accepts fireball as a player weapon and rejects unknown weapons", 
   assert.doesNotThrow(() => runtime.setInput({ weapon: "fireball" }));
   assert.throws(() => runtime.setInput({ weapon: "wand" }), /Unsupported weapon/);
 });
+
+
+test("player dash moves a fixed distance quickly and starts a cooldown", () => {
+  const runtime = makeRuntime();
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  const startX = runtime.player.x;
+  runtime.setInput({ x: 1, y: 0, dash: true });
+  runtime.step(1 / 30);
+  assert.ok(runtime.player.x > startX + 0.3, "dash should cover much more distance than a normal tick");
+  assert.ok(runtime.dashCooldown > 1, "dash should enter cooldown immediately");
+  runtime.setInput({ x: 0, y: 0 });
+  for (let i = 0; i < 5; i++) runtime.step(1 / 30);
+  assert.ok(runtime.player.x > startX + 1.5, "dash should travel close to its configured distance");
+  assert.equal(runtime.dashRemaining, 0, "dash should end after its distance is consumed");
+});
+
+test("player dash stops at solid walls instead of passing through them", () => {
+  const world = makeWorld();
+  world[3][4] = 0;
+  const runtime = makeRuntime({ world });
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  runtime.setInput({ x: 1, y: 0, dash: true });
+  for (let i = 0; i < 8; i++) {
+    runtime.step(1 / 30);
+    runtime.setInput({ x: 0, y: 0 });
+  }
+  assert.ok(runtime.player.x < 3.8, "player radius must keep the dash on the near side of the wall");
+  assert.equal(runtime.dashRemaining, 0, "a blocked dash should end immediately");
+});
+
+test("dash cannot be retriggered while its cooldown is active", () => {
+  const runtime = makeRuntime();
+  runtime.entities.clear();
+  runtime.enemyBrains = [];
+  runtime.setInput({ x: 1, y: 0, dash: true });
+  runtime.step(1 / 30);
+  const remaining = runtime.dashRemaining;
+  runtime.setInput({ x: 0, y: 0, dash: true });
+  runtime.step(1 / 30);
+  assert.ok(runtime.dashRemaining < remaining, "the second request must not reset the dash distance");
+  assert.ok(runtime.dashCooldown > 1);
+});

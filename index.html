@@ -24,6 +24,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #attackKnob{position:absolute;left:50%;top:50%;width:min(84px,22vh);height:min(84px,22vh);margin:min(-42px,-11vh);border-radius:50%;background:#e8c78caa;border:2px solid #fff8}
 #weaponButton{position:absolute;right:clamp(20px,5vw,36px);bottom:calc(clamp(20px,5vh,32px) + min(190px,50vh) + 8px);width:58px;height:58px;border:2px solid #d5c49a;border-radius:50%;background:#292d25ef;color:#fff4d8;font-weight:700;font-size:10px;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
 #weaponButton:active{background:#69745fcc;transform:scale(.96)}
+#dashButton{position:absolute;left:calc(clamp(36px,5vw,64px) + min(224px,58vh) - 48px);bottom:calc(clamp(20px,5vh,32px) + min(224px,58vh) - 18px);width:58px;height:58px;border:2px solid #9fc8e8;border-radius:50%;background:#172a3fee;color:#e3f3ff;font-weight:800;font-size:10px;letter-spacing:.04em;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008;z-index:2}
+#dashButton:active{background:#426b8dcc;transform:scale(.94)}
+#dashButton.cooldown{opacity:.42;filter:grayscale(.7)}
 #interactButton{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:auto;border:1px solid #d5c49a;background:#292d25eF;color:#fff4d8;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;box-shadow:0 3px 14px #0008;white-space:nowrap}
 #interactButton.visible{display:block}
 #mapToggle{position:absolute;top:58px;right:16px;pointer-events:auto;border:1px solid #596078;background:#171c2bd9;color:#e8ebf5;border-radius:8px;padding:7px 12px;font-size:12px}
@@ -159,6 +162,7 @@ body.game-active #game,body.game-active #hud{visibility:visible}
 
  <div id="stick"><div id="knob"></div></div>
  <button id="weaponButton" aria-label="Сменить оружие">МЕЧ</button>
+ <button id="dashButton" type="button" aria-label="Рывок" title="Рывок — перезарядка 1,15 секунды">РЫВОК</button>
  <div id="attackStick" aria-label="Джойстик атаки"><div id="attackKnob"></div></div>
  <button id="interactButton" aria-label="Взаимодействовать">ВЫЙТИ ИЗ ПОДЗЕМЕЛЬЯ</button>
  <div id="status">Комнаты: <span id="rooms">—</span><br>Управление: джойстик</div>
@@ -203,11 +207,12 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 const attackStick=document.getElementById('attackStick'),attackKnob=document.getElementById('attackKnob');
+const dashButton=document.getElementById("dashButton");
 const roomsLabel=document.getElementById('rooms');
 const healthFill=document.getElementById("healthFill"),healthValue=document.getElementById("healthValue");
 const interactButton=document.getElementById("interactButton");
 const deathOverlay=document.getElementById("deathOverlay");
-let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=null;
+let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=null,pendingDash=false;
 let gameRandom=createSeededRandom(1);
 let sceneMode="dungeon",dungeonState=null,aiTestState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[],revealAllMap=false;
 const entityManager=new EntityManager();
@@ -641,6 +646,17 @@ function drawArrows(){
   ctx.fillStyle="#dce1e8";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.strokeStyle="#a94d43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-5,0);ctx.lineTo(-8,2);ctx.stroke();ctx.restore();
  }
 }
+function drawDashTrail(){
+ if(!gameRuntime||gameRuntime.dashRemaining<=0)return;
+ const p=screenPoint(player.x,player.y);
+ const q=screenPoint(player.x-gameRuntime.dashDirection.x*.72,player.y-gameRuntime.dashDirection.y*.72);
+ const alpha=Math.min(1,gameRuntime.dashRemaining/1.1);
+ ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.48*alpha;
+ const trail=ctx.createLinearGradient(q.x,q.y,p.x,p.y);
+ trail.addColorStop(0,"rgba(92,176,255,0)");trail.addColorStop(1,"rgba(190,230,255,.9)");
+ ctx.strokeStyle=trail;ctx.lineWidth=12;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
+}
 function drawFireballExplosions(){
  for(const blast of (gameRuntime?.explosions||[])){
   const p=screenPoint(blast.x,blast.y),progress=1-blast.life/blast.maxLife;
@@ -825,6 +841,12 @@ function drawLighting(){
  const position=getRenderPosition(player),hero=screenPoint(position.x,position.y);
  const lights=[{x:hero.x,y:hero.y,radius:263,warmth:.48},...LIGHT_SOURCES.map(l=>{
   const p=screenPoint(l.x,l.y);return {x:p.x,y:p.y,radius:l.radius||150,warmth:l.warmth??.35};
+ }),...(gameRuntime?.projectiles||[]).filter(projectile=>projectile.type==="fireball").map(projectile=>{
+  const p=screenPoint(projectile.x,projectile.y);
+  return {x:p.x,y:p.y,radius:148,warmth:.92};
+ }),...(gameRuntime?.explosions||[]).map(blast=>{
+  const p=screenPoint(blast.x,blast.y),intensity=Math.max(0,blast.life/blast.maxLife);
+  return {x:p.x,y:p.y,radius:190,warmth:.82*intensity};
  })];
 
  // Layer 1: nearly opaque darkness with transparent holes around lights.
@@ -930,8 +952,8 @@ const updateSimulationStep=(stepDelta)=>{
  previousAttackAnimation=attackAnimation;previousAttackFacing={...attackFacing};
  previousRenderPositions.set(player,{x:player.x,y:player.y});
  for(const entity of entityManager.entities)previousRenderPositions.set(entity,{x:entity.x,y:entity.y});
- gameRuntime.setInput({x:joy.x,y:joy.y,attack:pendingAttack,weapon:weaponMode});
- pendingAttack=null;
+ gameRuntime.setInput({x:joy.x,y:joy.y,attack:pendingAttack,weapon:weaponMode,dash:pendingDash});
+ pendingAttack=null;pendingDash=false;
  gameRuntime.step(stepDelta);
  // The runtime replaces its entity array when dead enemies are removed. Keep the renderer on the new array.
  entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;
@@ -943,6 +965,8 @@ const updateSimulationStep=(stepDelta)=>{
  attackCooldown=gameRuntime.attackCooldown;
  bowCooldown=gameRuntime.bowCooldown;
  playerInvulnerability=gameRuntime.playerInvulnerability;
+ dashButton.classList.toggle("cooldown",gameRuntime.dashCooldown>0);
+ dashButton.textContent=gameRuntime.dashCooldown>0?gameRuntime.dashCooldown.toFixed(1):"РЫВОК";
  arrows=gameRuntime.projectiles;
  lootDrops=gameRuntime.lootDrops;
  coins=gameRuntime.coins;
@@ -991,7 +1015,7 @@ function frame(t){
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
  if(sceneMode==="ai_test")drawAiTestArenaLabels();
- drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawFireballExplosions();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
+ drawDashTrail();drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawFireballExplosions();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
@@ -1033,6 +1057,7 @@ stick.addEventListener('pointerup',release);stick.addEventListener('pointercance
 document.getElementById('new').addEventListener('click',generate);
 
 document.getElementById("weaponButton").addEventListener("pointerdown",e=>{e.preventDefault();switchWeapon()});
+dashButton.addEventListener("pointerdown",e=>{e.preventDefault();pendingDash=true;});
 interactButton.addEventListener("click",interact);
  document.getElementById("questCancel").addEventListener("click",closeQuestBoard);
  document.getElementById("questOverlay").addEventListener("click",e=>{if(e.target.id==="questOverlay")closeQuestBoard();});
@@ -1048,6 +1073,7 @@ interactButton.addEventListener("click",interact);
  document.getElementById("launchParty").addEventListener("click",()=>beginSelectedExpedition("party"));
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
+addEventListener("keydown",e=>{if(e.code==="ShiftLeft"||e.code==="ShiftRight"){if(!e.repeat)pendingDash=true;}});
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="q"&&!e.repeat)switchWeapon();if(e.key==="1")weaponMode="sword";if(e.key==="2")weaponMode="bow";if(e.key==="3")weaponMode="fireball";});
 const mapOverlay=document.getElementById('mapOverlay');
 const mapToggle=document.getElementById('mapToggle');
