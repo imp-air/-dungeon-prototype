@@ -42,6 +42,7 @@ export function updateProjectiles({
   isBlocked,
   targets,
   onHit,
+  onExplode = null,
   removeDeadTargets = () => {},
 }) {
   if (!Array.isArray(projectiles) || !Array.isArray(targets)) {
@@ -50,7 +51,8 @@ export function updateProjectiles({
   if (!Number.isFinite(delta) || delta < 0) {
     throw new RangeError("Projectile delta must be a non-negative finite number");
   }
-  if (typeof isBlocked !== "function" || typeof onHit !== "function") {
+  if (typeof isBlocked !== "function" || typeof onHit !== "function" ||
+      (onExplode !== null && typeof onExplode !== "function")) {
     throw new TypeError("Projectile collision and hit callbacks are required");
   }
 
@@ -61,13 +63,15 @@ export function updateProjectiles({
       projectile.x += projectile.vx * delta / steps;
       projectile.y += projectile.vy * delta / steps;
       if (isBlocked(projectile.x, projectile.y, 0.035)) {
+        if (projectile.explosionRadius > 0 && onExplode) onExplode(projectile, null);
         projectile.dead = true;
         continue;
       }
       for (const target of targets) {
         if (projectile.dead || !target.alive) continue;
         if (isProjectileHit(projectile, target)) {
-          onHit(target, projectile.damage, projectile);
+          if (projectile.explosionRadius > 0 && onExplode) onExplode(projectile, target);
+          else onHit(target, projectile.damage, projectile);
           projectile.dead = true;
         }
       }

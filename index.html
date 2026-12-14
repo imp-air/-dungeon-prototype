@@ -191,7 +191,7 @@ import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
 import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
-import { HeadlessGameRuntime } from "./game/headless-runtime.js";
+import { HeadlessGameRuntime } from "./game/headless-runtime.js?v=20261214-01";
 import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js?v=20261213-08";
 import { initializeTelemetry, captureGameEvent, captureGameError } from "./game/telemetry.js";
 initializeTelemetry({ version: GAME_VERSION, buildId: BUILD_ID, channel: BUILD_CHANNEL });
@@ -379,7 +379,7 @@ function updateInteractionUI(){
   document.getElementById("weaponButton").style.display=sceneMode==="tavern"?"none":"";
   attackStick.style.display=sceneMode==="tavern"?"none":"";
 
- document.getElementById("weaponButton").textContent=weaponMode==="sword"?"МЕЧ":"ЛУК";
+ document.getElementById("weaponButton").textContent=weaponMode==="sword"?"МЕЧ":weaponMode==="bow"?"ЛУК":"ОГН.";
 
 }
 let selectedInventoryIndex=-1;
@@ -609,7 +609,7 @@ function updateLoot(){
  });
 }
 function drawLoot(){for(const d of lootDrops){const p=screenPoint(d.x,d.y);if(d.type==="coin"||d.type==="gold_bag"){ctx.fillStyle="#f2c75c";ctx.fillRect(p.x-6,p.y-9,12,10);ctx.strokeStyle="#fff0a5";ctx.strokeRect(p.x-6,p.y-9,12,10);ctx.fillStyle="#6b4a1f";ctx.font="8px system-ui";ctx.fillText(d.type==="gold_bag"?"100":"1",p.x-5,p.y-1);}else if(d.type==="heart"){ctx.fillStyle="#d94e62";ctx.beginPath();ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x-10,p.y-4);ctx.arc(p.x-5,p.y-5,5,Math.PI,0);ctx.arc(p.x+5,p.y-5,5,Math.PI,0);ctx.closePath();ctx.fill();}else if(d.type==="monster_essence"){ctx.fillStyle="#8bd7d1";ctx.strokeStyle="#d6fff5";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y-11);ctx.lineTo(p.x+7,p.y-3);ctx.lineTo(p.x+4,p.y+7);ctx.lineTo(p.x-4,p.y+7);ctx.lineTo(p.x-7,p.y-3);ctx.closePath();ctx.fill();ctx.stroke();}}}
-function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":"sword";}
+function switchWeapon(){weaponMode=weaponMode==="sword"?"bow":weaponMode==="bow"?"fireball":"sword";}
 function performAttack(direction=aimVector||facing){
  if(!player.alive)return;
  pendingAttack=normalizeDirection(direction);
@@ -625,12 +625,36 @@ function updateArrows(){
  });
 }
 function drawArrows(){
- for(const a of arrows){const p=screenPoint(a.x,a.y),q=screenPoint(a.x+a.vx*.08,a.y+a.vy*.08),angle=Math.atan2(q.y-p.y,q.x-p.x);
+ for(const a of arrows){
+  const p=screenPoint(a.x,a.y);
+  if(a.type==="fireball"){
+   const radius=7+Math.sin(performance.now()/75)*1.5;
+   ctx.save();ctx.globalCompositeOperation="lighter";
+   const glow=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,18);
+   glow.addColorStop(0,"#fff4bd");glow.addColorStop(.28,"#ffb347");glow.addColorStop(.68,"#ef5428");glow.addColorStop(1,"rgba(180,35,12,0)");
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,18,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#ffd36a";ctx.beginPath();ctx.ellipse(p.x,p.y,radius, radius*.78,0,0,Math.PI*2);ctx.fill();
+   ctx.restore();continue;
+  }
+  const q=screenPoint(a.x+a.vx*.08,a.y+a.vy*.08),angle=Math.atan2(q.y-p.y,q.x-p.x);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.strokeStyle="#d8c49b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(7,0);ctx.stroke();
   ctx.fillStyle="#dce1e8";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.strokeStyle="#a94d43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-5,0);ctx.lineTo(-8,2);ctx.stroke();ctx.restore();
  }
 }
-function drawBowAim(){if(aimPointer===null||weaponMode!=="bow"||!aimVector)return;const position=getRenderPosition(player),p=screenPoint(position.x,position.y),q=screenPoint(position.x+aimVector.x*4,position.y+aimVector.y*4);ctx.save();ctx.strokeStyle="rgba(255,220,165,.75)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
+function drawFireballExplosions(){
+ for(const blast of (gameRuntime?.explosions||[])){
+  const p=screenPoint(blast.x,blast.y),progress=1-blast.life/blast.maxLife;
+  const radius=blast.radius*TILE*(.58+progress*.42);
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  ctx.globalAlpha=Math.max(0,1-progress);
+  const glow=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,radius);
+  glow.addColorStop(0,"rgba(255,244,190,.9)");glow.addColorStop(.38,"rgba(255,150,55,.7)");glow.addColorStop(1,"rgba(220,48,18,0)");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(p.x,p.y,radius,radius*.52,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#ffd28a";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,radius*(.62+progress*.38),radius*(.32+progress*.2),0,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+ }
+}
+function drawBowAim(){if(aimPointer===null||(weaponMode!=="bow"&&weaponMode!=="fireball")||!aimVector)return;const position=getRenderPosition(player),p=screenPoint(position.x,position.y),q=screenPoint(position.x+aimVector.x*4,position.y+aimVector.y*4);ctx.save();ctx.strokeStyle="rgba(255,220,165,.75)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
  resolveMeleeTargets({
@@ -967,7 +991,7 @@ function frame(t){
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
  if(sceneMode==="ai_test")drawAiTestArenaLabels();
- drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
+ drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawFireballExplosions();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
@@ -1024,7 +1048,7 @@ interactButton.addEventListener("click",interact);
  document.getElementById("launchParty").addEventListener("click",()=>beginSelectedExpedition("party"));
 addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){e.preventDefault();interact()}});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();performAttack()}});
-addEventListener("keydown",e=>{if(e.key.toLowerCase()==="q"&&!e.repeat)switchWeapon();if(e.key==="1")weaponMode="sword";if(e.key==="2")weaponMode="bow";});
+addEventListener("keydown",e=>{if(e.key.toLowerCase()==="q"&&!e.repeat)switchWeapon();if(e.key==="1")weaponMode="sword";if(e.key==="2")weaponMode="bow";if(e.key==="3")weaponMode="fireball";});
 const mapOverlay=document.getElementById('mapOverlay');
 const mapToggle=document.getElementById('mapToggle');
 function setMapOpen(open){
