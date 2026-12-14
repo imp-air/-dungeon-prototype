@@ -392,10 +392,11 @@ test("tavern scene suppresses player attacks", () => {
 
 test("fireball explodes in an area and damages nearby enemies and its caster", () => {
   const runtime = makeRuntime();
-  const [first, second] = runtime.entities.entities;
+  const first = runtime.entities.entities[0];
   first.x = 4.0; first.y = 3;
-  second.x = 4.75; second.y = 3;
+  const second = new Entity({ id: "e-near", x: 4.75, y: 3, maxHealth: 40, radius: 0.22, faction: "enemy", kind: "enemy" });
   const distant = new Entity({ id: "e-far", x: 6.2, y: 3, maxHealth: 40, radius: 0.22, faction: "enemy", kind: "enemy" });
+  runtime.entities.add(second);
   runtime.entities.add(distant);
   runtime.enemyBrains = [];
   runtime.setInput({ weapon: "fireball", attack: { x: 1, y: 0 } });
