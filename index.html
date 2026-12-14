@@ -24,7 +24,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #attackKnob{position:absolute;left:50%;top:50%;width:min(84px,22vh);height:min(84px,22vh);margin:min(-42px,-11vh);border-radius:50%;background:#e8c78caa;border:2px solid #fff8}
 #weaponButton{position:absolute;right:clamp(20px,5vw,36px);bottom:calc(clamp(20px,5vh,32px) + min(190px,50vh) + 8px);width:58px;height:58px;border:2px solid #d5c49a;border-radius:50%;background:#292d25ef;color:#fff4d8;font-weight:700;font-size:10px;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008}
 #weaponButton:active{background:#69745fcc;transform:scale(.96)}
-#dashButton{position:absolute;right:calc(clamp(20px,5vw,36px) + 66px);bottom:calc(clamp(20px,5vh,32px) + min(190px,50vh) + 8px);width:58px;height:58px;border:2px solid #9fc8e8;border-radius:50%;background:#172a3fee;color:#e3f3ff;font-weight:800;font-size:10px;letter-spacing:.04em;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 14px #0008;z-index:2}
+#dashButton{position:absolute;right:calc(clamp(20px,5vw,36px) + 66px);bottom:calc(clamp(20px,5vh,32px) + min(190px,50vh) + 8px);width:58px;height:58px;border:2px solid #9fc8e8;border-radius:50%;background:#172a3fee;color:#e3f3ff;font-weight:800;font-size:10px;letter-spacing:.04em;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 3px 14px #0008;z-index:2}
 #dashButton:active{background:#426b8dcc;transform:scale(.94)}
 #dashButton.cooldown{opacity:.42;filter:grayscale(.7)}
 #interactButton{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:auto;border:1px solid #d5c49a;background:#292d25eF;color:#fff4d8;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;box-shadow:0 3px 14px #0008;white-space:nowrap}
@@ -195,8 +195,8 @@ import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
 import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
-import { HeadlessGameRuntime } from "./game/headless-runtime.js?v=20261214-01";
-import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js?v=20261213-08";
+import { HeadlessGameRuntime } from "./game/headless-runtime.js?v=20261214-02";
+import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js?v=20261214-04";
 import { initializeTelemetry, captureGameEvent, captureGameError } from "./game/telemetry.js";
 initializeTelemetry({ version: GAME_VERSION, buildId: BUILD_ID, channel: BUILD_CHANNEL });
 (()=>{
@@ -647,7 +647,7 @@ function drawArrows(){
  }
 }
 function drawDashTrail(){
- if(!gameRuntime||gameRuntime.dashRemaining<=0)return;
+ if(!(gameRuntime?.dashRemaining>0))return;
  const p=screenPoint(player.x,player.y);
  const q=screenPoint(player.x-gameRuntime.dashDirection.x*.72,player.y-gameRuntime.dashDirection.y*.72);
  const alpha=Math.min(1,gameRuntime.dashRemaining/1.1);
@@ -965,6 +965,8 @@ const updateSimulationStep=(stepDelta)=>{
  attackCooldown=gameRuntime.attackCooldown;
  bowCooldown=gameRuntime.bowCooldown;
  playerInvulnerability=gameRuntime.playerInvulnerability;
+ // Dash is disabled in the tavern, so do not show a dead button there.
+ dashButton.hidden=sceneMode==="tavern";
  dashButton.classList.toggle("cooldown",gameRuntime.dashCooldown>0);
  dashButton.textContent=gameRuntime.dashCooldown>0?gameRuntime.dashCooldown.toFixed(1):"РЫВОК";
  arrows=gameRuntime.projectiles;
@@ -1195,8 +1197,10 @@ document.getElementById("deathReturn").addEventListener("click",()=>{deathOverla
 document.getElementById('mapClose').addEventListener('click',()=>setMapOpen(false));
 mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)setMapOpen(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){setMapOpen(false);inventoryOverlay.classList.remove("open")}});
-addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1});
-addEventListener('keyup',e=>{if(['ArrowUp','ArrowDown','w','s'].includes(e.key))joy.y=0;if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))joy.x=0});
+// Physical key codes: e.key changes case while Shift (dash) is held, which left movement stuck.
+const MOVE_KEYS={ArrowUp:["y",-1],KeyW:["y",-1],ArrowDown:["y",1],KeyS:["y",1],ArrowLeft:["x",-1],KeyA:["x",-1],ArrowRight:["x",1],KeyD:["x",1]};
+addEventListener('keydown',e=>{const k=MOVE_KEYS[e.code];if(k)joy[k[0]]=k[1];});
+addEventListener('keyup',e=>{const k=MOVE_KEYS[e.code];if(k)joy[k[0]]=0;});
 document.getElementById("buildVersion").textContent=getBuildLabel();
 const modeMenu=document.getElementById("modeMenu");
 const mainMenu=document.getElementById("mainMenu");
