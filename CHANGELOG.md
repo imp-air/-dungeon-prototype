@@ -1,3 +1,10 @@
+## 2026-12-14 — Fireball lighting and player dash
+
+- Added a moving warm light around the fireball and a short-lived light burst at its explosion point.
+- Added a collision-aware player dash with a 1.75-cell travel distance and 1.15-second cooldown.
+- Added a mobile dash button near the movement joystick, a Shift-key shortcut for desktop testing and a short dash trail.
+- Added runtime tests for dash distance, cooldown and wall blocking.
+
 ## 2026-12-14 — Player fireball prototype
 
 - Added a third player weapon: a slow, straight-flying fireball with a 1.2-cell area blast.
