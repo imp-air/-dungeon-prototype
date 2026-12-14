@@ -62,6 +62,7 @@ export class HeadlessGameRuntime {
     this.campMerchantDeparted = false;
     this.lootDrops = [];
     this.projectiles = [];
+    this.explosions = [];
     this.coins = 0;
     this.inventoryCapacity = 20;
     this.shopStock = createShopStock();
@@ -208,6 +209,7 @@ export class HeadlessGameRuntime {
       }
       // Projectiles and buffered attacks belong to the scene they were created in.
       this.projectiles = [];
+      this.explosions = [];
       this.input.attack = null;
       this.attackWindow = 0;
       this.attackAnimation = 0;
@@ -232,6 +234,7 @@ export class HeadlessGameRuntime {
     this.lootDrops = lootDrops.map(drop => ({ ...drop }));
     this.setGoldAmount(coins);
     this.projectiles = [];
+    this.explosions = [];
     this.attackHitTargets.clear();
     this.attackCooldown = 0;
     this.attackWindow = 0;
@@ -601,6 +604,7 @@ export class HeadlessGameRuntime {
           : this.entities.entities.filter(enemy => enemy.kind !== "camp_merchant" && enemy.kind !== "camp_guard"),
         onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
         onExplode: (projectile) => {
+          this.explosions.push({ x: projectile.x, y: projectile.y, radius: projectile.explosionRadius, life: 0.28, maxLife: 0.28 });
           const blastTargets = [...this.entities.entities, this.player];
           for (const target of blastTargets) {
             if (!target.alive) continue;
@@ -636,6 +640,9 @@ export class HeadlessGameRuntime {
       if (this.campMerchant && !this.campMerchant.alive) this.campMerchant = null;
     }
 
+    this.explosions = this.explosions
+      .map(explosion => ({ ...explosion, life: explosion.life - delta }))
+      .filter(explosion => explosion.life > 0);
     this.playerInvulnerability = Math.max(0, this.playerInvulnerability - delta);
     this.attackCooldown = Math.max(0, this.attackCooldown - delta);
     this.bowCooldown = Math.max(0, this.bowCooldown - delta);
@@ -667,6 +674,7 @@ export class HeadlessGameRuntime {
       loot: this.lootDrops.map(drop => ({ ...drop })),
       nearbyLoot: this.getNearbyLoot(),
       projectiles: this.projectiles.map(projectile => ({ ...projectile })),
+      explosions: this.explosions.map(explosion => ({ ...explosion })),
       combat: {
         attackCooldown: this.attackCooldown,
         attackWindow: this.attackWindow,
