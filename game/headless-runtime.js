@@ -7,7 +7,7 @@ import { hasLineOfSight, findGridPath, canWalkStraight } from "./pathfinding.js"
 import { applyDamage } from "./damage.js";
 import { isPositionBlocked } from "./collision.js";
 import { moveWithCollision } from "./movement.js";
-import { updateProjectiles, resolveMeleeTargets, normalizeDirection } from "./combat.js";
+import { updateProjectiles, resolveMeleeTargets, normalizeDirection } from "./combat.js?v=20261214-01";
 import { createEnemyLootDrops } from "./loot.js";
 import { createRpgState, awardExperience, spendAttributePoint, getDerivedPlayerStats, validateRpgState } from "./rpg.js";
 import { createShopStock } from "./shop-catalog.js";
@@ -20,6 +20,7 @@ const MELEE_WINDOW = 0.42;
 const MELEE_DURATION = 0.28;
 const MELEE_RANGE = 1.18;
 const BOW = Object.freeze({ cooldown: 0.52, damage: 16, speed: 16.875, life: 1.1 });
+const FIREBALL = Object.freeze({ cooldown: 1.1, damage: 18, speed: 5.4, life: 2.4, explosionRadius: 1.2 });
 
 export class HeadlessGameRuntime {
   constructor({
@@ -73,6 +74,7 @@ export class HeadlessGameRuntime {
     this.attackFacing = { x: 0, y: 1 };
     this.attackHitTargets = new Set();
     this.bowCooldown = 0;
+    this.fireballCooldown = 0;
     this.deathNotified = false;
 
     for (const enemy of this.entities.entities) this.enemyBrains.push(this.createEnemyBrain(enemy));
@@ -235,6 +237,7 @@ export class HeadlessGameRuntime {
     this.attackWindow = 0;
     this.attackAnimation = 0;
     this.bowCooldown = 0;
+    this.fireballCooldown = 0;
     this.playerInvulnerability = 0;
     this.deathNotified = false;
     this.input = { x: 0, y: 0, attack: null, weapon: "sword" };
@@ -242,7 +245,7 @@ export class HeadlessGameRuntime {
 
   setInput({ x = this.input.x, y = this.input.y, attack = null, weapon = this.input.weapon } = {}) {
     if (![x, y].every(Number.isFinite)) throw new TypeError("Movement input must be finite");
-    if (!["sword", "bow"].includes(weapon)) throw new TypeError("Unsupported weapon");
+    if (!["sword", "bow", "fireball"].includes(weapon)) throw new TypeError("Unsupported weapon");
     if (attack !== null && (!Number.isFinite(attack.x) || !Number.isFinite(attack.y))) {
       throw new TypeError("Attack direction must contain finite coordinates");
     }
@@ -328,6 +331,23 @@ export class HeadlessGameRuntime {
 
   startAttack(direction) {
     if (!this.player.alive || this.sceneMode === "tavern") return;
+    if (this.input.weapon === "fireball") {
+      if (this.fireballCooldown > 0) return;
+      this.fireballCooldown = FIREBALL.cooldown;
+      this.attackFacing = normalizeDirection(direction || this.facing);
+      this.projectiles.push({
+        type: "fireball",
+        faction: "player",
+        x: this.player.x + this.attackFacing.x * 0.34,
+        y: this.player.y + this.attackFacing.y * 0.34,
+        vx: this.attackFacing.x * FIREBALL.speed,
+        vy: this.attackFacing.y * FIREBALL.speed,
+        damage: FIREBALL.damage,
+        explosionRadius: FIREBALL.explosionRadius,
+        life: FIREBALL.life,
+      });
+      return;
+    }
     if (this.input.weapon === "bow") {
       if (this.bowCooldown > 0) return;
       this.bowCooldown = BOW.cooldown;
@@ -580,6 +600,20 @@ export class HeadlessGameRuntime {
           ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant" || enemy.kind === "camp_guard")
           : this.entities.entities.filter(enemy => enemy.kind !== "camp_merchant" && enemy.kind !== "camp_guard"),
         onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
+        onExplode: (projectile) => {
+          const blastTargets = [...this.entities.entities, this.player];
+          for (const target of blastTargets) {
+            if (!target.alive) continue;
+            const distance = Math.hypot(target.x - projectile.x, target.y - projectile.y);
+            if (distance > projectile.explosionRadius + (target.radius || 0)) continue;
+            if (target === this.player) {
+              applyDamage(this.player, projectile.damage);
+              this.playerInvulnerability = PLAYER_INVULNERABILITY;
+            } else {
+              this.damageEnemy(target, projectile.damage);
+            }
+          }
+        },
         removeDeadTargets: () => this.entities.removeDead(),
       });
       const updatedEnemyShots = updateProjectiles({
@@ -605,6 +639,7 @@ export class HeadlessGameRuntime {
     this.playerInvulnerability = Math.max(0, this.playerInvulnerability - delta);
     this.attackCooldown = Math.max(0, this.attackCooldown - delta);
     this.bowCooldown = Math.max(0, this.bowCooldown - delta);
+    this.fireballCooldown = Math.max(0, this.fireballCooldown - delta);
     this.attackWindow = Math.max(0, this.attackWindow - delta);
     this.attackAnimation = Math.max(0, this.attackAnimation - delta);
     this.player.updateTimers?.(delta);
@@ -637,6 +672,8 @@ export class HeadlessGameRuntime {
         attackWindow: this.attackWindow,
         attackAnimation: this.attackAnimation,
         playerInvulnerability: this.playerInvulnerability,
+        bowCooldown: this.bowCooldown,
+        fireballCooldown: this.fireballCooldown,
       },
     };
   }
