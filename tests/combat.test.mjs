@@ -109,3 +109,27 @@ test("melee runtime damages each target once and applies directional knockback",
   assert.equal(hits[0][1], 24);
   assert.deepEqual(pushes, [[first, 1, 0, 0.32]]);
 });
+
+
+test("explosive projectiles invoke one blast callback on enemy or wall impact", () => {
+  const target = { x: 0.5, y: 0, radius: 0.22, alive: true };
+  const projectile = { x: 0, y: 0, vx: 16.875, vy: 0, damage: 18, explosionRadius: 1.2, life: 1 };
+  const impacts = [];
+  updateProjectiles({
+    projectiles: [projectile], delta: 1 / 30, isBlocked: () => false,
+    targets: [target], onHit: () => assert.fail("Explosion callback should own explosive impact"),
+    onExplode: (shot, hit) => impacts.push([shot, hit]),
+  });
+  assert.equal(impacts.length, 1);
+  assert.equal(impacts[0][1], target);
+
+  const wallShot = { x: 0, y: 0, vx: 16.875, vy: 0, damage: 18, explosionRadius: 1.2, life: 1 };
+  const wallImpacts = [];
+  updateProjectiles({
+    projectiles: [wallShot], delta: 1 / 30, isBlocked: x => x >= 0.12,
+    targets: [target], onHit: () => assert.fail("Wall impact must not direct-hit a target"),
+    onExplode: (shot, hit) => wallImpacts.push([shot, hit]),
+  });
+  assert.equal(wallImpacts.length, 1);
+  assert.equal(wallImpacts[0][1], null);
+});
