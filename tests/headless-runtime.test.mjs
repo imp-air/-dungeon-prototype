@@ -388,3 +388,27 @@ test("tavern scene suppresses player attacks", () => {
   assert.equal(enemy.health, 20);
   assert.equal(runtime.entities.entities.length, 1);
 });
+
+
+test("fireball explodes in an area and damages nearby enemies and its caster", () => {
+  const runtime = makeRuntime();
+  const [first, second] = runtime.entities.entities;
+  first.x = 4.0; first.y = 3;
+  second.x = 4.75; second.y = 3;
+  const distant = new Entity({ id: "e-far", x: 6.2, y: 3, maxHealth: 40, radius: 0.22, faction: "enemy", kind: "enemy" });
+  runtime.entities.add(distant);
+  runtime.enemyBrains = [];
+  runtime.setInput({ weapon: "fireball", attack: { x: 1, y: 0 } });
+  for (let i = 0; i < 12; i++) runtime.step(1 / 30);
+  assert.equal(first.health, 22, "first enemy should take area damage");
+  assert.equal(second.health, 22, "second enemy inside the blast should also take damage");
+  assert.equal(distant.health, 40, "enemy outside the blast should remain unharmed");
+  assert.equal(runtime.player.health, 82, "the caster inside the blast must take friendly fire");
+  assert.equal(runtime.projectiles.length, 0, "the fireball should be consumed on impact");
+});
+
+test("runtime accepts fireball as a player weapon and rejects unknown weapons", () => {
+  const runtime = makeRuntime();
+  assert.doesNotThrow(() => runtime.setInput({ weapon: "fireball" }));
+  assert.throws(() => runtime.setInput({ weapon: "wand" }), /Unsupported weapon/);
+});
