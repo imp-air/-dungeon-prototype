@@ -334,8 +334,9 @@ export class HeadlessGameRuntime {
       this.moveEntity(this.player, this.dashDirection.x, this.dashDirection.y,
         distance / DASH.speed, DASH.speed);
       const moved = Math.hypot(this.player.x - beforeX, this.player.y - beforeY);
-      this.dashRemaining = Math.max(0, this.dashRemaining - moved);
-      if (moved + 1e-4 < distance) this.dashRemaining = 0;
+      this.dashRemaining = Math.max(0, this.dashRemaining - distance);
+      // Sliding along a wall is still movement: end early only when fully blocked.
+      if (moved < 1e-4) this.dashRemaining = 0;
       return;
     }
     this.moveEntity(this.player, x, y, delta, getDerivedPlayerStats(this.rpg).moveSpeed);
