@@ -641,6 +641,19 @@ function drawArrows(){
   ctx.fillStyle="#dce1e8";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.strokeStyle="#a94d43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-5,0);ctx.lineTo(-8,2);ctx.stroke();ctx.restore();
  }
 }
+function drawFireballExplosions(){
+ for(const blast of (gameRuntime?.explosions||[])){
+  const p=screenPoint(blast.x,blast.y),progress=1-blast.life/blast.maxLife;
+  const radius=blast.radius*TILE*(.58+progress*.42);
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  ctx.globalAlpha=Math.max(0,1-progress);
+  const glow=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,radius);
+  glow.addColorStop(0,"rgba(255,244,190,.9)");glow.addColorStop(.38,"rgba(255,150,55,.7)");glow.addColorStop(1,"rgba(220,48,18,0)");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(p.x,p.y,radius,radius*.52,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#ffd28a";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,radius*(.62+progress*.38),radius*(.32+progress*.2),0,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+ }
+}
 function drawBowAim(){if(aimPointer===null||(weaponMode!=="bow"&&weaponMode!=="fireball")||!aimVector)return;const position=getRenderPosition(player),p=screenPoint(position.x,position.y),q=screenPoint(position.x+aimVector.x*4,position.y+aimVector.y*4);ctx.save();ctx.strokeStyle="rgba(255,220,165,.75)";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();}
 function updateAttackHits(){
  if(attackWindow<=0||!player.alive)return;
@@ -978,7 +991,7 @@ function frame(t){
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
  if(sceneMode==="ai_test")drawAiTestArenaLabels();
- drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
+ drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawFireballExplosions();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}if(debugHitboxes)drawDebugHitboxes();
  requestAnimationFrame(frame);
 }
 // MOBILE INPUT: convert the screen-space joystick vector into isometric world axes.
