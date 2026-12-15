@@ -1,5 +1,5 @@
 // Runtime session registry for same-device hosting.
-import { validateWorldState } from "./world-state.js";
+import { validateWorldState } from "./world-state.js?v=20261215-03";
 import { hashSeed } from "./random.js";
 export class LocalHostSession {
   constructor({ maxPlayers = 8, playerName = "Игрок", seed = null } = {}) {
