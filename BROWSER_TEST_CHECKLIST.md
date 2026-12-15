@@ -79,6 +79,15 @@ A short report is enough:
 
 If the page looks unchanged immediately after a commit, wait for GitHub Pages to finish deploying, then reload the page. A successful repository commit does not guarantee that the published page has updated yet.
 
+## Enemy variety and feedback (build 2026.12.15.01)
+
+- Floor 1 shows skeletons, goblin archers (green, bow) and one armoured brute (horned helmet, spiked club).
+- Archer: red dashed aim line and "!" for half a second, then a green bolt; backs away when you get close; a hit interrupts the aim.
+- Brute: red circle on the ground and "!" before a heavy swing; stepping out of the circle avoids the hit; slow; barely pushed back.
+- Every hit shows a damage number and sparks; kills show a gold number and a collapse animation; getting hurt shakes the screen and flashes red edges.
+- Player sprite changes with the selected weapon (sword / bow / staff) and plays walk, attack, dash and death animations.
+- Report any stutter on the phone: sprites are cached, but this was not measured on a real device.
+
 ## What this build changed internally
 
-The browser sends movement and attack intent to the DOM-free `game/headless-runtime.js` at a fixed 30 Hz. That runtime owns movement, enemy AI, melee and projectile combat, damage, loot and death handling; the browser renders its entities. The local session stores versioned player snapshots at 30 Hz and world snapshots at 15 Hz. Scene changes clear projectiles and buffered attacks so actions do not leak between the dungeon and camp. This remains a same-device host, not LAN multiplayer. No visual changes are intended in this build.
+The browser sends movement and attack intent to the DOM-free `game/headless-runtime.js` at a fixed 30 Hz. That runtime owns movement, enemy AI, melee and projectile combat, damage, loot and death handling; the browser renders its entities. The local session stores versioned player snapshots at 30 Hz and world snapshots at 15 Hz. Scene changes clear projectiles and buffered attacks so actions do not leak between the dungeon and camp. This remains a same-device host, not LAN multiplayer. This build intentionally changes enemy sprites, animations, attack telegraphs and combat feedback; check these on a real phone.

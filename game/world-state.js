@@ -2,6 +2,8 @@
 // This module deliberately knows nothing about DOM, Canvas, rendering or network transport.
 
 export const WORLD_STATE_SCHEMA_VERSION = 1;
+// Every state EnemyAI / RangedEnemyAI can report. Unknown states are stored as "patrol".
+const ENEMY_AI_STATES = ["patrol", "chase", "attack", "search", "return", "aim", "retreat"];
 
 export function serializeWorldState({
   world,
@@ -161,7 +163,7 @@ function copyEnemy(entry) {
     ai: ai ? {
       cooldown: finite(ai.cooldown, "enemy.ai.cooldown"),
       patrolIndex: Number.isInteger(ai.patrolIndex) && ai.patrolIndex >= 0 ? ai.patrolIndex : 0,
-      state: ["patrol", "chase", "attack"].includes(ai.state) ? ai.state : "patrol",
+      state: ENEMY_AI_STATES.includes(ai.state) ? ai.state : "patrol",
       patrolPoints: (Array.isArray(ai.patrolPoints) ? ai.patrolPoints : [])
         .map(point => copyPoint(point, "enemy.ai.patrolPoint")),
     } : null,
@@ -219,7 +221,7 @@ function validateEnemy(enemy) {
   if (enemy.ai) {
     finite(enemy.ai.cooldown, "enemy.ai.cooldown");
     if (!Number.isInteger(enemy.ai.patrolIndex) || enemy.ai.patrolIndex < 0) throw new RangeError("Enemy patrol index is invalid");
-    if (!["patrol", "chase", "attack"].includes(enemy.ai.state)) throw new TypeError("Enemy AI state is invalid");
+    if (!ENEMY_AI_STATES.includes(enemy.ai.state)) throw new TypeError("Enemy AI state is invalid");
     if (!Array.isArray(enemy.ai.patrolPoints)) throw new TypeError("Enemy patrol points must be an array");
     enemy.ai.patrolPoints.forEach(point => validatePoint(point, "enemy.ai.patrolPoint"));
   }

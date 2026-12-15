@@ -1,10 +1,13 @@
 // Enemy decisions are isolated from entity health and rendering.
 export class EnemyAI {
-  constructor(entity,{patrolPoints=[],move,onAttack,canSee=()=>true,canReach=()=>true,findPath=()=>[],detectRange=5.2,attackRange=0.88,attackCooldown=1.15,chaseSpeed=1.35,patrolSpeed=0.62,pathRefresh=0.35,memoryDuration=3.5,trackDuration=1.5,lockRange=1.5,searchDuration=2.5}={}) {
+  constructor(entity,{patrolPoints=[],move,onAttack,onWindup,onMiss,canSee=()=>true,canReach=()=>true,findPath=()=>[],detectRange=5.2,attackRange=0.88,attackCooldown=1.15,attackWindup=0,attackSlack=0.3,chaseSpeed=1.35,patrolSpeed=0.62,pathRefresh=0.35,memoryDuration=3.5,trackDuration=1.5,lockRange=1.5,searchDuration=2.5}={}) {
     this.entity=entity;this.patrolPoints=patrolPoints;this.move=move||(()=>{});
-    this.onAttack=onAttack||(()=>{});this.canSee=canSee;this.canReach=canReach;this.findPath=findPath;
+    this.onAttack=onAttack||(()=>{});this.onWindup=onWindup||(()=>{});this.onMiss=onMiss||(()=>{});this.canSee=canSee;this.canReach=canReach;this.findPath=findPath;
     this.detectRange=detectRange;this.attackRange=attackRange;
     this.attackCooldown=attackCooldown;this.chaseSpeed=chaseSpeed;this.patrolSpeed=patrolSpeed;
+    // A windup > 0 turns the contact hit into a telegraphed swing: the enemy stands still
+    // for attackWindup seconds, then hits only if the target is still within attackSlack.
+    this.attackWindup=attackWindup;this.attackSlack=attackSlack;this.windup=0;
     this.pathRefresh=pathRefresh;this.pathTimer=0;this.path=[];this.pathTarget=null;
     this.memoryDuration=memoryDuration;this.memoryTimer=0;this.lastSeen=null;
     this.trackDuration=trackDuration;this.lockRange=lockRange;this.unseenTime=Infinity;
@@ -35,6 +38,10 @@ export class EnemyAI {
     this.followPath(dt,speed);
     return false;
   }
+  // Called when the enemy is staggered: cancels a swing that has not landed yet.
+  interrupt() {
+    this.windup=0;
+  }
   nextPatrolPoint() {
     this.patrolIndex=(this.patrolIndex+1)%this.patrolPoints.length;
     this.path=[];this.pathTimer=0;
@@ -46,10 +53,22 @@ export class EnemyAI {
     this.pathTimer=Math.max(0,this.pathTimer-dt);
     const dx=player.x-e.x,dy=player.y-e.y,distance=Math.hypot(dx,dy);
     const contactDistance=(e.radius||0)+(player.radius||0);
+    if(this.windup>0){
+      this.windup=Math.max(0,this.windup-dt);this.state="attack";this.path=[];
+      this.lastSeen={x:player.x,y:player.y};this.memoryTimer=this.memoryDuration;this.unseenTime=0;
+      if(this.windup===0){
+        this.cooldown=this.attackCooldown;
+        if(distance<=contactDistance+this.attackSlack)this.onAttack(e,player);else this.onMiss(e,player);
+      }
+      return;
+    }
     if(distance<=contactDistance+1e-9){
       this.state="attack";this.path=[];
       this.lastSeen={x:player.x,y:player.y};this.memoryTimer=this.memoryDuration;this.unseenTime=0;
-      if(this.cooldown===0){this.onAttack(e,player);this.cooldown=this.attackCooldown;}
+      if(this.cooldown===0){
+        if(this.attackWindup>0){this.windup=this.attackWindup;this.onWindup(e,player);}
+        else{this.onAttack(e,player);this.cooldown=this.attackCooldown;}
+      }
       return;
     }
     const visible=distance<=this.lockRange||(distance<=this.detectRange&&this.canSee(e,player));

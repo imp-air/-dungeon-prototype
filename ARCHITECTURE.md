@@ -59,6 +59,13 @@ The exact module split will be introduced incrementally. Do not duplicate the cu
 
 The DOM-free Game Core modules have Node tests under `tests/`. Run them with `npm test`; GitHub Actions runs the same command for pushes to `main` and pull requests.
 
+## Rules for future network play (apply now)
+
+- Gameplay never touches rendering. Visual feedback is derived from serialisable runtime events (`damage`, `windup`, `attack`, `shoot`, with increasing `seq`) and snapshot fields (enemy `kind`, `state`, `windup`). A client asks `getEventsSince(lastSeq)`; a host can send the same events in snapshots.
+- Animation state is never stored in the simulation; clients derive it from snapshots and events (`client/actor-anim.js`).
+- Enemy behaviour is chosen by the `kind` string, so host and clients only need to agree on that id.
+- Known gap: enemy AI targets the single `runtime.player`. Choosing the nearest of several players is part of milestone 12, not done yet.
+
 ## Performance targets to measure
 
 - Simulation: 20–30 ticks/sec.
