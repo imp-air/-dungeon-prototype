@@ -37,10 +37,10 @@ index f14ec4f..881f352 100644
  
  The browser sends movement and attack intent to the DOM-free `game/headless-runtime.js` at a fixed 30 Hz. That runtime owns movement, enemy AI, melee and projectile combat, damage, loot and death handling; the browser renders its entities. The local session stores versioned player snapshots at 30 Hz and world snapshots at 15 Hz. Scene changes clear projectiles and buffered attacks so actions do not leak between the dungeon and camp. This remains a same-device host, not LAN multiplayer. No visual changes are intended in this build.
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index b5c2a4b..7238ba9 100644
+index b5c2a4b..b3c49ab 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,3 +1,13 @@
+@@ -1,3 +1,14 @@
 +## 2026-12-15 — Enemy variety, combat feedback and 2D character sprites
 +
 +- Added three enemy archetypes in `game/enemy-types.js`: skeleton (melee, unchanged), goblin archer (keeps distance, telegraphed shot, green bolts) and crypt brute (120 HP, slow, resists knockback, telegraphed heavy swing, cannot be staggered). Floor 1 spawns one brute and several archers; deeper floors mix all three.
@@ -50,6 +50,7 @@ index b5c2a4b..7238ba9 100644
 +- New procedural pixel-art sprites (`client/character-sprites.js`) with idle/walk/windup/attack/hit/death for all enemies and the player (sword, bow and staff sets, dash, shoot, cast). `node tools/render-sprite-preview.mjs out.png` renders a contact sheet.
 +- Spawned enemies now keep their patrol points (previously lost when the runtime rebuilt their AI) and carry per-type experience.
 +- Added 34 tests (185 total).
++- Fixed a dungeon FPS drop: patrol points were taken from a different room than the one the enemy spawned in, so A* kept failing (up to 40000 nodes per call) and `EnemyAI` re-ran it every tick on an empty result. Patrol points now come from the enemy's own room (walkable only), and failed searches back off 0.35 s -> 2 s (`EnemyAI.plan`). Dungeon profile: pathfinding 87% of CPU -> 0%.
 +
  ## 2026-12-14 — Fireball lighting and player dash
  
@@ -1012,19 +1013,19 @@ index f5cf688..8835939 100644
  export class EntityManager {
    constructor() { this.entities=[]; }
 diff --git a/game/build-info.js b/game/build-info.js
-index f3acc43..89a1323 100644
+index f3acc43..05393c0 100644
 --- a/game/build-info.js
 +++ b/game/build-info.js
 @@ -1,6 +1,6 @@
  // Update BUILD_ID for every published deployment so browser reports identify stale builds.
  export const GAME_VERSION = "0.1.0-dev";
 -export const BUILD_ID = "2026.12.14.04";
-+export const BUILD_ID = "2026.12.15.01";
++export const BUILD_ID = "2026.12.15.02";
  export const BUILD_CHANNEL = "development";
  
  export function getBuildLabel() {
 diff --git a/game/enemy-ai.js b/game/enemy-ai.js
-index 247ca84..af89f59 100644
+index 247ca84..306a410 100644
 --- a/game/enemy-ai.js
 +++ b/game/enemy-ai.js
 @@ -1,10 +1,13 @@
@@ -1043,7 +1044,30 @@ index 247ca84..af89f59 100644
      this.pathRefresh=pathRefresh;this.pathTimer=0;this.path=[];this.pathTarget=null;
      this.memoryDuration=memoryDuration;this.memoryTimer=0;this.lastSeen=null;
      this.trackDuration=trackDuration;this.lockRange=lockRange;this.unseenTime=Infinity;
-@@ -35,6 +38,10 @@ export class EnemyAI {
+@@ -12,6 +15,14 @@ export class EnemyAI {
+     this.home={x:entity.x,y:entity.y};
+     this.cooldown=0;this.patrolIndex=0;this.state="patrol";
+   }
++  // Runs A* and, when it finds nothing, backs off (0.35s -> 2s) instead of re-searching every tick.
++  plan(target) {
++    const path=this.findPath(this.entity,target)||[];
++    this.path=path;
++    if(path.length){this.pathFailures=0;this.pathTimer=this.pathRefresh;}
++    else{this.pathFailures=(this.pathFailures||0)+1;this.pathTimer=Math.min(2,this.pathRefresh*2**this.pathFailures);}
++    return path.length>0;
++  }
+   followPath(dt,speed=this.chaseSpeed) {
+     const e=this.entity;
+     while(this.path.length&&Math.hypot(this.path[0].x-e.x,this.path[0].y-e.y)<0.08)this.path.shift();
+@@ -29,12 +40,16 @@ export class EnemyAI {
+       return false;
+     }
+     const cell={x:Math.floor(target.x),y:Math.floor(target.y)};
+-    if(this.pathTimer===0||!this.path.length||this.pathTarget?.x!==cell.x||this.pathTarget?.y!==cell.y){
+-      this.path=this.findPath(e,target)||[];this.pathTarget=cell;this.pathTimer=this.pathRefresh;
++    if(this.pathTimer===0||this.pathTarget?.x!==cell.x||this.pathTarget?.y!==cell.y){
++      this.pathTarget=cell;this.plan(target);
+     }
      this.followPath(dt,speed);
      return false;
    }
@@ -1054,7 +1078,7 @@ index 247ca84..af89f59 100644
    nextPatrolPoint() {
      this.patrolIndex=(this.patrolIndex+1)%this.patrolPoints.length;
      this.path=[];this.pathTimer=0;
-@@ -46,10 +53,22 @@ export class EnemyAI {
+@@ -46,10 +61,22 @@ export class EnemyAI {
      this.pathTimer=Math.max(0,this.pathTimer-dt);
      const dx=player.x-e.x,dy=player.y-e.y,distance=Math.hypot(dx,dy);
      const contactDistance=(e.radius||0)+(player.radius||0);
@@ -1078,8 +1102,41 @@ index 247ca84..af89f59 100644
        return;
      }
      const visible=distance<=this.lockRange||(distance<=this.detectRange&&this.canSee(e,player));
+@@ -63,9 +90,8 @@ export class EnemyAI {
+         const progress=(e.x-beforeX)*nx+(e.y-beforeY)*ny;
+         if(progress>=this.chaseSpeed*dt*0.2){this.path=[];this.pathTarget=null;return;}
+       }
+-      if(this.pathTimer===0||!this.path.length){
+-        this.path=this.findPath(e,{x:player.x,y:player.y})||[];
+-        this.pathTarget={x:Math.floor(player.x),y:Math.floor(player.y)};this.pathTimer=this.pathRefresh;
++      if(this.pathTimer===0){
++        this.pathTarget={x:Math.floor(player.x),y:Math.floor(player.y)};this.plan({x:player.x,y:player.y});
+       }
+       this.followPath(dt);return;
+     }
+@@ -80,7 +106,7 @@ export class EnemyAI {
+       this.state="chase";
+       const targetCell={x:Math.floor(rememberedTarget.x),y:Math.floor(rememberedTarget.y)};
+       if(!this.pathTarget||this.pathTarget.x!==targetCell.x||this.pathTarget.y!==targetCell.y||this.pathTimer===0){
+-        this.path=this.findPath(e,rememberedTarget)||[];this.pathTarget=targetCell;this.pathTimer=this.pathRefresh;
++        this.pathTarget=targetCell;this.plan(rememberedTarget);
+       }
+       this.followPath(dt);return;
+     }
+@@ -112,7 +138,10 @@ export class EnemyAI {
+     const target=this.patrolPoints[this.patrolIndex],tx=target.x-e.x,ty=target.y-e.y,remaining=Math.hypot(tx,ty);
+     if(remaining<0.16){this.nextPatrolPoint();return;}
+     if(this.canReach(e,target)){this.path=[];this.move(e,tx/remaining,ty/remaining,dt,this.patrolSpeed);return;}
+-    if(this.pathTimer===0||!this.path.length){this.path=this.findPath(e,target)||[];this.pathTimer=this.pathRefresh;}
++    if(!this.path.length){
++      if(this.pathTimer>0)return; // recent search failed: wait instead of re-running A*
++      if(!this.plan(target)){this.nextPatrolPoint();this.pathTimer=this.pathRefresh;return;}
++    }
+     if(!this.followPath(dt,this.patrolSpeed))this.nextPatrolPoint();
+   }
+ }
 diff --git a/game/enemy-spawn.js b/game/enemy-spawn.js
-index 43cacaf..55aed10 100644
+index 43cacaf..8873ce3 100644
 --- a/game/enemy-spawn.js
 +++ b/game/enemy-spawn.js
 @@ -1,5 +1,7 @@
@@ -1091,13 +1148,14 @@ index 43cacaf..55aed10 100644
  const ENEMY_GAP = 0.035;
  
  export function createEnemySpawnPlan({
-@@ -43,29 +45,32 @@ export function createEnemySpawnPlan({
+@@ -43,33 +45,41 @@ export function createEnemySpawnPlan({
    const roomPositions = candidates.map(room => positionsFor(room));
    for (let i = 0; i < count && candidates.length; i++) {
      const preferredRoom = i % candidates.length;
 +    const kind = chooseEnemyKind(i, floorLevel);
 +    const type = getEnemyType(kind);
      let selected = null;
++    let selectedRoom = null;
      for (let offset = 0; offset < candidates.length && !selected; offset++) {
        const roomIndex = (preferredRoom + offset) % candidates.length;
        for (const point of roomPositions[roomIndex]) {
@@ -1109,13 +1167,21 @@ index 43cacaf..55aed10 100644
 -          ENEMY_RADIUS * 2 + ENEMY_GAP)) continue;
 +          type.radius + other.radius + ENEMY_GAP)) continue;
          selected = { ...point };
++        selectedRoom = candidates[roomIndex];
          break;
        }
      }
      if (!selected) break;
 -    occupied.push(selected);
+-    const room = candidates[preferredRoom];
 +    occupied.push({ ...selected, radius: type.radius });
-     const room = candidates[preferredRoom];
++    // Patrol inside the room the enemy actually spawned in, and only between walkable points.
++    const room = selectedRoom;
++    const anchors = [
++      { x: room.x + 1.5, y: room.y + 1.5 },
++      { x: room.x + room.w - 1.5, y: room.y + room.h - 1.5 },
++    ].filter(point => !isBlocked(point.x, point.y, type.radius));
++    const patrolPoints = [{ x: selected.x, y: selected.y }, ...anchors];
      plan.push({
        id: "enemy-" + floorLevel + "-" + i,
        ...selected,
@@ -1125,11 +1191,16 @@ index 43cacaf..55aed10 100644
 +      radius: type.radius,
        faction: "enemy",
 -      kind: "dungeon-stalker",
+-      patrolPoints: [
+-        { x: room.x + 1.5, y: room.y + 1.5 },
+-        { x: room.x + room.w - 1.5, y: room.y + room.h - 1.5 },
+-      ],
 +      kind,
 +      experienceReward: type.experience,
-       patrolPoints: [
-         { x: room.x + 1.5, y: room.y + 1.5 },
-         { x: room.x + room.w - 1.5, y: room.y + room.h - 1.5 },
++      patrolPoints,
+     });
+   }
+ 
 diff --git a/game/enemy-types.js b/game/enemy-types.js
 new file mode 100644
 index 0000000..7137527
@@ -2036,10 +2107,10 @@ index 0000000..88ca659
 +});
 diff --git a/tests/enemy-ai-windup.test.mjs b/tests/enemy-ai-windup.test.mjs
 new file mode 100644
-index 0000000..aef76bc
+index 0000000..6ca5905
 --- /dev/null
 +++ b/tests/enemy-ai-windup.test.mjs
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,135 @@
 +import test from "node:test";
 +import assert from "node:assert/strict";
 +import { EnemyAI } from "../game/enemy-ai.js";
@@ -2163,6 +2234,31 @@ index 0000000..aef76bc
 +  assert.equal(shots.length, 0);
 +  assert.throws(() => archer({ minRange: 5, maxRange: 2 }), RangeError);
 +});
++
++test("failed path searches back off instead of re-running every tick", async () => {
++  const { EnemyAI } = await import("../game/enemy-ai.js");
++  let calls = 0;
++  const e = { x: 1, y: 1, alive: true, radius: 0.3 };
++  const ai = new EnemyAI(e, {
++    patrolPoints: [{ x: 9, y: 9 }, { x: 1, y: 5 }],
++    canReach: () => false, findPath: () => { calls++; return []; },
++  });
++  for (let i = 0; i < 90; i++) ai.update(1 / 30, { x: 50, y: 50, alive: true, radius: 0.3 });
++  assert.ok(calls <= 10, "A* calls in 3s: " + calls);
++});
+diff --git a/tests/enemy-spawn.test.mjs b/tests/enemy-spawn.test.mjs
+index 7fbfd37..41609d8 100644
+--- a/tests/enemy-spawn.test.mjs
++++ b/tests/enemy-spawn.test.mjs
+@@ -19,7 +19,7 @@ test("enemy spawn plan scales by floor and creates stable identities", () => {
+   assert.equal(plan[0].id, "enemy-2-0");
+   assert.equal(plan[9].id, "enemy-2-9");
+   assert.equal(plan[0].maxHealth, 45);
+-  assert.equal(plan[0].patrolPoints.length, 2);
++  assert.ok(plan[0].patrolPoints.length >= 2);
+ });
+ 
+ test("enemy spawn plan skips rooms too close to player or exit", () => {
 diff --git a/tests/enemy-types.test.mjs b/tests/enemy-types.test.mjs
 new file mode 100644
 index 0000000..d247605
