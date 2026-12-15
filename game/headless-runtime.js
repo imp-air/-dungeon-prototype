@@ -2,7 +2,9 @@
 // It owns player movement, enemy decisions, combat, projectiles, damage and loot.
 // A browser client may render its state; a server host may advance the same runtime.
 import { Entity, EntityManager } from "../entities.js";
-import { EnemyAI } from "./enemy-ai.js";
+import { EnemyAI } from "./enemy-ai.js?v=20261215-01";
+import { RangedEnemyAI } from "./ranged-enemy-ai.js?v=20261215-01";
+import { getEnemyType } from "./enemy-types.js?v=20261215-01";
 import { hasLineOfSight, findGridPath, canWalkStraight } from "./pathfinding.js";
 import { applyDamage } from "./damage.js";
 import { isPositionBlocked } from "./collision.js";
@@ -22,6 +24,9 @@ const MELEE_RANGE = 1.18;
 const BOW = Object.freeze({ cooldown: 0.52, damage: 16, speed: 16.875, life: 1.1 });
 const FIREBALL = Object.freeze({ cooldown: 1.1, damage: 18, speed: 5.4, life: 2.4, explosionRadius: 1.2 });
 const DASH = Object.freeze({ distance: 1.75, speed: 11.5, cooldown: 1.15 });
+// One-shot gameplay events (damage, windup, shoot...) stay in a short ring buffer so a
+// client can render feedback without the simulation knowing anything about rendering.
+const EVENT_BUFFER = 64;
 
 export class HeadlessGameRuntime {
   constructor({
@@ -64,6 +69,8 @@ export class HeadlessGameRuntime {
     this.lootDrops = [];
     this.projectiles = [];
     this.explosions = [];
+    this.events = [];
+    this.eventSeq = 0;
     this.coins = 0;
     this.inventoryCapacity = 20;
     this.shopStock = createShopStock();
@@ -240,6 +247,7 @@ export class HeadlessGameRuntime {
     this.setGoldAmount(coins);
     this.projectiles = [];
     this.explosions = [];
+    this.events = [];
     this.attackHitTargets.clear();
     this.attackCooldown = 0;
     this.attackWindow = 0;
@@ -290,8 +298,23 @@ export class HeadlessGameRuntime {
     return next;
   }
 
+  pushEvent(event) {
+    this.eventSeq++;
+    this.events.push({ seq: this.eventSeq, ...event });
+    if (this.events.length > EVENT_BUFFER) this.events.splice(0, this.events.length - EVENT_BUFFER);
+  }
+
+  // Events newer than `seq`, as detached copies. Clients remember the last seq they saw.
+  getEventsSince(seq = 0) {
+    return this.events.filter(event => event.seq > seq).map(event => ({ ...event }));
+  }
+
+  directionToPlayer(actor) {
+    return normalizeDirection({ x: this.player.x - actor.x, y: this.player.y - actor.y });
+  }
+
   createEnemyBrain(entity, options = {}) {
-    return new EnemyAI(entity, {
+    const common = {
       patrolPoints: entity.patrolPoints || [],
       move: (actor, dx, dy, delta, speed) => this.moveEntity(actor, dx, dy, delta, speed),
       canSee: (actor, target) => hasLineOfSight(this.world, actor, target, {
@@ -304,7 +327,52 @@ export class HeadlessGameRuntime {
       findPath: (actor, target) => findGridPath(this.world, actor, target, {
         obstacles: this.obstacles, radius: actor.radius || 0.28,
       }),
-      onAttack: () => this.enemyAttack(),
+    };
+    const type = getEnemyType(entity.kind);
+    if (!type) {
+      return new EnemyAI(entity, { ...common, onAttack: () => this.enemyAttack(), ...options });
+    }
+    const eventBase = actor => ({ id: actor.id, kind: actor.kind, x: actor.x, y: actor.y });
+    if (type.behavior === "ranged") {
+      return new RangedEnemyAI(entity, {
+        ...common, ...type.ai,
+        onWindup: actor => {
+          const dir = this.directionToPlayer(actor);
+          this.pushEvent({
+            type: "windup", ...eventBase(actor), duration: type.ai.shotWindup, ranged: true,
+            dx: dir.x, dy: dir.y,
+          });
+        },
+        onShoot: (actor, _target, dir) => {
+          this.projectiles.push({
+            type: "enemy_bolt", faction: "enemy", ownerId: actor.id,
+            x: actor.x + dir.x * 0.32, y: actor.y + dir.y * 0.32,
+            vx: dir.x * type.ai.projectileSpeed, vy: dir.y * type.ai.projectileSpeed,
+            damage: type.damage, life: type.ai.projectileLife,
+          });
+          this.pushEvent({ type: "shoot", ...eventBase(actor), dx: dir.x, dy: dir.y });
+        },
+        ...options,
+      });
+    }
+    return new EnemyAI(entity, {
+      ...common, ...type.ai,
+      onWindup: actor => {
+        const dir = this.directionToPlayer(actor);
+        this.pushEvent({
+          type: "windup", ...eventBase(actor), duration: type.ai.attackWindup, ranged: false,
+          dx: dir.x, dy: dir.y,
+        });
+      },
+      onAttack: actor => {
+        const dir = this.directionToPlayer(actor);
+        this.pushEvent({ type: "attack", ...eventBase(actor), dx: dir.x, dy: dir.y });
+        this.enemyAttack(type.damage, "melee", actor);
+      },
+      onMiss: actor => {
+        const dir = this.directionToPlayer(actor);
+        this.pushEvent({ type: "attack", ...eventBase(actor), dx: dir.x, dy: dir.y, missed: true });
+      },
       ...options,
     });
   }
@@ -342,18 +410,36 @@ export class HeadlessGameRuntime {
     this.moveEntity(this.player, x, y, delta, getDerivedPlayerStats(this.rpg).moveSpeed);
   }
 
-  enemyAttack(amount = ENEMY_DAMAGE) {
+  enemyAttack(amount = ENEMY_DAMAGE, source = "enemy", attacker = null) {
     if (this.playerInvulnerability <= 0 && this.player.alive) {
-      applyDamage(this.player, amount);
+      const result = applyDamage(this.player, amount);
       this.playerInvulnerability = PLAYER_INVULNERABILITY;
+      this.pushDamageEvent(this.player, result, source, "player", attacker?.id ?? null);
     }
   }
 
-  damageEnemy(enemy, amount) {
+  pushDamageEvent(target, result, source, kind = target.kind, attackerId = null) {
+    if (!(result.applied > 0)) return;
+    this.pushEvent({
+      type: "damage", targetId: target.id ?? kind, targetKind: kind, faction: target.faction,
+      x: target.x, y: target.y, amount: result.applied, killed: result.killed, source, attackerId,
+    });
+  }
+
+  // A hit briefly staggers light enemies and cancels a swing/shot that has not landed.
+  // Tanks have stagger 0 ("super armour"), so a wound never interrupts their attack.
+  staggerEnemy(enemy) {
+    const duration = getEnemyType(enemy.kind)?.stagger ?? 0;
+    if (!(duration > 0) || !enemy.alive) return;
+    enemy.stagger = Math.max(enemy.stagger || 0, duration);
+    this.enemyBrains.find(brain => brain.entity === enemy)?.interrupt?.();
+  }
+
+  damageEnemy(enemy, amount, source = "melee") {
     if (this.sceneMode === "camp" && (enemy?.kind === "camp_merchant" || enemy?.kind === "camp_guard")) {
       this.activateCampAlert();
     }
-    applyDamage(enemy, amount, {
+    const result = applyDamage(enemy, amount, {
       onDeath: killed => {
         // Camp merchants are NPCs, not dungeon enemies: they must not use the
         // standard enemy loot table or leave drops behind during scene changes.
@@ -363,6 +449,9 @@ export class HeadlessGameRuntime {
         awardExperience(this.rpg, Number.isInteger(killed.experienceReward) && killed.experienceReward > 0 ? killed.experienceReward : 25);
       },
     });
+    this.pushDamageEvent(enemy, result, source);
+    if (!result.killed) this.staggerEnemy(enemy);
+    return result;
   }
 
   startAttack(direction) {
@@ -419,7 +508,8 @@ export class HeadlessGameRuntime {
       damage: getDerivedPlayerStats(this.rpg).meleeDamage,
       hitTargets: this.attackHitTargets,
       onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
-      onKnockback: (enemy, dx, dy, push) => this.moveEntity(enemy, dx, dy, 1, push),
+      onKnockback: (enemy, dx, dy, push) => this.moveEntity(enemy, dx, dy, 1,
+          push * (1 - (getEnemyType(enemy.kind)?.knockbackResist ?? 0))),
       removeDeadTargets: () => this.entities.removeDead(),
     });
   }
@@ -636,7 +726,7 @@ export class HeadlessGameRuntime {
         targets: this.sceneMode === "camp"
           ? this.entities.entities.filter(enemy => enemy.kind === "camp_merchant" || enemy.kind === "camp_guard")
           : this.entities.entities.filter(enemy => enemy.kind !== "camp_merchant" && enemy.kind !== "camp_guard"),
-        onHit: (enemy, amount) => this.damageEnemy(enemy, amount),
+        onHit: (enemy, amount) => this.damageEnemy(enemy, amount, "arrow"),
         onExplode: (projectile) => {
           this.explosions.push({ x: projectile.x, y: projectile.y, radius: projectile.explosionRadius, life: 0.28, maxLife: 0.28 });
           const blastTargets = [...this.entities.entities, this.player];
@@ -645,10 +735,11 @@ export class HeadlessGameRuntime {
             const distance = Math.hypot(target.x - projectile.x, target.y - projectile.y);
             if (distance > projectile.explosionRadius + (target.radius || 0)) continue;
             if (target === this.player) {
-              applyDamage(this.player, projectile.damage);
+              const result = applyDamage(this.player, projectile.damage);
               this.playerInvulnerability = PLAYER_INVULNERABILITY;
+              this.pushDamageEvent(this.player, result, "fireball", "player");
             } else {
-              this.damageEnemy(target, projectile.damage);
+              this.damageEnemy(target, projectile.damage, "fireball");
             }
           }
         },
@@ -659,11 +750,12 @@ export class HeadlessGameRuntime {
         delta,
         isBlocked: (x, y, radius) => this.isBlocked(x, y, radius),
         targets: [this.player],
-        onHit: (_player, amount) => this.enemyAttack(amount),
+        onHit: (_player, amount, projectile) => this.enemyAttack(amount, "projectile", { id: projectile?.ownerId ?? null }),
         removeDeadTargets: () => {},
       });
       this.projectiles = [...updatedPlayerShots, ...updatedEnemyShots];
       this.enemyBrains.forEach(brain => {
+        if (brain.entity.stagger > 0) return;
         if (this.sceneMode === "dungeon"
           ? brain.entity.kind !== "camp_merchant" && brain.entity.kind !== "camp_guard"
           : brain.entity.kind === "camp_guard" && brain.entity.hostile) {
@@ -703,14 +795,20 @@ export class HeadlessGameRuntime {
         health: this.player.health, maxHealth: this.player.maxHealth,
         radius: this.player.radius, alive: this.player.alive,
       },
-      enemies: this.entities.entities.map(enemy => ({
-        id: enemy.id, x: enemy.x, y: enemy.y,
-        health: enemy.health, maxHealth: enemy.maxHealth, alive: enemy.alive,
-      })),
+      enemies: this.entities.entities.map(enemy => {
+        const brain = this.enemyBrains.find(candidate => candidate.entity === enemy);
+        return {
+          id: enemy.id, x: enemy.x, y: enemy.y, kind: enemy.kind,
+          health: enemy.health, maxHealth: enemy.maxHealth, alive: enemy.alive,
+          state: brain?.state ?? null, windup: brain?.windup ?? 0, stagger: enemy.stagger || 0,
+        };
+      }),
       loot: this.lootDrops.map(drop => ({ ...drop })),
       nearbyLoot: this.getNearbyLoot(),
       projectiles: this.projectiles.map(projectile => ({ ...projectile })),
       explosions: this.explosions.map(explosion => ({ ...explosion })),
+      eventSeq: this.eventSeq,
+      events: this.events.map(event => ({ ...event })),
       combat: {
         attackCooldown: this.attackCooldown,
         attackWindow: this.attackWindow,

@@ -4,6 +4,8 @@ export class Entity {
     this.id=id;
     this.x=x; this.y=y; this.maxHealth=maxHealth; this.health=maxHealth;
     this.radius=radius; this.faction=faction; this.kind=kind; this.alive=true; this.hitFlash=0;
+    // Seconds of hit-stun left: while > 0 the host skips this entity's AI decisions.
+    this.stagger=0;
   }
   takeDamage(amount) {
     if (!this.alive || amount<=0) return 0;
@@ -19,7 +21,7 @@ export class Entity {
     this.health=Math.min(this.maxHealth,this.health+amount);
     return this.health-before;
   }
-  updateTimers(dt) { this.hitFlash=Math.max(0,this.hitFlash-dt); }
+  updateTimers(dt) { this.hitFlash=Math.max(0,this.hitFlash-dt); this.stagger=Math.max(0,this.stagger-dt); }
 }
 export class EntityManager {
   constructor() { this.entities=[]; }

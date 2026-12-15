@@ -1,5 +1,7 @@
 // Deterministic enemy placement from an already-generated dungeon layout.
-const ENEMY_RADIUS = 0.28;
+// Each slot gets an archetype (melee / ranged / tank) from game/enemy-types.js.
+import { chooseEnemyKind, getEnemyType } from "./enemy-types.js?v=20261215-01";
+
 const ENEMY_GAP = 0.035;
 
 export function createEnemySpawnPlan({
@@ -43,29 +45,34 @@ export function createEnemySpawnPlan({
   const roomPositions = candidates.map(room => positionsFor(room));
   for (let i = 0; i < count && candidates.length; i++) {
     const preferredRoom = i % candidates.length;
+    const kind = chooseEnemyKind(i, floorLevel);
+    const type = getEnemyType(kind);
     let selected = null;
+    let selectedRoomIndex = -1;
     for (let offset = 0; offset < candidates.length && !selected; offset++) {
       const roomIndex = (preferredRoom + offset) % candidates.length;
       for (const point of roomPositions[roomIndex]) {
-        if (isBlocked(point.x, point.y, ENEMY_RADIUS)) continue;
+        if (isBlocked(point.x, point.y, type.radius)) continue;
         if (Math.hypot(point.x - player.x, point.y - player.y) < 1.2) continue;
         if (Math.hypot(point.x - floorExit.x, point.y - floorExit.y) < 1.2) continue;
         if (occupied.some(other => Math.hypot(point.x - other.x, point.y - other.y) <
-          ENEMY_RADIUS * 2 + ENEMY_GAP)) continue;
+          type.radius + other.radius + ENEMY_GAP)) continue;
         selected = { ...point };
+        selectedRoomIndex = roomIndex;
         break;
       }
     }
     if (!selected) break;
-    occupied.push(selected);
-    const room = candidates[preferredRoom];
+    occupied.push({ ...selected, radius: type.radius });
+    const room = candidates[selectedRoomIndex];
     plan.push({
       id: "enemy-" + floorLevel + "-" + i,
       ...selected,
-      maxHealth: 45,
-      radius: ENEMY_RADIUS,
+      maxHealth: type.maxHealth,
+      radius: type.radius,
       faction: "enemy",
-      kind: "dungeon-stalker",
+      kind,
+      experienceReward: type.experience,
       patrolPoints: [
         { x: room.x + 1.5, y: room.y + 1.5 },
         { x: room.x + room.w - 1.5, y: room.y + room.h - 1.5 },

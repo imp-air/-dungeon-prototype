@@ -74,6 +74,7 @@ The local host still runs in the browser tab and does not provide network multip
 - [x] Add a 50% independent monster-essence drop chance and pickup into inventory.
 - [x] Add a characteristics view inside the inventory.
 - [x] Replace the animated player sprite with a temporary placeholder matching the inventory portrait.
+- [x] Replace the placeholder with animated procedural 2D sprites for the player and all enemies (`client/character-sprites.js`); hand-drawn art can replace them later behind the same keys.
 - [ ] Playtest progression and item pickup on the target phone.
 
 ### 1. Stabilise the current gameplay loop
@@ -87,16 +88,16 @@ The local host still runs in the browser tab and does not provide network multip
 
 - [ ] Prevent enemies from detecting or pursuing the player through solid walls.
 - [ ] Add navigation around walls so enemies can reach the player through corridors instead of trying to move directly toward them.
-- [ ] Improve enemy attack feedback and hit reactions.
+- [x] Improve enemy attack feedback and hit reactions (telegraphs, stagger, damage numbers; needs phone playtest).
 - [ ] Keep enemy decision-making separate from rendering and shared entity health.
-- [ ] Later: add distinct enemy types with their own behaviours.
+- [x] Add distinct enemy types with their own behaviours: skeleton, goblin archer, crypt brute (needs phone playtest).
 
 ### 3. Complete basic player combat and survival
 
 - [ ] Playtest the fireball on mobile: enemy hit, wall hit, multiple targets, caster self-damage and cooldown.
 
 - [ ] Add a clear player defeat state and a reliable restart / continue flow.
-- [ ] Improve attack animation and feedback when an enemy is hit or defeated.
+- [x] Improve attack animation and feedback when an enemy is hit or defeated (needs phone playtest).
 - [x] Add a player fireball prototype: slow straight projectile, collision-triggered area damage and friendly fire against the caster.
 - [x] Add moving fireball light and a brief explosion flash.
 - [x] Add a collision-aware player dash with a mobile control and cooldown.

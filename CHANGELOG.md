@@ -1,3 +1,13 @@
+## 2026-12-15 — Enemy variety, combat feedback and 2D character sprites
+
+- Added three enemy archetypes in `game/enemy-types.js`: skeleton (melee, unchanged), goblin archer (keeps distance, telegraphed shot, green bolts) and crypt brute (120 HP, slow, resists knockback, telegraphed heavy swing, cannot be staggered). Floor 1 spawns one brute and several archers; deeper floors mix all three.
+- `EnemyAI` gained optional telegraphed swings (`attackWindup`, `onWindup`, `onMiss`, `interrupt()`); defaults keep the old behaviour. New `RangedEnemyAI` handles aim / retreat / shoot.
+- The runtime now emits serialisable gameplay events (`damage`, `windup`, `attack`, `shoot`) with sequence numbers (`getEventsSince`, `snapshot.events`), plus hit-stun for light enemies and knockback resistance. Snapshots include enemy kind, AI state and windup.
+- Client feedback driven only by those events: floating damage numbers, hit sparks and rings, red windup telegraphs, "!" marker, enemy bolts, death animation, screen shake and a red hurt vignette.
+- New procedural pixel-art sprites (`client/character-sprites.js`) with idle/walk/windup/attack/hit/death for all enemies and the player (sword, bow and staff sets, dash, shoot, cast). `node tools/render-sprite-preview.mjs out.png` renders a contact sheet.
+- Spawned enemies now keep their patrol points (previously lost when the runtime rebuilt their AI) and carry per-type experience.
+- Added 34 tests (185 total).
+
 ## 2026-12-14 — Fireball lighting and player dash
 
 - Added a moving warm light around the fireball and a short-lived light burst at its explosion point.
