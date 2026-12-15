@@ -194,11 +194,11 @@ import { createAiTestArena } from "./game/ai-test-arena.js";
 import { moveWithCollision } from "./game/movement.js";
 import { serializePlayerState } from "./game/player-state.js";
 import { serializeWorldState } from "./game/world-state.js";
-import { CombatFx } from "./client/combat-fx.js?v=20261215-01";
-import { ActorRenderer } from "./client/actor-renderer.js?v=20261215-01";
+import { CombatFx } from "./client/combat-fx.js?v=20261215-02";
+import { ActorRenderer } from "./client/actor-renderer.js?v=20261215-02";
 import { createFixedStepClock, getFrameDelta } from "./game/fixed-step.js";
-import { HeadlessGameRuntime } from "./game/headless-runtime.js?v=20261215-01";
-import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js?v=20261215-01";
+import { HeadlessGameRuntime } from "./game/headless-runtime.js?v=20261215-02";
+import { GAME_VERSION, BUILD_ID, BUILD_CHANNEL, getBuildLabel } from "./game/build-info.js?v=20261215-02";
 import { initializeTelemetry, captureGameEvent, captureGameError } from "./game/telemetry.js";
 initializeTelemetry({ version: GAME_VERSION, buildId: BUILD_ID, channel: BUILD_CHANNEL });
 (()=>{
@@ -879,6 +879,19 @@ function getVisibilityPolygon(){
  visibilityCache={x:player.x,y:player.y,time:now,points};
  return points;
 }
+// Match enemy activity to the exact wall-clipped hero-light polygon.
+function isPositionLit(x,y){
+ if(sceneMode!=="dungeon")return true;
+ const dx=x-player.x,dy=y-player.y;
+ if(dx*dx+dy*dy>8.5*8.5)return false;
+ const polygon=getVisibilityPolygon();
+ let inside=false;
+ for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+  const a=polygon[i],b=polygon[j];
+  if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))inside=!inside;
+ }
+ return inside;
+}
 function drawLighting(){
  // The darkness mask and warm glow are deliberately separate layers.
  // destination-out is used ONLY on the mask canvas; it must never erase
@@ -1061,7 +1074,7 @@ function frame(t){
   if(debugTexturesHidden||!dungeonAssetRenderer.drawProps(dungeonProps))drawDungeonProps();
   if(sceneMode==="dungeon")dungeonAssetRenderer.drawFloorExit(floorExit.x,floorExit.y);drawLoot();
   for(const ghost of fx.ghosts)actorRenderer.drawGhost(ctx,ghost,screenPoint(ghost.x,ghost.y));
-  entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
+  entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant"&&isPositionLit(enemy.x,enemy.y))drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
  if(sceneMode==="ai_test")drawAiTestArenaLabels();
  drawDashTrail();drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawFireballExplosions();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}drawCombatFx();if(debugHitboxes)drawDebugHitboxes();
