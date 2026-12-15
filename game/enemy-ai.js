@@ -140,7 +140,12 @@ export class EnemyAI {
     if(this.canReach(e,target)){this.path=[];this.move(e,tx/remaining,ty/remaining,dt,this.patrolSpeed);return;}
     if(!this.path.length){
       if(this.pathTimer>0)return; // recent search failed: wait instead of re-running A*
-      if(!this.plan(target)){this.nextPatrolPoint();this.pathTimer=this.pathRefresh;return;}
+      if(!this.plan(target)){
+        const retryDelay=this.pathTimer;
+        this.nextPatrolPoint();
+        this.pathTimer=retryDelay;
+        return;
+      }
     }
     if(!this.followPath(dt,this.patrolSpeed))this.nextPatrolPoint();
   }
