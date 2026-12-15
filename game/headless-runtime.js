@@ -39,6 +39,7 @@ export class HeadlessGameRuntime {
     onPlayerDeath = () => {},
     onCoin = () => {},
     onLootCollected = () => {},
+    isEntityActive = () => true,
   } = {}) {
     if (!Array.isArray(world) || world.length === 0 || !Array.isArray(player)) {
       // The second check intentionally rejects accidental positional player arrays.
@@ -59,6 +60,8 @@ export class HeadlessGameRuntime {
     this.sceneMode = sceneMode;
     this.random = random;
     this.callbacks = { onPlayerDeath, onCoin, onLootCollected };
+    if (typeof isEntityActive !== "function") throw new TypeError("Entity activity test must be a function");
+    this.entityActivityTest = isEntityActive;
     this.entities = new EntityManager();
     for (const enemy of enemies) this.entities.add(enemy);
     this.enemyBrains = [];
@@ -189,6 +192,11 @@ export class HeadlessGameRuntime {
       this.campMerchant = null;
       this.campMerchantDeparted = true;
     }
+  }
+
+  setEntityActivityTest(test) {
+    if (typeof test !== "function") throw new TypeError("Entity activity test must be a function");
+    this.entityActivityTest = test;
   }
 
   setScene({ world, obstacles = [], sceneMode = this.sceneMode } = {}) {
@@ -755,6 +763,7 @@ export class HeadlessGameRuntime {
       });
       this.projectiles = [...updatedPlayerShots, ...updatedEnemyShots];
       this.enemyBrains.forEach(brain => {
+        if (!this.entityActivityTest(brain.entity)) return;
         if (brain.entity.stagger > 0) return;
         if (this.sceneMode === "dungeon"
           ? brain.entity.kind !== "camp_merchant" && brain.entity.kind !== "camp_guard"
@@ -777,7 +786,9 @@ export class HeadlessGameRuntime {
     this.attackWindow = Math.max(0, this.attackWindow - delta);
     this.attackAnimation = Math.max(0, this.attackAnimation - delta);
     this.player.updateTimers?.(delta);
-    this.entities.updateTimers(delta);
+    for (const entity of this.entities.entities) {
+      if (this.entityActivityTest(entity)) entity.updateTimers(delta);
+    }
 
     this.input.attack = null;
     this.input.dash = false;

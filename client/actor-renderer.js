@@ -78,7 +78,7 @@ export class ActorRenderer {
 
   actorState(id) {
     let actor = this.actors.get(id);
-    if (!actor) { actor = { last: null, faceLeft: false, attackAge: Infinity, windupTotal: 0, seen: 0 }; this.actors.set(id, actor); }
+    if (!actor) { actor = { last: null, faceLeft: false, attackAge: Infinity, windupTotal: 0, seen: 0, animationTime: 0 }; this.actors.set(id, actor); }
     return actor;
   }
 
@@ -95,6 +95,7 @@ export class ActorRenderer {
     }
     actor.last = { x: pos.x, y: pos.y };
     actor.attackAge += dt;
+    actor.animationTime += dt;
     const windup = brain?.windup || 0;
     if (windup > 0 && brain.state !== "patrol") {
       const target = brain.lastSeen;
@@ -106,7 +107,7 @@ export class ActorRenderer {
     });
     const groundY = screen.y + 8;
     this.shadow(ctx, screen.x, groundY, 8 + enemy.radius * 14);
-    this.draw(ctx, key, anim, now / 1000 + (enemy.id?.length || 0) * 0.17, screen.x, groundY, actor.faceLeft, enemy.hitFlash > 0 ? enemy.hitFlash / 0.14 : 0);
+    this.draw(ctx, key, anim, actor.animationTime + (enemy.id?.length || 0) * 0.17, screen.x, groundY, actor.faceLeft, enemy.hitFlash > 0 ? enemy.hitFlash / 0.14 : 0);
     return { anim, top: this.spriteHeight(key), groundY };
   }
 
