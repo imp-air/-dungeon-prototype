@@ -1,6 +1,6 @@
 // Deterministic enemy placement from an already-generated dungeon layout.
 // Each slot gets an archetype (melee / ranged / tank) from game/enemy-types.js.
-import { chooseEnemyKind, getEnemyType } from "./enemy-types.js?v=20261215-01";
+import { chooseEnemyKind, getEnemyType } from "./enemy-types.js?v=20261215-03";
 
 const ENEMY_GAP = 0.035;
 
@@ -74,8 +74,11 @@ export function createEnemySpawnPlan({
       kind,
       experienceReward: type.experience,
       patrolPoints: [
-        { x: room.x + 1.5, y: room.y + 1.5 },
-        { x: room.x + room.w - 1.5, y: room.y + room.h - 1.5 },
+        { x: selected.x, y: selected.y },
+        ...[
+          { x: room.x + 1.5, y: room.y + 1.5 },
+          { x: room.x + room.w - 1.5, y: room.y + room.h - 1.5 },
+        ].filter(point => !isBlocked(point.x, point.y, type.radius)),
       ],
     });
   }
