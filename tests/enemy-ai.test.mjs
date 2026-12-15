@@ -66,7 +66,7 @@ test("enemy keeps tracking the player briefly after losing sight", () => {
   const targets = [];
   const brain = new EnemyAI(enemy, {
     canSee: () => visible,
-    findPath: (_actor, target) => { targets.push({ ...target }); return []; },
+    findPath: (_actor, target) => { targets.push({ ...target }); return [{ x: 1, y: 0 }]; }, // successful search: a moved target replans at once
   });
   const player = { x: 3, y: 0, radius: 0.24, alive: true };
   brain.update(0.1, player);
