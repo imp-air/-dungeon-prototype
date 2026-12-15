@@ -449,6 +449,27 @@ test("enemy navigates around a barrel instead of circling against it", () => {
 });
 
 
+test("enemies outside the active light fully pause AI and entity timers", () => {
+  const world = Array.from({ length: 14 }, () => Array(14).fill(1));
+  const player = new Entity({ id: "player", x: 2.5, y: 2.5, maxHealth: 100, radius: 0.24, faction: "player", kind: "player" });
+  const enemy = new Entity({ id: "paused-enemy", x: 8.5, y: 2.5, maxHealth: 45, radius: 0.28, faction: "enemy", kind: "dungeon-stalker" });
+  let active = false;
+  const runtime = new HeadlessGameRuntime({ world, player, enemies: [enemy], isEntityActive: () => active });
+  const brain = runtime.enemyBrains[0];
+  const start = { x: enemy.x, y: enemy.y };
+  enemy.hitFlash = 0.1;
+  enemy.stagger = 0.2;
+  runtime.step(0.1);
+  assert.deepEqual({ x: enemy.x, y: enemy.y }, start);
+  assert.equal(enemy.hitFlash, 0.1);
+  assert.equal(enemy.stagger, 0.2);
+  assert.equal(brain.state, "patrol");
+  active = true;
+  runtime.step(0.1);
+  assert.ok(enemy.hitFlash < 0.1);
+  assert.ok(enemy.stagger < 0.2);
+});
+
 test("tavern spawn is clear and the player can move immediately", () => {
   const world = createTavernWorld();
   const player = new Entity({ x: TAVERN_SPAWN.x, y: TAVERN_SPAWN.y, radius: 0.24, faction: "player", kind: "player" });
