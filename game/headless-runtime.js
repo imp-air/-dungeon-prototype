@@ -1,10 +1,10 @@
 // Standalone, DOM-free local game runtime.
 // It owns player movement, enemy decisions, combat, projectiles, damage and loot.
 // A browser client may render its state; a server host may advance the same runtime.
-import { Entity, EntityManager } from "../entities.js";
-import { EnemyAI } from "./enemy-ai.js?v=20261215-01";
-import { RangedEnemyAI } from "./ranged-enemy-ai.js?v=20261215-01";
-import { getEnemyType } from "./enemy-types.js?v=20261215-01";
+import { Entity, EntityManager } from "../entities.js?v=20261215-03";
+import { EnemyAI } from "./enemy-ai.js?v=20261215-03";
+import { RangedEnemyAI } from "./ranged-enemy-ai.js?v=20261215-03";
+import { getEnemyType } from "./enemy-types.js?v=20261215-03";
 import { hasLineOfSight, findGridPath, canWalkStraight } from "./pathfinding.js";
 import { applyDamage } from "./damage.js";
 import { isPositionBlocked } from "./collision.js";

@@ -15,6 +15,14 @@ export class EnemyAI {
     this.home={x:entity.x,y:entity.y};
     this.cooldown=0;this.patrolIndex=0;this.state="patrol";
   }
+  // Runs A* and, when it finds nothing, backs off (0.35s -> 2s) instead of re-searching every tick.
+  plan(target) {
+    const path=this.findPath(this.entity,target)||[];
+    this.path=path;
+    if(path.length){this.pathFailures=0;this.pathTimer=this.pathRefresh;}
+    else{this.pathFailures=(this.pathFailures||0)+1;this.pathTimer=Math.min(2,this.pathRefresh*2**this.pathFailures);}
+    return path.length>0;
+  }
   followPath(dt,speed=this.chaseSpeed) {
     const e=this.entity;
     while(this.path.length&&Math.hypot(this.path[0].x-e.x,this.path[0].y-e.y)<0.08)this.path.shift();
@@ -32,8 +40,8 @@ export class EnemyAI {
       return false;
     }
     const cell={x:Math.floor(target.x),y:Math.floor(target.y)};
-    if(this.pathTimer===0||!this.path.length||this.pathTarget?.x!==cell.x||this.pathTarget?.y!==cell.y){
-      this.path=this.findPath(e,target)||[];this.pathTarget=cell;this.pathTimer=this.pathRefresh;
+    if(this.pathTimer===0||(!this.pathFailures&&(this.pathTarget?.x!==cell.x||this.pathTarget?.y!==cell.y))){
+      this.pathTarget=cell;this.plan(target);
     }
     this.followPath(dt,speed);
     return false;
@@ -82,9 +90,8 @@ export class EnemyAI {
         const progress=(e.x-beforeX)*nx+(e.y-beforeY)*ny;
         if(progress>=this.chaseSpeed*dt*0.2){this.path=[];this.pathTarget=null;return;}
       }
-      if(this.pathTimer===0||!this.path.length){
-        this.path=this.findPath(e,{x:player.x,y:player.y})||[];
-        this.pathTarget={x:Math.floor(player.x),y:Math.floor(player.y)};this.pathTimer=this.pathRefresh;
+      if(this.pathTimer===0){
+        this.pathTarget={x:Math.floor(player.x),y:Math.floor(player.y)};this.plan({x:player.x,y:player.y});
       }
       this.followPath(dt);return;
     }
@@ -98,8 +105,8 @@ export class EnemyAI {
     if(rememberedTarget){
       this.state="chase";
       const targetCell={x:Math.floor(rememberedTarget.x),y:Math.floor(rememberedTarget.y)};
-      if(!this.pathTarget||this.pathTarget.x!==targetCell.x||this.pathTarget.y!==targetCell.y||this.pathTimer===0){
-        this.path=this.findPath(e,rememberedTarget)||[];this.pathTarget=targetCell;this.pathTimer=this.pathRefresh;
+      if(this.pathTimer===0||(!this.pathFailures&&(!this.pathTarget||this.pathTarget.x!==targetCell.x||this.pathTarget.y!==targetCell.y))){
+        this.pathTarget=targetCell;this.plan(rememberedTarget);
       }
       this.followPath(dt);return;
     }
@@ -131,7 +138,15 @@ export class EnemyAI {
     const target=this.patrolPoints[this.patrolIndex],tx=target.x-e.x,ty=target.y-e.y,remaining=Math.hypot(tx,ty);
     if(remaining<0.16){this.nextPatrolPoint();return;}
     if(this.canReach(e,target)){this.path=[];this.move(e,tx/remaining,ty/remaining,dt,this.patrolSpeed);return;}
-    if(this.pathTimer===0||!this.path.length){this.path=this.findPath(e,target)||[];this.pathTimer=this.pathRefresh;}
+    if(!this.path.length){
+      if(this.pathTimer>0)return; // recent search failed: wait instead of re-running A*
+      if(!this.plan(target)){
+        const retryDelay=this.pathTimer;
+        this.nextPatrolPoint();
+        this.pathTimer=retryDelay;
+        return;
+      }
+    }
     if(!this.followPath(dt,this.patrolSpeed))this.nextPatrolPoint();
   }
 }
