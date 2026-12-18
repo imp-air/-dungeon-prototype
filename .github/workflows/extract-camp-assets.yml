@@ -1,0 +1,33 @@
+name: Extract camp assets
+on:
+  push:
+    branches:
+      - feature/camp-isometric-assets
+    paths:
+      - camp_iso_assets.zip
+      - .github/workflows/extract-camp-assets.yml
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Extract archive
+        run: |
+          mkdir -p assets/camp_iso
+          unzip -o camp_iso_assets.zip -d /tmp/camp-archive
+          cp -a /tmp/camp-archive/assets/camp_iso/. assets/camp_iso/
+          cp /tmp/camp-archive/camp_iso.json assets/camp_iso.json
+          cp /tmp/camp-archive/camp_scene_1p_lit.png assets/camp_iso/
+          cp /tmp/camp-archive/camp_scene_4p_lit.png assets/camp_iso/
+          cp /tmp/camp-archive/camp_scene_8p_lit.png assets/camp_iso/
+          cp /tmp/camp-archive/camp_scene_8p_unlit.png assets/camp_iso/
+          cp /tmp/camp-archive/camp_iso_tileset_sheet.png assets/camp_iso/
+          cp /tmp/camp-archive/README.md assets/camp_iso/ASSET_README.md
+          git add assets/camp_iso assets/camp_iso.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "assets: extract camp isometric pack"
+          git push
