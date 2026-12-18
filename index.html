@@ -185,6 +185,7 @@ import { generateDungeon } from "./game/dungeon-generator.js?v=20261211-08";
 import { createTavernWorld, TAVERN_BOARD, TAVERN_DEPTH, TAVERN_OBSTACLES, TAVERN_SPAWN } from "./game/tavern-layout.js";
 import { createTavernLayerRenderer } from "./game/tavern-renderer.js?v=20261211-11";
 import { createDungeonAssetRenderer } from "./game/dungeon-renderer.js?v=20261212-04";
+import { createCampAssetRenderer } from "./game/camp-renderer.js?v=20261219-01";
 import { isPositionBlocked } from "./game/collision.js?v=20261213-01";
 import { normalizeDirection, updateProjectiles, resolveMeleeTargets } from "./game/combat.js";
 import { collectNearbyLoot } from "./game/loot.js";
@@ -216,7 +217,7 @@ const interactButton=document.getElementById("interactButton");
 const deathOverlay=document.getElementById("deathOverlay");
 let W=0,H=0,dpr=1,world=[],rooms=[],player=new Entity({x:0,y:0,maxHealth:100,radius:.24,faction:"player",kind:"player"}),cam={x:0,y:0},joy={x:0,y:0},facing={x:0,y:1},mapBounds=null,activePointer=null,last=null,pendingDash=false;
 let gameRandom=createSeededRandom(1);
-let sceneMode="dungeon",dungeonState=null,aiTestState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:9.5,y:7.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[],revealAllMap=false;
+let sceneMode="dungeon",dungeonState=null,aiTestState=null,dungeonGate={x:0,y:0},floorExit={x:0,y:0},campGate={x:10.5,y:3.5};let floorLevel=1,coins=0,explored=[],dungeonProps=[],lootDrops=[],revealAllMap=false;
 const entityManager=new EntityManager();
 let enemyBrains=[],playerInvulnerability=0,attackCooldown=0,attackAnimation=0,attackWindow=0,attackFacing={x:0,y:1},attackHitTargets=new Set();
 let gameRuntime=null,pendingAttack=null,worldSnapshotAccumulator=0;
@@ -287,11 +288,12 @@ function enterTavern(){
 function enterCampFromTavern(){
  if(sceneMode!=="tavern"||!dungeonState)return;
  sceneMode="camp";captureGameEvent("game_scene_entered",{scene:"camp",floor:floorLevel,from:"tavern"});
- world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
+ world=Array.from({length:14},()=>Array(20).fill(1));rooms=[];mapBounds=null;
+ CAMP_OBSTACLES=campAssetRenderer.ready?campAssetRenderer.getObstacles(currentExpeditionGroup?.members?.length||1):CAMP_OBSTACLES;
  gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
- gameRuntime?.ensureCampMerchant({x:7.5,y:9.7});gameRuntime?.ensureCampGuards();
+ gameRuntime?.ensureCampMerchant({x:14.5,y:6});gameRuntime?.ensureCampGuards();
  if(gameRuntime){entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;}
- player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
+ player.x=8.5;player.y=8.5;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};visibilityCache={x:NaN,y:NaN,time:0,points:[]};setMapOpen(false);
  document.getElementById("hint").textContent="ЛАГЕРЬ · ПОДГОТОВКА К ЭКСПЕДИЦИИ";updateInteractionUI();
 }
@@ -300,9 +302,10 @@ function enterCamp(){
  dungeonState={world,rooms,mapBounds,playerX:player.x,playerY:player.y,dungeonProps,explored};
  sceneMode="camp";
  captureGameEvent("game_scene_entered",{scene:"camp",floor:floorLevel});
- world=Array.from({length:18},()=>Array(18).fill(1));rooms=[];mapBounds=null;
+ world=Array.from({length:14},()=>Array(20).fill(1));rooms=[];mapBounds=null;
+ CAMP_OBSTACLES=campAssetRenderer.ready?campAssetRenderer.getObstacles(currentExpeditionGroup?.members?.length||1):CAMP_OBSTACLES;
  gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
- gameRuntime?.ensureCampMerchant({x:7.5,y:9.7});
+ gameRuntime?.ensureCampMerchant({x:14.5,y:6});
  gameRuntime?.ensureCampGuards();
  if(gameRuntime){entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;}
  player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
@@ -322,7 +325,7 @@ let campInteractionTarget=null,campExitNoticeUntil=0,tavernInteractionTarget=nul
  function resolveTavernInteractionTarget(){if(sceneMode!=="tavern"){tavernInteractionTarget=null;return null;}const d=Math.hypot(player.x-TAVERN_BOARD.x,player.y-TAVERN_BOARD.y);if(tavernInteractionTarget==="board"&&d<=1.9)return "board";if(d<=1.5){tavernInteractionTarget="board";return "board";}tavernInteractionTarget=null;return null;}
  function openQuestBoard(){if(resolveTavernInteractionTarget()==="board")document.getElementById("questOverlay").classList.add("open");}
  function closeQuestBoard(){document.getElementById("questOverlay").classList.remove("open");}
-const campExit={x:9.5,y:16.65};
+const campExit={x:10.5,y:13.5};
 function resolveCampInteractionTarget(){
  if(sceneMode!=="camp"){campInteractionTarget=null;return null;}
  const gateDistance=Math.hypot(player.x-campGate.x,player.y-campGate.y);
@@ -441,7 +444,13 @@ function drawCampRock(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y;ctx.fillStyle=
 function drawCampfire(x,y){const p=screenPoint(x,y),sx=p.x,sy=p.y,flick=Math.sin(performance.now()*.012)*2;ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(sx,sy+3,15,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#62432d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx-10,sy-3);ctx.lineTo(sx+10,sy+2);ctx.moveTo(sx-9,sy+3);ctx.lineTo(sx+8,sy-4);ctx.stroke();ctx.fillStyle="#e85d24";ctx.beginPath();ctx.moveTo(sx-6,sy-3);ctx.quadraticCurveTo(sx-10,sy-17-flick,sx,sy-20-flick);ctx.quadraticCurveTo(sx+11,sy-11,sx+5,sy-3);ctx.closePath();ctx.fill();ctx.fillStyle="#ffc15b";ctx.beginPath();ctx.moveTo(sx-3,sy-3);ctx.quadraticCurveTo(sx-3,sy-13-flick,sx+2,sy-15-flick);ctx.quadraticCurveTo(sx+8,sy-7,sx+3,sy-3);ctx.closePath();ctx.fill();}
 function getCampTrees(){const trees=[];for(let y=0;y<18;y++)for(let x=0;x<18;x++){const edge=Math.min(x,y,17-x,17-y),scatter=campHash(x,y,7)>.91;if((edge<=1||(edge===2&&campHash(x,y,8)>.48)||scatter)&&!(x>=7&&x<=12&&y>=6&&y<=17))trees.push({x:x+.5,y:y+.5});}trees.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return trees;}
 function campObstacles(){return [...getCampTrees().map(p=>({...p,r:.52})),{x:6.5,y:6.5,r:.5},{x:12.5,y:6.5,r:.5},{x:4.5,y:11.5,r:.58},{x:14.5,y:11.5,r:.58},{x:11.5,y:10.2,r:.5},{x:3.5,y:12.5,r:.3},{x:15.5,y:12.5,r:.3},{x:7.5,y:9.7,r:.5}];}
-const CAMP_OBSTACLES=campObstacles();
+let CAMP_OBSTACLES=campObstacles();
+const campAssetRenderer=createCampAssetRenderer();
+campAssetRenderer.load().then(()=>{
+ CAMP_OBSTACLES=campAssetRenderer.getObstacles(currentExpeditionGroup?.members?.length||1);
+ if(sceneMode==="camp")gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
+ console.info("Camp isometric assets loaded",Object.keys(campAssetRenderer.manifest?.sprites||{}).length);
+}).catch(error=>console.warn("Camp isometric assets unavailable; using procedural fallback",error));
  const TAVERN_WORLD=createTavernWorld();
 const tavernIsoImage=new Image();
 let tavernIsoImageLoaded=false;
@@ -480,14 +489,6 @@ const dungeonAssetRenderer=createDungeonAssetRenderer({
 });
 tavernLayerRenderer.load();
 function drawCampVendor(){
- const stall=screenPoint(7.5,9.7),x=stall.x,y=stall.y;
- // Counter and awning remain in place even if the merchant leaves his post.
- ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(x,y+5,28,10,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#68462e";ctx.fillRect(x-25,y-22,50,24);ctx.fillStyle="#9a7046";ctx.fillRect(x-27,y-25,54,6);
- ctx.strokeStyle="#3b291e";ctx.lineWidth=2;ctx.strokeRect(x-24,y-21,48,22);
- ctx.fillStyle="#b58a54";ctx.fillRect(x-18,y-18,3,17);ctx.fillRect(x+14,y-18,3,17);
- ctx.fillStyle="#6e3540";ctx.fillRect(x-23,y-34,46,9);ctx.fillStyle="#a65a50";ctx.fillRect(x-20,y-34,9,9);ctx.fillRect(x+2,y-34,9,9);
- for(const [ox,oy,color] of [[-13,-31,"#8bd7d1"],[0,-33,"#9c8acb"],[13,-31,"#c79b62"]]){ctx.fillStyle=color;ctx.fillRect(x+ox-3,y+oy,7,7);ctx.fillStyle="#fff8";ctx.fillRect(x+ox-1,y+oy+1,2,2);}
  const merchant=gameRuntime?.campMerchant;
  if(!merchant?.alive)return;
  const pos=getRenderPosition(merchant),p=screenPoint(pos.x,pos.y),mx=p.x,my=p.y,hostile=!!merchant.hostile;
@@ -1056,11 +1057,13 @@ function frame(t){
  ctx.clearRect(0,0,W,H);
  if(sceneMode==="tavern"){drawTavernScene();}else if(sceneMode==="camp"){
   ctx.fillStyle="#7da965";ctx.fillRect(0,0,W,H);
-  for(let sum=0;sum<36;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawCampTile(x,y)}
-  drawCampDecor();
+  const campDrawn=!debugTexturesHidden&&campAssetRenderer.draw(ctx,{screenPoint,tileSize:TILE,partySize:currentExpeditionGroup?.members?.length||1});
+  if(!campDrawn){
+   for(let sum=0;sum<36;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawCampTile(x,y)}
+   drawCampDecor();drawGate(campGate.x,campGate.y);
+  }
   drawCampVendor();
   drawCampGuards();
-  drawGate(campGate.x,campGate.y);
  }else{
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
   // Draw asset-based stone floor first, then the existing cut-away wall edges.
