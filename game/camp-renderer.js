@@ -3,6 +3,7 @@ const MANIFEST_URL = new URL("../assets/camp_iso.json", import.meta.url);
 export function createCampAssetRenderer() {
   let manifest = null;
   let images = new Map();
+  let spritesByName = new Map();
   let loading = null;
   let ready = false;
   let loadError = null;
@@ -21,6 +22,7 @@ export function createCampAssetRenderer() {
         image.src = new URL(`../${meta.file}`, import.meta.url).href;
       })));
       manifest = data;
+      spritesByName = new Map(entries.map(meta => [meta.name, meta]));
       images = new Map(loaded);
       const missing = loaded.filter(([, image]) => !image).map(([name]) => name);
       if (missing.length) throw new Error(`Camp sprites failed to load: ${missing.join(", ")}`);
@@ -40,16 +42,14 @@ export function createCampAssetRenderer() {
     return manifest.layouts?.[String(count)] || manifest.layouts?.["1"] || [];
   }
 
-  function draw(ctx, { screenPoint, tileSize = 32, partySize = 1 } = {}) {
+  function draw(ctx, { screenPoint, tileSize = 32, partySize = 1, beforeObjects = null } = {}) {
     if (!ready || !manifest || typeof screenPoint !== "function") return false;
     const scale = tileSize / (manifest.halfW || 64);
     const [columns, rows] = manifest.map?.tiles || [20, 14];
     const pathTiles = new Set((manifest.map?.pathTiles || []).map(([x, y]) => `${x},${y}`));
     const groundNames = ["ground_grass_a", "ground_grass_b", "ground_grass_dark", "ground_grass_flowers", "ground_grass_leaves"];
-    const ground = name => manifest.sprites.find?.(sprite => sprite.name === name)
-      || Object.values(manifest.sprites).find(sprite => sprite.name === name);
     const drawSprite = (name, x, y) => {
-      const meta = Object.values(manifest.sprites).find(sprite => sprite.name === name);
+      const meta = spritesByName.get(name);
       const image = images.get(name);
       if (!meta || !image) return;
       const point = screenPoint(x, y);
@@ -75,10 +75,12 @@ export function createCampAssetRenderer() {
       }
     }
 
+    if (typeof beforeObjects === "function") beforeObjects();
+
     // Object pass: painter order follows the manifest's multi-cell footprint.
     const placements = layoutFor(partySize).slice().sort((a, b) => {
-      const sa = Object.values(manifest.sprites).find(sprite => sprite.name === a.sprite);
-      const sb = Object.values(manifest.sprites).find(sprite => sprite.name === b.sprite);
+      const sa = spritesByName.get(a.sprite);
+      const sb = spritesByName.get(b.sprite);
       const as = sa?.size || [1, 1], bs = sb?.size || [1, 1];
       return (a.x + as[0] + a.y + as[1]) - (b.x + bs[0] + b.y + bs[1]);
     });
@@ -90,7 +92,7 @@ export function createCampAssetRenderer() {
   function getObstacles(partySize = 1) {
     if (!ready || !manifest) return [];
     return layoutFor(partySize).flatMap(placement => {
-      const meta = Object.values(manifest.sprites).find(sprite => sprite.name === placement.sprite);
+      const meta = spritesByName.get(placement.sprite);
       if (!meta?.blocks || placement.sprite === "prop_exit_gate_x" || placement.sprite === "prop_merchant_stall") return [];
       const size = meta.size || [1, 1];
       const radius = Math.max(0.28, Math.min(0.78, 0.24 + 0.18 * Math.max(size[0], size[1])));
