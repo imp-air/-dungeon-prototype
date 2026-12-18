@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { createCampAssetRenderer } from "../game/camp-renderer.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(await readFile(resolve(root, "assets/camp_iso.json"), "utf8"));
@@ -40,4 +41,11 @@ test("camp entry and exit triggers stay inside the map", () => {
   for (const [x, y] of tiles) {
     assert.ok(x >= 0 && x < width && y >= 0 && y < height, `trigger outside map: ${x},${y}`);
   }
+});
+
+test("camp renderer imports and safely falls back before assets load", () => {
+  const renderer = createCampAssetRenderer();
+  assert.equal(renderer.ready, false);
+  assert.equal(renderer.draw({}, { screenPoint: () => ({ x: 0, y: 0 }) }), false);
+  assert.deepEqual(renderer.getObstacles(), []);
 });
