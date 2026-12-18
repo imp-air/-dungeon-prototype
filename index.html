@@ -293,7 +293,7 @@ function enterCampFromTavern(){
  gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
  gameRuntime?.ensureCampMerchant({x:14.5,y:6});gameRuntime?.ensureCampGuards();
  if(gameRuntime){entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;}
- player.x=8.5;player.y=8.5;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
+ player.x=8.5;player.y=7.5;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};visibilityCache={x:NaN,y:NaN,time:0,points:[]};setMapOpen(false);
  document.getElementById("hint").textContent="ЛАГЕРЬ · ПОДГОТОВКА К ЭКСПЕДИЦИИ";updateInteractionUI();
 }
@@ -489,6 +489,13 @@ const dungeonAssetRenderer=createDungeonAssetRenderer({
 });
 tavernLayerRenderer.load();
 function drawCampVendor(){
+ if(!campAssetRenderer.ready){
+  const stall=screenPoint(14.5,6),x=stall.x,y=stall.y;
+  ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(x,y+5,28,10,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#68462e";ctx.fillRect(x-25,y-22,50,24);ctx.fillStyle="#9a7046";ctx.fillRect(x-27,y-25,54,6);
+  ctx.strokeStyle="#3b291e";ctx.lineWidth=2;ctx.strokeRect(x-24,y-21,48,22);
+  ctx.fillStyle="#b58a54";ctx.fillRect(x-18,y-18,3,17);ctx.fillRect(x+14,y-18,3,17);
+ }
  const merchant=gameRuntime?.campMerchant;
  if(!merchant?.alive)return;
  const pos=getRenderPosition(merchant),p=screenPoint(pos.x,pos.y),mx=p.x,my=p.y,hostile=!!merchant.hostile;
@@ -1057,12 +1064,11 @@ function frame(t){
  ctx.clearRect(0,0,W,H);
  if(sceneMode==="tavern"){drawTavernScene();}else if(sceneMode==="camp"){
   ctx.fillStyle="#7da965";ctx.fillRect(0,0,W,H);
-  const campDrawn=!debugTexturesHidden&&campAssetRenderer.draw(ctx,{screenPoint,tileSize:TILE,partySize:currentExpeditionGroup?.members?.length||1});
+  const campDrawn=!debugTexturesHidden&&campAssetRenderer.draw(ctx,{screenPoint,tileSize:TILE,partySize:currentExpeditionGroup?.members?.length||1,beforeObjects:drawCampVendor});
   if(!campDrawn){
    for(let sum=0;sum<36;sum++)for(let x=Math.max(0,sum-17);x<=Math.min(17,sum);x++){const y=sum-x;if(world[y]&&world[y][x])drawCampTile(x,y)}
-   drawCampDecor();drawGate(campGate.x,campGate.y);
+   drawCampDecor();drawGate(campGate.x,campGate.y);drawCampVendor();
   }
-  drawCampVendor();
   drawCampGuards();
  }else{
   ctx.fillStyle='#11131b';ctx.fillRect(0,0,W,H);
