@@ -455,6 +455,8 @@ tavernIsoImage.onerror=()=>{
  console.warn("Не удалось загрузить tavern_iso_preview.webp",tavernIsoImage.src);
 };
 tavernIsoImage.src=new URL("./assets/tavern_iso_preview.webp?rev=20261211-01",import.meta.url).href;
+const tavernGuestImage=new Image();
+tavernGuestImage.src="data:image/png;base64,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";
 const dungeonAssetRenderer=createDungeonAssetRenderer({
   ctx,
   screenPoint,
@@ -532,6 +534,13 @@ function drawTavernScene(){
   const left=W/2-cam.x-404,top=H/2-cam.y-133;
   ctx.drawImage(tavernIsoImage,left,top,1000,633);
  }
+}
+function drawTavernGuest(){
+ if(sceneMode!=="tavern"||!tavernGuestImage.complete||!tavernGuestImage.naturalWidth)return;
+ const p=screenPoint(9.4,4.7),scale=2;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(tavernGuestImage,Math.round(p.x-13*scale),Math.round(p.y+8-29*scale),32*scale,32*scale);
+ ctx.restore();
 }
 function drawTavernForeground(){
  if(!debugTexturesHidden)tavernLayerRenderer.drawInFrontOfPlayer();
@@ -1063,6 +1072,7 @@ function frame(t){
   for(const ghost of fx.ghosts)actorRenderer.drawGhost(ctx,ghost,screenPoint(ghost.x,ghost.y));
   entityManager.forEach(enemy=>{if(enemy.kind!=="camp_merchant")drawEnemy(enemy,enemyBrains.find(brain=>brain.entity===enemy));});
  }
+ if(sceneMode==="tavern")drawTavernGuest();
  if(sceneMode==="ai_test")drawAiTestArenaLabels();
  drawDashTrail();drawPlayer();if((sceneMode==="dungeon"||sceneMode==="ai_test")&&!debugTexturesHidden&&sceneMode==="dungeon"){const occludingEntities=[player,...entityManager.entities,...lootDrops,...(gameRuntime?.projectiles||[]),...arrows];dungeonAssetRenderer.drawWalls(world,"front",occludingEntities);}if(sceneMode==="tavern"){drawTavernForeground();if(!debugTexturesHidden)tavernLayerRenderer.drawLightingOverlays();}drawArrows();drawFireballExplosions();drawAttackEffect();drawBowAim();if(sceneMode==="dungeon"){if(!debugTexturesHidden)drawLighting();drawMinimap();}drawCombatFx();if(debugHitboxes)drawDebugHitboxes();
  requestAnimationFrame(frame);
