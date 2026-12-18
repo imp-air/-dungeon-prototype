@@ -105,10 +105,10 @@ export class HeadlessGameRuntime {
     return merchant;
   }
 
-  ensureCampGuards() {
+  ensureCampGuards({ positions = null } = {}) {
     const specs = [
-      { id: "camp-guard-melee", x: 6.1, y: 9.7, weapon: "sword" },
-      { id: "camp-guard-archer", x: 8.9, y: 9.7, weapon: "bow" },
+      { id: "camp-guard-melee", x: positions?.[0]?.x ?? 6.1, y: positions?.[0]?.y ?? 9.7, weapon: "sword" },
+      { id: "camp-guard-archer", x: positions?.[1]?.x ?? 8.9, y: positions?.[1]?.y ?? 9.7, weapon: "bow" },
     ];
     for (const spec of specs) {
       let guard = this.entities.entities.find(entity => entity.id === spec.id);
