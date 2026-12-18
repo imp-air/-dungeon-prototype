@@ -306,7 +306,7 @@ function enterCamp(){
  CAMP_OBSTACLES=campAssetRenderer.ready?campAssetRenderer.getObstacles(currentExpeditionGroup?.members?.length||1):CAMP_OBSTACLES;
  gameRuntime?.setScene({world,obstacles:CAMP_OBSTACLES,sceneMode:"camp"});
  gameRuntime?.ensureCampMerchant({x:14.5,y:6});
- gameRuntime?.ensureCampGuards();
+ gameRuntime?.ensureCampGuards({positions:[{x:12.5,y:6.5},{x:16.5,y:6.5}]});
  if(gameRuntime){entityManager.entities=gameRuntime.entities.entities;enemyBrains=gameRuntime.enemyBrains;}
  player.x=campGate.x;player.y=campGate.y+1.15;joy={x:0,y:0};activePointer=null;arrows=[];aimPointer=null;aimOrigin=null;aimVector=null;
  cam={x:iso(player.x,player.y).x,y:iso(player.x,player.y).y};
