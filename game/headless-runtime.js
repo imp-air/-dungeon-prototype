@@ -92,7 +92,7 @@ export class HeadlessGameRuntime {
     for (const enemy of this.entities.entities) this.enemyBrains.push(this.createEnemyBrain(enemy));
   }
 
-  ensureCampMerchant({ x = 7.5, y = 9.7 } = {}) {
+  ensureCampMerchant({ x = 14.5, y = 6 } = {}) {
     if (this.campMerchantDeparted) return null;
     let merchant = this.entities.entities.find(entity => entity.id === "camp-merchant");
     if (!merchant) {
@@ -107,8 +107,8 @@ export class HeadlessGameRuntime {
 
   ensureCampGuards() {
     const specs = [
-      { id: "camp-guard-melee", x: 6.1, y: 9.7, weapon: "sword" },
-      { id: "camp-guard-archer", x: 8.9, y: 9.7, weapon: "bow" },
+      { id: "camp-guard-melee", x: 12.5, y: 6.5, weapon: "sword" },
+      { id: "camp-guard-archer", x: 16.5, y: 6.5, weapon: "bow" },
     ];
     for (const spec of specs) {
       let guard = this.entities.entities.find(entity => entity.id === spec.id);
