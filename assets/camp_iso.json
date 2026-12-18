@@ -1,0 +1,6264 @@
+{
+ "name": "camp_iso",
+ "role": "party base at the dungeon entrance (return point from the dungeon; exit path leads back to the tavern)",
+ "projection": "isometric 2:1",
+ "halfW": 64,
+ "halfH": 32,
+ "zUnit": 72,
+ "worldToScreen": "sx = (x - y) * halfW ; sy = (x + y) * halfH - z * zUnit  (x,y tile coords; z in tile-heights, 1 tile-height = zUnit px)",
+ "placing": "For a tile (tx,ty): draw the PNG at ( (tx-ty)*halfW - anchor.x , (tx+ty)*halfH - anchor.y ). Multi-tile sprites (size [w,d]) are anchored at their back (top) corner tile.",
+ "gameScaleHint": "Rendered at half-width 64. If your game uses TILE=32, draw at scale 0.5.",
+ "drawOrder": "all ground tiles first, then the *_edge sprites, then buildings/props sorted by (x + w + y + d), back to front.",
+ "sprites": [
+  {
+   "name": "ground_grass_a",
+   "file": "assets/camp_iso/ground/ground_grass_a.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_grass_b",
+   "file": "assets/camp_iso/ground/ground_grass_b.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_grass_dark",
+   "file": "assets/camp_iso/ground/ground_grass_dark.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_grass_flowers",
+   "file": "assets/camp_iso/ground/ground_grass_flowers.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_grass_leaves",
+   "file": "assets/camp_iso/ground/ground_grass_leaves.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_dirt",
+   "file": "assets/camp_iso/ground/ground_dirt.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_dirt_path",
+   "file": "assets/camp_iso/ground/ground_dirt_path.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_cobble",
+   "file": "assets/camp_iso/ground/ground_cobble.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_mud_puddle",
+   "file": "assets/camp_iso/ground/ground_mud_puddle.png",
+   "kind": "ground",
+   "w": 128,
+   "h": 64,
+   "anchor": [
+    64,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false
+  },
+  {
+   "name": "ground_edge_y",
+   "file": "assets/camp_iso/ground/ground_edge_y.png",
+   "kind": "ground",
+   "w": 68,
+   "h": 47,
+   "anchor": [
+    67,
+    -31
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "note": "side face under a border tile (draw after the tile)"
+  },
+  {
+   "name": "ground_edge_x",
+   "file": "assets/camp_iso/ground/ground_edge_x.png",
+   "kind": "ground",
+   "w": 66,
+   "h": 48,
+   "anchor": [
+    1,
+    -30
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "note": "side face under a border tile (draw after the tile)"
+  },
+  {
+   "name": "prop_pine",
+   "file": "assets/camp_iso/props/prop_pine.png",
+   "kind": "prop",
+   "w": 148,
+   "h": 313,
+   "anchor": [
+    74,
+    235
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 3.8
+  },
+  {
+   "name": "prop_pine_small",
+   "file": "assets/camp_iso/props/prop_pine_small.png",
+   "kind": "prop",
+   "w": 118,
+   "h": 228,
+   "anchor": [
+    59,
+    150
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.6
+  },
+  {
+   "name": "prop_tree_dead",
+   "file": "assets/camp_iso/props/prop_tree_dead.png",
+   "kind": "prop",
+   "w": 114,
+   "h": 237,
+   "anchor": [
+    57,
+    159
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.6
+  },
+  {
+   "name": "prop_bush",
+   "file": "assets/camp_iso/props/prop_bush.png",
+   "kind": "prop",
+   "w": 100,
+   "h": 68,
+   "anchor": [
+    51,
+    13
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": false,
+   "height": 0.5
+  },
+  {
+   "name": "prop_rocks_a",
+   "file": "assets/camp_iso/props/prop_rocks_a.png",
+   "kind": "prop",
+   "w": 79,
+   "h": 65,
+   "anchor": [
+    37,
+    12
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.7
+  },
+  {
+   "name": "prop_rocks_b",
+   "file": "assets/camp_iso/props/prop_rocks_b.png",
+   "kind": "prop",
+   "w": 118,
+   "h": 103,
+   "anchor": [
+    56,
+    44
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.7
+  },
+  {
+   "name": "prop_stump",
+   "file": "assets/camp_iso/props/prop_stump.png",
+   "kind": "prop",
+   "w": 106,
+   "h": 89,
+   "anchor": [
+    53,
+    11
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.42
+  },
+  {
+   "name": "prop_campfire",
+   "file": "assets/camp_iso/props/prop_campfire.png",
+   "kind": "prop",
+   "w": 156,
+   "h": 182,
+   "anchor": [
+    78,
+    104
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.6,
+   "light": {
+    "at": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "kind": "warm",
+    "radius": 8.0,
+    "flicker": true,
+    "intensity": 1.0
+   }
+  },
+  {
+   "name": "prop_campfire_pot",
+   "file": "assets/camp_iso/props/prop_campfire_pot.png",
+   "kind": "prop",
+   "w": 156,
+   "h": 182,
+   "anchor": [
+    78,
+    104
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.6,
+   "light": {
+    "at": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "kind": "warm",
+    "radius": 8.0,
+    "flicker": true,
+    "intensity": 1.0
+   }
+  },
+  {
+   "name": "prop_log_bench_x",
+   "file": "assets/camp_iso/props/prop_log_bench_x.png",
+   "kind": "prop",
+   "w": 194,
+   "h": 126,
+   "anchor": [
+    65,
+    16
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "blocks": true,
+   "height": 0.38
+  },
+  {
+   "name": "prop_log_bench_y",
+   "file": "assets/camp_iso/props/prop_log_bench_y.png",
+   "kind": "prop",
+   "w": 194,
+   "h": 126,
+   "anchor": [
+    129,
+    16
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "blocks": true,
+   "height": 0.38
+  },
+  {
+   "name": "prop_tent_tan",
+   "file": "assets/camp_iso/props/prop_tent_tan.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_tent_green",
+   "file": "assets/camp_iso/props/prop_tent_green.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_tent_red",
+   "file": "assets/camp_iso/props/prop_tent_red.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_tent_blue",
+   "file": "assets/camp_iso/props/prop_tent_blue.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_tent_brown",
+   "file": "assets/camp_iso/props/prop_tent_brown.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_tent_cream",
+   "file": "assets/camp_iso/props/prop_tent_cream.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_tent_purple",
+   "file": "assets/camp_iso/props/prop_tent_purple.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_tent_orange",
+   "file": "assets/camp_iso/props/prop_tent_orange.png",
+   "kind": "prop",
+   "w": 284,
+   "h": 219,
+   "anchor": [
+    142,
+    77
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "blocks": true,
+   "height": 1.5
+  },
+  {
+   "name": "prop_fence_x",
+   "file": "assets/camp_iso/props/prop_fence_x.png",
+   "kind": "prop",
+   "w": 93,
+   "h": 112,
+   "anchor": [
+    57,
+    58
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.0
+  },
+  {
+   "name": "prop_fence_y",
+   "file": "assets/camp_iso/props/prop_fence_y.png",
+   "kind": "prop",
+   "w": 93,
+   "h": 112,
+   "anchor": [
+    36,
+    58
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.0
+  },
+  {
+   "name": "prop_lantern_post",
+   "file": "assets/camp_iso/props/prop_lantern_post.png",
+   "kind": "prop",
+   "w": 94,
+   "h": 210,
+   "anchor": [
+    51,
+    137
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.9,
+   "light": {
+    "at": [
+     0.5,
+     0.62,
+     1.75
+    ],
+    "kind": "warm",
+    "radius": 4.4,
+    "flicker": true,
+    "intensity": 0.7
+   }
+  },
+  {
+   "name": "prop_banner",
+   "file": "assets/camp_iso/props/prop_banner.png",
+   "kind": "prop",
+   "w": 86,
+   "h": 266,
+   "anchor": [
+    43,
+    193
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 3.0
+  },
+  {
+   "name": "prop_signpost",
+   "file": "assets/camp_iso/props/prop_signpost.png",
+   "kind": "prop",
+   "w": 86,
+   "h": 195,
+   "anchor": [
+    43,
+    122
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 2.1
+  },
+  {
+   "name": "prop_training_dummy",
+   "file": "assets/camp_iso/props/prop_training_dummy.png",
+   "kind": "prop",
+   "w": 74,
+   "h": 114,
+   "anchor": [
+    37,
+    66
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.3
+  },
+  {
+   "name": "prop_barrel",
+   "file": "assets/camp_iso/props/prop_barrel.png",
+   "kind": "prop",
+   "w": 116,
+   "h": 119,
+   "anchor": [
+    58,
+    41
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.78
+  },
+  {
+   "name": "prop_crate",
+   "file": "assets/camp_iso/props/prop_crate.png",
+   "kind": "prop",
+   "w": 146,
+   "h": 114,
+   "anchor": [
+    73,
+    36
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.6
+  },
+  {
+   "name": "prop_crates_stack",
+   "file": "assets/camp_iso/props/prop_crates_stack.png",
+   "kind": "prop",
+   "w": 151,
+   "h": 146,
+   "anchor": [
+    77,
+    68
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.12
+  },
+  {
+   "name": "prop_sacks",
+   "file": "assets/camp_iso/props/prop_sacks.png",
+   "kind": "prop",
+   "w": 98,
+   "h": 69,
+   "anchor": [
+    52,
+    13
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.4
+  },
+  {
+   "name": "prop_woodpile",
+   "file": "assets/camp_iso/props/prop_woodpile.png",
+   "kind": "prop",
+   "w": 144,
+   "h": 114,
+   "anchor": [
+    72,
+    36
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.6
+  },
+  {
+   "name": "prop_cart",
+   "file": "assets/camp_iso/props/prop_cart.png",
+   "kind": "prop",
+   "w": 214,
+   "h": 166,
+   "anchor": [
+    75,
+    56
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "blocks": true,
+   "height": 0.9
+  },
+  {
+   "name": "prop_brazier",
+   "file": "assets/camp_iso/props/prop_brazier.png",
+   "kind": "prop",
+   "w": 140,
+   "h": 182,
+   "anchor": [
+    69,
+    104
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 1.4,
+   "light": {
+    "at": [
+     0.5,
+     0.5,
+     1.1
+    ],
+    "kind": "warm",
+    "radius": 4.8,
+    "flicker": true,
+    "intensity": 0.9
+   }
+  },
+  {
+   "name": "prop_merchant_stall",
+   "file": "assets/camp_iso/props/prop_merchant_stall.png",
+   "kind": "prop",
+   "w": 348,
+   "h": 352,
+   "anchor": [
+    142,
+    178
+   ],
+   "size": [
+    3,
+    2
+   ],
+   "blocks": true,
+   "height": 2.5,
+   "merchantAt": [
+    1.5,
+    1.0
+   ],
+   "shopTiles": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "note": "merchant stands behind the counter at local (1.5, 1.0); the customer side is +y",
+   "light": {
+    "at": [
+     2.75,
+     2.1,
+     1.6
+    ],
+    "kind": "warm",
+    "radius": 5.0,
+    "flicker": true,
+    "intensity": 0.9
+   }
+  },
+  {
+   "name": "prop_exit_gate_x",
+   "file": "assets/camp_iso/props/prop_exit_gate_x.png",
+   "kind": "prop",
+   "w": 332,
+   "h": 369,
+   "anchor": [
+    72,
+    195
+   ],
+   "size": [
+    4,
+    1
+   ],
+   "blocks": true,
+   "height": 2.85,
+   "passage": {
+    "tiles": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "note": "walk between the posts on local x=1..2; reaching it = leave camp, back to the tavern"
+   },
+   "lights_extra": [
+    {
+     "at": [
+      0.32,
+      0.82,
+      1.4
+     ],
+     "kind": "warm",
+     "radius": 4.2,
+     "intensity": 0.8,
+     "flicker": true
+    },
+    {
+     "at": [
+      3.68,
+      0.82,
+      1.4
+     ],
+     "kind": "warm",
+     "radius": 4.2,
+     "intensity": 0.8,
+     "flicker": true
+    }
+   ]
+  },
+  {
+   "name": "prop_backpack",
+   "file": "assets/camp_iso/props/prop_backpack.png",
+   "kind": "prop",
+   "w": 53,
+   "h": 70,
+   "anchor": [
+    29,
+    24
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.5
+  },
+  {
+   "name": "prop_bedroll",
+   "file": "assets/camp_iso/props/prop_bedroll.png",
+   "kind": "prop",
+   "w": 136,
+   "h": 81,
+   "anchor": [
+    68,
+    3
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.2
+  },
+  {
+   "name": "prop_ground_lantern",
+   "file": "assets/camp_iso/props/prop_ground_lantern.png",
+   "kind": "prop",
+   "w": 94,
+   "h": 108,
+   "anchor": [
+    50,
+    35
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "height": 0.7,
+   "light": {
+    "at": [
+     0.5,
+     0.55,
+     0.4
+    ],
+    "kind": "warm",
+    "radius": 3.4,
+    "flicker": true,
+    "intensity": 0.65
+   }
+  },
+  {
+   "name": "building_dungeon_entrance",
+   "file": "assets/camp_iso/buildings/building_dungeon_entrance.png",
+   "kind": "building",
+   "w": 360,
+   "h": 353,
+   "anchor": [
+    148,
+    173
+   ],
+   "size": [
+    3,
+    2
+   ],
+   "blocks": true,
+   "height": 2.4,
+   "door": {
+    "face": "+y",
+    "tile": [
+     1,
+     2
+    ],
+    "note": "descent between the pillars; trigger tile (1..2, 2)"
+   },
+   "light": {
+    "at": [
+     1.5,
+     1.9,
+     1.5
+    ],
+    "kind": "cool",
+    "radius": 5.0,
+    "flicker": false,
+    "intensity": 0.5
+   },
+   "lights_extra": [
+    {
+     "at": [
+      0.55,
+      1.8,
+      1.7
+     ],
+     "kind": "warm",
+     "radius": 4.2,
+     "intensity": 0.7
+    },
+    {
+     "at": [
+      2.45,
+      1.8,
+      1.7
+     ],
+     "kind": "warm",
+     "radius": 4.2,
+     "intensity": 0.7
+    }
+   ]
+  }
+ ],
+ "map": {
+  "tiles": [
+   20,
+   14
+  ],
+  "fire": [
+   8,
+   8
+  ],
+  "pathTiles": [
+   [
+    10,
+    3
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    10,
+    5
+   ],
+   [
+    10,
+    6
+   ],
+   [
+    10,
+    7
+   ],
+   [
+    10,
+    8
+   ],
+   [
+    10,
+    9
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    10,
+    12
+   ],
+   [
+    10,
+    13
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    11,
+    4
+   ],
+   [
+    11,
+    5
+   ],
+   [
+    11,
+    6
+   ],
+   [
+    11,
+    7
+   ],
+   [
+    11,
+    8
+   ],
+   [
+    11,
+    9
+   ],
+   [
+    11,
+    10
+   ],
+   [
+    11,
+    11
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    11,
+    13
+   ]
+  ]
+ },
+ "partyScaling": {
+  "slotOrder": [
+   {
+    "slot": 1,
+    "tent": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "slot": 2,
+    "tent": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "slot": 3,
+    "tent": "prop_tent_red",
+    "x": 2,
+    "y": 7
+   },
+   {
+    "slot": 4,
+    "tent": "prop_tent_blue",
+    "x": 17,
+    "y": 9
+   },
+   {
+    "slot": 5,
+    "tent": "prop_tent_brown",
+    "x": 4,
+    "y": 9
+   },
+   {
+    "slot": 6,
+    "tent": "prop_tent_cream",
+    "x": 13,
+    "y": 11
+   },
+   {
+    "slot": 7,
+    "tent": "prop_tent_purple",
+    "x": 2,
+    "y": 11
+   },
+   {
+    "slot": 8,
+    "tent": "prop_tent_orange",
+    "x": 17,
+    "y": 11
+   }
+  ],
+  "rule": "players = N -> use layouts[N]; tents for slots 1..N plus extras; tent entrances face +x"
+ },
+ "npc": {
+  "merchant": {
+   "x": 14.5,
+   "y": 6.0,
+   "note": "stands behind the stall counter",
+   "shopTiles": [
+    [
+     13,
+     7
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     15,
+     7
+    ]
+   ]
+  },
+  "guards": [
+   {
+    "x": 12.5,
+    "y": 6.5,
+    "facing": "west",
+    "post": "brazier (12,7)"
+   },
+   {
+    "x": 16.5,
+    "y": 6.5,
+    "facing": "west",
+    "post": "brazier (16,7)"
+   }
+  ]
+ },
+ "triggers": {
+  "dungeon": {
+   "tiles": [
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ]
+   ],
+   "note": "step here = go down into the dungeon"
+  },
+  "exitToTavern": {
+   "tiles": [
+    [
+     10,
+     13
+    ],
+    [
+     11,
+     13
+    ]
+   ],
+   "note": "edge of the location: back to the tavern, mission counted as finished"
+  },
+  "returnFromDungeon": [
+   [
+    10,
+    4
+   ],
+   [
+    11,
+    4
+   ]
+  ],
+  "partySpawn": [
+   [
+    7,
+    7
+   ],
+   [
+    8,
+    7
+   ],
+   [
+    9,
+    7
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    9,
+    8
+   ],
+   [
+    7,
+    9
+   ],
+   [
+    8,
+    9
+   ],
+   [
+    9,
+    9
+   ]
+  ]
+ },
+ "layouts": {
+  "1": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 16,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ],
+  "2": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 16,
+    "y": 11
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 15,
+    "y": 11
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 16,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ],
+  "3": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_woodpile",
+    "x": 2,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_red",
+    "x": 2,
+    "y": 7
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 16,
+    "y": 11
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 15,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 4,
+    "y": 9
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 3,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 16,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ],
+  "4": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_woodpile",
+    "x": 2,
+    "y": 4
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 6,
+    "y": 12
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 7,
+    "y": 12
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_red",
+    "x": 2,
+    "y": 7
+   },
+   {
+    "sprite": "prop_tent_blue",
+    "x": 17,
+    "y": 9
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 16,
+    "y": 11
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 15,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 4,
+    "y": 9
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 3,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 18,
+    "y": 11
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 17,
+    "y": 11
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 16,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ],
+  "5": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_woodpile",
+    "x": 2,
+    "y": 4
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 6,
+    "y": 12
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 7,
+    "y": 12
+   },
+   {
+    "sprite": "prop_cart",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_red",
+    "x": 2,
+    "y": 7
+   },
+   {
+    "sprite": "prop_tent_blue",
+    "x": 17,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_brown",
+    "x": 4,
+    "y": 9
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 16,
+    "y": 11
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 15,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 3,
+    "y": 9
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 2,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 18,
+    "y": 11
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 17,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 11
+   },
+   {
+    "sprite": "prop_sacks",
+    "x": 5,
+    "y": 11
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ],
+  "6": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_woodpile",
+    "x": 2,
+    "y": 4
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 6,
+    "y": 12
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 7,
+    "y": 12
+   },
+   {
+    "sprite": "prop_cart",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_training_dummy",
+    "x": 16,
+    "y": 2
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_red",
+    "x": 2,
+    "y": 7
+   },
+   {
+    "sprite": "prop_tent_blue",
+    "x": 17,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_brown",
+    "x": 4,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_cream",
+    "x": 13,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 16,
+    "y": 11
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 15,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 3,
+    "y": 9
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 2,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 18,
+    "y": 11
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 17,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 11
+   },
+   {
+    "sprite": "prop_sacks",
+    "x": 5,
+    "y": 11
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ],
+  "7": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_woodpile",
+    "x": 2,
+    "y": 4
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 6,
+    "y": 12
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 7,
+    "y": 12
+   },
+   {
+    "sprite": "prop_cart",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_training_dummy",
+    "x": 16,
+    "y": 2
+   },
+   {
+    "sprite": "prop_sacks",
+    "x": 8,
+    "y": 12
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 12,
+    "y": 12
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_red",
+    "x": 2,
+    "y": 7
+   },
+   {
+    "sprite": "prop_tent_blue",
+    "x": 17,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_brown",
+    "x": 4,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_cream",
+    "x": 13,
+    "y": 11
+   },
+   {
+    "sprite": "prop_tent_purple",
+    "x": 2,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 16,
+    "y": 11
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 15,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 3,
+    "y": 9
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 2,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 18,
+    "y": 11
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 17,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 11
+   },
+   {
+    "sprite": "prop_sacks",
+    "x": 5,
+    "y": 11
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ],
+  "8": [
+   {
+    "sprite": "building_dungeon_entrance",
+    "x": 9,
+    "y": 1
+   },
+   {
+    "sprite": "prop_merchant_stall",
+    "x": 13,
+    "y": 5
+   },
+   {
+    "sprite": "prop_exit_gate_x",
+    "x": 9,
+    "y": 13
+   },
+   {
+    "sprite": "prop_campfire_pot",
+    "x": 8,
+    "y": 8
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 6
+   },
+   {
+    "sprite": "prop_log_bench_x",
+    "x": 7,
+    "y": 10
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 12,
+    "y": 7
+   },
+   {
+    "sprite": "prop_brazier",
+    "x": 16,
+    "y": 7
+   },
+   {
+    "sprite": "prop_signpost",
+    "x": 12,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 4
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 9,
+    "y": 9
+   },
+   {
+    "sprite": "prop_lantern_post",
+    "x": 12,
+    "y": 10
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 9,
+    "y": 3
+   },
+   {
+    "sprite": "prop_banner",
+    "x": 12,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 13,
+    "y": 1
+   },
+   {
+    "sprite": "prop_woodpile",
+    "x": 2,
+    "y": 4
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 6,
+    "y": 12
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 7,
+    "y": 12
+   },
+   {
+    "sprite": "prop_cart",
+    "x": 15,
+    "y": 13
+   },
+   {
+    "sprite": "prop_training_dummy",
+    "x": 16,
+    "y": 2
+   },
+   {
+    "sprite": "prop_sacks",
+    "x": 8,
+    "y": 12
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 12,
+    "y": 12
+   },
+   {
+    "sprite": "prop_log_bench_y",
+    "x": 6,
+    "y": 8
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 3,
+    "y": 5
+   },
+   {
+    "sprite": "prop_tent_tan",
+    "x": 4,
+    "y": 4
+   },
+   {
+    "sprite": "prop_tent_green",
+    "x": 14,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_red",
+    "x": 2,
+    "y": 7
+   },
+   {
+    "sprite": "prop_tent_blue",
+    "x": 17,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_brown",
+    "x": 4,
+    "y": 9
+   },
+   {
+    "sprite": "prop_tent_cream",
+    "x": 13,
+    "y": 11
+   },
+   {
+    "sprite": "prop_tent_purple",
+    "x": 2,
+    "y": 11
+   },
+   {
+    "sprite": "prop_tent_orange",
+    "x": 17,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 6
+   },
+   {
+    "sprite": "prop_ground_lantern",
+    "x": 5,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bedroll",
+    "x": 16,
+    "y": 11
+   },
+   {
+    "sprite": "prop_barrel",
+    "x": 15,
+    "y": 11
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 3,
+    "y": 9
+   },
+   {
+    "sprite": "prop_crate",
+    "x": 2,
+    "y": 9
+   },
+   {
+    "sprite": "prop_backpack",
+    "x": 6,
+    "y": 11
+   },
+   {
+    "sprite": "prop_sacks",
+    "x": 5,
+    "y": 11
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 7,
+    "y": 3
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 5,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 2,
+    "y": 10
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 6,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 1,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 2
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 4,
+    "y": 7
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 1,
+    "y": 4
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 13,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_b",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 16,
+    "y": 10
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 3,
+    "y": 3
+   },
+   {
+    "sprite": "prop_stump",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 18,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 0,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 2,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 3,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 6,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "sprite": "prop_fence_x",
+    "x": 7,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 8,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 13,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 0
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 0
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 19,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 3
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 4
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 4
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 5
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 6
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 6
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 19,
+    "y": 7
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 8
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 8
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 9
+   },
+   {
+    "sprite": "prop_rocks_a",
+    "x": 19,
+    "y": 9
+   },
+   {
+    "sprite": "prop_bush",
+    "x": 0,
+    "y": 10
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 10
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 0,
+    "y": 11
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 11
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 0,
+    "y": 12
+   },
+   {
+    "sprite": "prop_fence_y",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 5,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 3,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 15,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 17,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 1
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 17,
+    "y": 2
+   },
+   {
+    "sprite": "prop_pine_small",
+    "x": 18,
+    "y": 3
+   },
+   {
+    "sprite": "prop_pine",
+    "x": 1,
+    "y": 3
+   },
+   {
+    "sprite": "prop_tree_dead",
+    "x": 18,
+    "y": 4
+   }
+  ]
+ },
+ "lights": {
+  "1": [
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 10.5,
+    "y": 2.9,
+    "z": 1.5,
+    "radiusTiles": 5.0,
+    "intensity": 0.5,
+    "color": "cool"
+   },
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 9.55,
+    "y": 2.8,
+    "z": 1.7,
+    "radiusTiles": 4.2,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 11.45,
+    "y": 2.8,
+    "z": 1.7,
+    "radiusTiles": 4.2,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_merchant_stall_13_5",
+    "x": 15.75,
+    "y": 7.1,
+    "z": 1.6,
+    "radiusTiles": 5.0,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_exit_gate_x_9_13",
+    "x": 9.32,
+    "y": 13.82,
+    "z": 1.4,
+    "radiusTiles": 4.2,
+    "intensity": 0.8,
+    "color": "warm"
+   },
+   {
+    "id": "prop_exit_gate_x_9_13",
+    "x": 12.68,
+    "y": 13.82,
+    "z": 1.4,
+    "radiusTiles": 4.2,
+    "intensity": 0.8,
+    "color": "warm"
+   },
+   {
+    "id": "prop_campfire_pot_8_8",
+    "x": 8.5,
+    "y": 8.5,
+    "z": 0.7,
+    "radiusTiles": 8.0,
+    "intensity": 1.0,
+    "color": "warm"
+   },
+   {
+    "id": "prop_brazier_12_7",
+    "x": 12.5,
+    "y": 7.5,
+    "z": 1.1,
+    "radiusTiles": 4.8,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_brazier_16_7",
+    "x": 16.5,
+    "y": 7.5,
+    "z": 1.1,
+    "radiusTiles": 4.8,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_9_4",
+    "x": 9.5,
+    "y": 4.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_12_4",
+    "x": 12.5,
+    "y": 4.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_9_9",
+    "x": 9.5,
+    "y": 9.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_12_10",
+    "x": 12.5,
+    "y": 10.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_ground_lantern_5_6",
+    "x": 5.5,
+    "y": 6.55,
+    "z": 0.4,
+    "radiusTiles": 3.4,
+    "intensity": 0.65,
+    "color": "warm"
+   }
+  ],
+  "2": "derive from sprite light metadata (light + lights_extra, offset by placement x,y)",
+  "3": "derive from sprite light metadata (light + lights_extra, offset by placement x,y)",
+  "4": [
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 10.5,
+    "y": 2.9,
+    "z": 1.5,
+    "radiusTiles": 5.0,
+    "intensity": 0.5,
+    "color": "cool"
+   },
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 9.55,
+    "y": 2.8,
+    "z": 1.7,
+    "radiusTiles": 4.2,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 11.45,
+    "y": 2.8,
+    "z": 1.7,
+    "radiusTiles": 4.2,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_merchant_stall_13_5",
+    "x": 15.75,
+    "y": 7.1,
+    "z": 1.6,
+    "radiusTiles": 5.0,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_exit_gate_x_9_13",
+    "x": 9.32,
+    "y": 13.82,
+    "z": 1.4,
+    "radiusTiles": 4.2,
+    "intensity": 0.8,
+    "color": "warm"
+   },
+   {
+    "id": "prop_exit_gate_x_9_13",
+    "x": 12.68,
+    "y": 13.82,
+    "z": 1.4,
+    "radiusTiles": 4.2,
+    "intensity": 0.8,
+    "color": "warm"
+   },
+   {
+    "id": "prop_campfire_pot_8_8",
+    "x": 8.5,
+    "y": 8.5,
+    "z": 0.7,
+    "radiusTiles": 8.0,
+    "intensity": 1.0,
+    "color": "warm"
+   },
+   {
+    "id": "prop_brazier_12_7",
+    "x": 12.5,
+    "y": 7.5,
+    "z": 1.1,
+    "radiusTiles": 4.8,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_brazier_16_7",
+    "x": 16.5,
+    "y": 7.5,
+    "z": 1.1,
+    "radiusTiles": 4.8,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_9_4",
+    "x": 9.5,
+    "y": 4.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_12_4",
+    "x": 12.5,
+    "y": 4.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_9_9",
+    "x": 9.5,
+    "y": 9.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_12_10",
+    "x": 12.5,
+    "y": 10.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_ground_lantern_5_6",
+    "x": 5.5,
+    "y": 6.55,
+    "z": 0.4,
+    "radiusTiles": 3.4,
+    "intensity": 0.65,
+    "color": "warm"
+   },
+   {
+    "id": "prop_ground_lantern_17_11",
+    "x": 17.5,
+    "y": 11.55,
+    "z": 0.4,
+    "radiusTiles": 3.4,
+    "intensity": 0.65,
+    "color": "warm"
+   }
+  ],
+  "5": "derive from sprite light metadata (light + lights_extra, offset by placement x,y)",
+  "6": "derive from sprite light metadata (light + lights_extra, offset by placement x,y)",
+  "7": "derive from sprite light metadata (light + lights_extra, offset by placement x,y)",
+  "8": [
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 10.5,
+    "y": 2.9,
+    "z": 1.5,
+    "radiusTiles": 5.0,
+    "intensity": 0.5,
+    "color": "cool"
+   },
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 9.55,
+    "y": 2.8,
+    "z": 1.7,
+    "radiusTiles": 4.2,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "building_dungeon_entrance_9_1",
+    "x": 11.45,
+    "y": 2.8,
+    "z": 1.7,
+    "radiusTiles": 4.2,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_merchant_stall_13_5",
+    "x": 15.75,
+    "y": 7.1,
+    "z": 1.6,
+    "radiusTiles": 5.0,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_exit_gate_x_9_13",
+    "x": 9.32,
+    "y": 13.82,
+    "z": 1.4,
+    "radiusTiles": 4.2,
+    "intensity": 0.8,
+    "color": "warm"
+   },
+   {
+    "id": "prop_exit_gate_x_9_13",
+    "x": 12.68,
+    "y": 13.82,
+    "z": 1.4,
+    "radiusTiles": 4.2,
+    "intensity": 0.8,
+    "color": "warm"
+   },
+   {
+    "id": "prop_campfire_pot_8_8",
+    "x": 8.5,
+    "y": 8.5,
+    "z": 0.7,
+    "radiusTiles": 8.0,
+    "intensity": 1.0,
+    "color": "warm"
+   },
+   {
+    "id": "prop_brazier_12_7",
+    "x": 12.5,
+    "y": 7.5,
+    "z": 1.1,
+    "radiusTiles": 4.8,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_brazier_16_7",
+    "x": 16.5,
+    "y": 7.5,
+    "z": 1.1,
+    "radiusTiles": 4.8,
+    "intensity": 0.9,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_9_4",
+    "x": 9.5,
+    "y": 4.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_12_4",
+    "x": 12.5,
+    "y": 4.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_9_9",
+    "x": 9.5,
+    "y": 9.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_lantern_post_12_10",
+    "x": 12.5,
+    "y": 10.62,
+    "z": 1.75,
+    "radiusTiles": 4.4,
+    "intensity": 0.7,
+    "color": "warm"
+   },
+   {
+    "id": "prop_ground_lantern_5_6",
+    "x": 5.5,
+    "y": 6.55,
+    "z": 0.4,
+    "radiusTiles": 3.4,
+    "intensity": 0.65,
+    "color": "warm"
+   }
+  ]
+ },
+ "sceneCanvas": {
+  "size": [
+   2296,
+   1611
+  ],
+  "origin": [
+   956,
+   463
+  ]
+ }
+}
