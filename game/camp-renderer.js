@@ -85,6 +85,31 @@ export function createCampAssetRenderer() {
       return (a.x + as[0] + a.y + as[1]) - (b.x + bs[0] + b.y + bs[1]);
     });
     for (const placement of placements) drawSprite(placement.sprite, placement.x, placement.y);
+
+    const partyCount = Math.max(1, Math.min(8, Math.floor(Number(partySize) || 1)));
+    const lightSet = manifest.lights?.[String(partyCount)];
+    const lights = Array.isArray(lightSet)
+      ? lightSet
+      : (partyCount <= 4 ? manifest.lights?.["4"] : manifest.lights?.["8"]) || manifest.lights?.["1"] || [];
+    if (lights.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (const light of lights) {
+        const point = screenPoint(light.x, light.y);
+        const radius = Math.max(tileSize, (light.radiusTiles || 3) * tileSize);
+        const rgb = light.color === "cool" ? "135,178,255" : "255,181,96";
+        const strength = Math.max(0, Math.min(1, Number(light.intensity) || 0.5));
+        const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
+        glow.addColorStop(0, `rgba(${rgb},${0.18 * strength})`);
+        glow.addColorStop(0.42, `rgba(${rgb},${0.07 * strength})`);
+        glow.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     ctx.restore();
     return true;
   }
