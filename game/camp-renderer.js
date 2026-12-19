@@ -1,7 +1,9 @@
 const MANIFEST_URL = new URL("../assets/camp_iso.json", import.meta.url);
+const RING_MANIFEST_URL = new URL("../assets/camp_ring/camp_ring.json", import.meta.url);
 
 export function createCampAssetRenderer() {
   let manifest = null;
+  let ringManifest = null;
   let images = new Map();
   let spritesByName = new Map();
   let loading = null;
@@ -11,17 +13,24 @@ export function createCampAssetRenderer() {
   async function load() {
     if (loading) return loading;
     loading = (async () => {
-      const response = await fetch(MANIFEST_URL);
-      if (!response.ok) throw new Error(`Camp manifest request failed: ${response.status}`);
-      const data = await response.json();
-      const entries = Object.values(data.sprites || {});
+      const [campResponse, ringResponse] = await Promise.all([
+        fetch(MANIFEST_URL),
+        fetch(RING_MANIFEST_URL)
+      ]);
+      if (!campResponse.ok) throw new Error(`Camp manifest request failed: ${campResponse.status}`);
+      if (!ringResponse.ok) throw new Error(`Camp ring manifest request failed: ${ringResponse.status}`);
+      const [campData, ringData] = await Promise.all([campResponse.json(), ringResponse.json()]);
+      const campEntries = Object.values(campData.sprites || {});
+      const ringEntries = ringData.sprites || [];
+      const entries = [...campEntries, ...ringEntries];
       const loaded = await Promise.all(entries.map(meta => new Promise(resolve => {
         const image = new Image();
         image.onload = () => resolve([meta.name, image]);
         image.onerror = () => resolve([meta.name, null]);
         image.src = new URL(`../${meta.file}`, import.meta.url).href;
       })));
-      manifest = data;
+      manifest = campData;
+      ringManifest = ringData;
       spritesByName = new Map(entries.map(meta => [meta.name, meta]));
       images = new Map(loaded);
       const missing = loaded.filter(([, image]) => !image).map(([name]) => name);
@@ -43,7 +52,7 @@ export function createCampAssetRenderer() {
   }
 
   function draw(ctx, { screenPoint, tileSize = 32, partySize = 1, beforeObjects = null } = {}) {
-    if (!ready || !manifest || typeof screenPoint !== "function") return false;
+    if (!ready || !manifest || !ringManifest || typeof screenPoint !== "function") return false;
     const scale = tileSize / (manifest.halfW || 64);
     const [columns, rows] = manifest.map?.tiles || [20, 14];
     const pathTiles = new Set((manifest.map?.pathTiles || []).map(([x, y]) => `${x},${y}`));
@@ -60,7 +69,11 @@ export function createCampAssetRenderer() {
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    // Ground pass: the dirt path remains aligned with the entrance and exit triggers.
+
+    // The forest ring is the world backdrop. It is drawn first, outside the playable camp.
+    for (const [x, y, sprite] of ringManifest.groundCells || []) drawSprite(sprite, x, y);
+
+    // Camp ground is drawn over the outer ring so the playable clearing has a clean edge.
     for (let sum = 0; sum < columns + rows - 1; sum++) {
       for (let x = Math.max(0, sum - rows + 1); x <= Math.min(columns - 1, sum); x++) {
         const y = sum - x;
@@ -77,8 +90,10 @@ export function createCampAssetRenderer() {
 
     if (typeof beforeObjects === "function") beforeObjects();
 
-    // Object pass: painter order follows the manifest's multi-cell footprint.
-    const placements = layoutFor(partySize).slice().sort((a, b) => {
+    // Sort forest props and camp props together to preserve a single isometric painter order.
+    const campPlacements = layoutFor(partySize).map(placement => ({ ...placement, source: "camp" }));
+    const ringPlacements = (ringManifest.props || []).map(([sprite, x, y]) => ({ sprite, x, y, source: "ring" }));
+    const placements = [...ringPlacements, ...campPlacements].sort((a, b) => {
       const sa = spritesByName.get(a.sprite);
       const sb = spritesByName.get(b.sprite);
       const as = sa?.size || [1, 1], bs = sb?.size || [1, 1];

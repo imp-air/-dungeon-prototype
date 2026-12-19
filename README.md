@@ -77,3 +77,8 @@ Run `npm test` with Node.js 22 or newer. GitHub Actions also runs the test suite
 - First enemy prototype: patrol, player detection, chase, melee attack and health.
 - Basic directional melee combat uses a 60-degree cone, a 0.28-second visual animation and a separate 0.42-second active hit window. Hit checks run throughout the active window, with at most one hit per enemy per swing. Angular collision padding accounts for the enemy's body radius at the cone edges; the visual sector shows the 1.18-cell base reach. Successful hits cause a short collision-aware knockback. Player health and enemy health bars are implemented. More enemy types, ranged combat and loot remain planned.
 - Android APK packaging is a later milestone, after the browser version is stable.
+
+
+## Camp forest ring
+
+The camp's outer forest backdrop is defined by `assets/camp_ring/camp_ring.json`; its 33 sprites and preview are stored beside the manifest. The renderer draws the forest ground first and sorts its props with camp props in a shared isometric painter order.
